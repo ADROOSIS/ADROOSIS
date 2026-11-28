@@ -2,7 +2,7 @@
    ADROOSIS - Motor de algoritmos vivos
    Etapa A: motor de datos + vista "Referencia" (diagrama,
    estilo, notas, modo oscuro).
-   Etapa B (pendiente): modo en vivo guiado.
+   Etapa B: modo en vivo guiado (cronómetro, decisiones, alertas, resumen).
 
    Sin dependencias externas. Funciona offline.
    ========================================================= */
@@ -55,9 +55,9 @@
       ],
       timeMarks: [
         { min: 0, label: "0'", src: 'fuente' },
-        { min: 60, label: '1 h', src: 'fuente' },
-        { min: 180, label: '3 h', src: 'fuente' },
-        { min: 240, label: '4 h', src: 'fuente' }
+        { min: 60, label: '1 h', src: 'fuente', node: 'reanimar' },
+        { min: 180, label: '3 h', src: 'fuente', node: 'reanimar' },
+        { min: 240, label: '4 h', src: 'fuente', node: 'control' }
       ],
       nodes: [
         {
@@ -230,10 +230,29 @@
 
   var state = {
     id: null,
+    view: 'reference',
     scale: 1,
     pinch: null,
-    pinchScale: 1
+    pinchScale: 1,
+    live: null,
+    tick: null,
+    scrollNext: false
   };
+
+  function freshLive() {
+    return {
+      started: false,
+      startedAt: 0,
+      frozen: null,
+      running: false,
+      finishedAt: null,
+      actions: [],
+      path: [{ id: 'inicio', at: 0 }],
+      current: 'inicio',
+      done: {},
+      choice: {}
+    };
+  }
 
   var GEO = {
     cardW: 250,
@@ -282,25 +301,54 @@
     document.getElementById('alg-list-view')?.classList.add('hidden');
     document.getElementById('alg-run-view')?.classList.add('hidden');
     host.classList.remove('hidden');
-    state.id = id;
+
+    if (state.id !== id) {
+      state.id = id;
+      state.view = 'reference';
+      state.live = freshLive();
+    } else if (!state.live) {
+      state.live = freshLive();
+    }
+    state.scrollNext = false;
+    paint();
+  }
+
+  function paint() {
+    var alg = DATA[state.id];
+    var host = document.getElementById('algo-container');
+    if (!alg || !host) return;
 
     host.innerHTML = shellHTML(alg);
-    buildCanvas(alg);
 
-    var vp = document.getElementById('alv-vp');
-    if (vp) {
-      vp.addEventListener('touchstart', onTouchStart, { passive: false });
-      vp.addEventListener('touchmove', onTouchMove, { passive: false });
-      vp.addEventListener('wheel', onWheel, { passive: false });
-    }
     if (!host.dataset.alvBound) {
       host.addEventListener('click', onClick);
       host.dataset.alvBound = '1';
     }
 
-    requestAnimationFrame(function () {
-      fit(true);
-    });
+    if (state.view === 'reference') {
+      stopTick();
+      buildCanvas(alg);
+      var vp = document.getElementById('alv-vp');
+      if (vp) {
+        vp.addEventListener('touchstart', onTouchStart, { passive: false });
+        vp.addEventListener('touchmove', onTouchMove, { passive: false });
+        vp.addEventListener('wheel', onWheel, { passive: false });
+      }
+      requestAnimationFrame(function () { fit(true); });
+      return;
+    }
+
+    // Vista en vivo
+    if (state.live.running) {
+      startTick();
+      acquireWake();
+    } else {
+      stopTick();
+    }
+    if (state.scrollNext) {
+      state.scrollNext = false;
+      requestAnimationFrame(scrollToCurrent);
+    }
   }
 
   function shellHTML(alg) {
@@ -315,8 +363,24 @@
         + (tm.src === 'demo' ? ' <b>DEMO</b>' : '') + '</span>';
     }).join('');
 
+    var liveView = state.view === 'live';
+    var L = state.live || freshLive();
+    var tag = liveView
+      ? (!L.started ? 'MODO EN VIVO' : (L.finishedAt != null ? 'RESUMEN' : 'EN VIVO'))
+      : 'REFERENCIA';
+    var zoom = liveView ? '' :
+      '<div class="alv-zoomctl">' +
+        '<button type="button" class="alv-zbtn" data-act="zoom-out" aria-label="Alejar">−</button>' +
+        '<output id="alv-zoom-out" aria-live="off">100%</output>' +
+        '<button type="button" class="alv-zbtn" data-act="zoom-in" aria-label="Acercar">+</button>' +
+        '<button type="button" class="alv-zbtn alv-zfit" data-act="zoom-fit">Ajustar</button>' +
+      '</div>';
+
+    var content = liveView ? liveContentHTML(alg) : referenceContentHTML(alg, marks);
+    var liveClass = (liveView && L.started && L.finishedAt == null) ? ' alv-root--live' : '';
+
     return '' +
-      '<div class="alv-root" id="alv-root">' +
+      '<div class="alv-root' + liveClass + '" id="alv-root">' +
         '<div class="alv-banner">' +
           '<span class="alv-banner-num">' + esc(alg.num) + '</span>' +
           '<div class="alv-banner-txt">' +
@@ -324,7 +388,7 @@
             '<h2>' + esc(alg.titulo.toUpperCase()) + '</h2>' +
             '<p>' + esc(alg.subtitulo) + '</p>' +
           '</div>' +
-          '<span class="alv-banner-tag">REFERENCIA</span>' +
+          '<span class="alv-banner-tag">' + tag + '</span>' +
         '</div>' +
 
         '<div class="alv-bar">' +
@@ -332,15 +396,10 @@
             '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Todos' +
           '</button>' +
           '<div class="alv-toggle" role="group" aria-label="Vista">' +
-            '<button type="button" class="alv-toggle-btn on" data-act="view-ref" aria-pressed="true">Referencia</button>' +
-            '<button type="button" class="alv-toggle-btn" disabled aria-disabled="true" title="Disponible en la etapa 2">En vivo <span>etapa 2</span></button>' +
+            '<button type="button" class="alv-toggle-btn' + (!liveView ? ' on' : '') + '" data-act="view-ref" aria-pressed="' + (!liveView) + '">Referencia</button>' +
+            '<button type="button" class="alv-toggle-btn' + (liveView ? ' on' : '') + '" data-act="view-live" aria-pressed="' + liveView + '">En vivo</button>' +
           '</div>' +
-          '<div class="alv-zoomctl">' +
-            '<button type="button" class="alv-zbtn" data-act="zoom-out" aria-label="Alejar">−</button>' +
-            '<output id="alv-zoom-out" aria-live="off">100%</output>' +
-            '<button type="button" class="alv-zbtn" data-act="zoom-in" aria-label="Acercar">+</button>' +
-            '<button type="button" class="alv-zbtn alv-zfit" data-act="zoom-fit">Ajustar</button>' +
-          '</div>' +
+          zoom +
         '</div>' +
 
         '<p class="alv-disclaimer"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ' + esc(alg.aviso) + '</p>' +
@@ -361,17 +420,7 @@
             '</ul></div>'
           : '') +
 
-        '<div class="alv-times">' +
-          '<span class="alv-times-lab">Marcas de tiempo</span>' + marks +
-          '<span class="alv-times-src">según fuente</span>' +
-        '</div>' +
-
-        '<div class="alv-viewport" id="alv-vp" tabindex="0" aria-label="Diagrama de flujo. Usa los botones para ampliar o arrastra para mover.">' +
-          '<div class="alv-zoom" id="alv-zoom">' +
-            '<div class="alv-canvas" id="alv-canvas"></div>' +
-          '</div>' +
-        '</div>' +
-        '<p class="alv-hint"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Arrastra para mover · pellizca o usa − / + para ampliar</p>' +
+        content +
 
         '<div class="alv-foot">' +
           '<div class="alv-abbr"><h4>Abreviaturas</h4><ul>' +
@@ -393,6 +442,518 @@
         '</div>' +
       '</div>';
   }
+
+  function referenceContentHTML(alg, marks) {
+    return '' +
+      '<div class="alv-times">' +
+        '<span class="alv-times-lab">Marcas de tiempo</span>' + marks +
+        '<span class="alv-times-src">según fuente</span>' +
+      '</div>' +
+
+      '<div class="alv-viewport" id="alv-vp" tabindex="0" aria-label="Diagrama de flujo. Usa los botones para ampliar o arrastra para mover.">' +
+        '<div class="alv-zoom" id="alv-zoom">' +
+          '<div class="alv-canvas" id="alv-canvas"></div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="alv-hint"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Arrastra para mover · pellizca o usa − / + para ampliar</p>';
+  }
+
+  /* ---------------------------------------------------------
+     MODO EN VIVO
+     --------------------------------------------------------- */
+
+  function phaseOf(alg, id) {
+    for (var i = 0; i < alg.phases.length; i++) if (alg.phases[i].id === id) return alg.phases[i];
+    return null;
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fmtClock(ms) {
+    var t = Math.max(0, Math.floor((ms || 0) / 1000));
+    var h = Math.floor(t / 3600);
+    var m = Math.floor((t % 3600) / 60);
+    var s = t % 60;
+    return (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+  }
+
+  function liveElapsed() {
+    var L = state.live;
+    if (!L) return 0;
+    if (L.frozen != null) return L.frozen;
+    if (!L.startedAt) return 0;
+    return Math.max(0, Date.now() - L.startedAt);
+  }
+
+  function edgeNext(alg, id) {
+    var out = (alg.edges || []).filter(function (e) { return e.from === id; });
+    if (!out.length) return null;
+    for (var i = 0; i < out.length; i++) if (out[i].kind === 'yes') return out[i].to;
+    return out[0].to;
+  }
+
+  // Reconstruye el recorrido a partir de las acciones (permite deshacer exacto).
+  function replay(alg) {
+    var L = state.live;
+    L.path = [{ id: 'inicio', at: 0 }];
+    L.current = 'inicio';
+    L.done = {};
+    L.choice = {};
+
+    L.actions.forEach(function (a) {
+      var n = byId(alg.nodes, a.node);
+      if (!n) return;
+      L.done[a.node] = a.at;
+      var to = null;
+      if (a.kind === 'choice' && n.opts && n.opts[a.opt]) {
+        L.choice[a.node] = a.opt;
+        to = n.opts[a.opt].to;
+      } else if (n.tipo !== 'fin') {
+        to = edgeNext(alg, a.node);
+      }
+      if (to) {
+        L.current = to;
+        L.path.push({ id: to, at: a.at });
+      } else {
+        L.current = a.node;
+      }
+    });
+  }
+
+  function liveContentHTML(alg) {
+    var L = state.live || freshLive();
+    if (!L.started) return liveStartHTML(alg);
+    if (L.finishedAt != null) return liveSummaryHTML(alg);
+    return liveRunHTML(alg);
+  }
+
+  function liveStartHTML(alg) {
+    return '' +
+      '<div class="alv-start">' +
+        '<div class="alv-start-clock"><span>Tiempo</span><b id="alv-clock">00:00</b></div>' +
+        '<p class="alv-start-txt">Guía paso a paso para usar durante la atención. Marca cada acción al realizarla y el algoritmo te llevará al siguiente paso.</p>' +
+        '<button type="button" class="alv-start-btn" data-act="live-start">' +
+          '<i class="fa-solid fa-play" aria-hidden="true"></i> Iniciar' +
+        '</button>' +
+        '<ul class="alv-start-list">' +
+          '<li><i class="fa-solid fa-clock" aria-hidden="true"></i> El cronómetro se calcula con la hora del dispositivo: sigue contando si bloqueas la pantalla.</li>' +
+          '<li><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> En el celular tendrás una barra fija con Hecho / Sí / No / Deshacer.</li>' +
+          '<li><i class="fa-solid fa-moon" aria-hidden="true"></i> Mantiene la pantalla encendida mientras está activo, si el navegador lo permite.</li>' +
+          '<li><i class="fa-solid fa-lock" aria-hidden="true"></i> No guarda ni envía datos. Al finalizar puedes copiar el resumen.</li>' +
+        '</ul>' +
+      '</div>';
+  }
+
+  function liveMarksHTML(alg) {
+    return alg.timeMarks.map(function (tm) {
+      return '<span class="alv-pill alv-pill--live" data-mark="' + tm.min + '"' +
+        (tm.node ? ' data-mark-node="' + esc(tm.node) + '"' : '') +
+        ' title="' + (tm.src === 'demo' ? 'Tiempo de demostración' : 'Tomado de la fuente') + '">' +
+        '<i class="fa-regular fa-clock" aria-hidden="true"></i>' + esc(tm.label) + (tm.src === 'demo' ? ' <b>DEMO</b>' : '') + '</span>';
+    }).join('');
+  }
+
+  function liveRunHTML(alg) {
+    var L = state.live;
+    var cur = byId(alg.nodes, L.current);
+    if (!cur) return '<p class="alv-live-error">No se encontró el paso actual.</p>';
+
+    var ph = phaseOf(alg, cur.phase);
+    var trail = L.path.map(function (p) {
+      var n = byId(alg.nodes, p.id);
+      if (!n) return '';
+      var isCur = p.id === L.current;
+      var ch = L.choice[p.id] != null && n.opts ? n.opts[L.choice[p.id]] : null;
+      var t = L.done[p.id] != null ? L.done[p.id] : p.at;
+      return '<span class="alv-trail-i ' + (isCur ? 'now' : 'done') + '">' +
+        (isCur ? '<i class="fa-solid fa-location-dot" aria-hidden="true"></i>' : '<i class="fa-solid fa-check" aria-hidden="true"></i>') +
+        '<b>' + fmtClock(t) + '</b> ' + esc(n.kicker || n.title) +
+        (ch ? ' · ' + esc(ch.label) : '') + '</span>';
+    }).join('<span class="alv-trail-sep" aria-hidden="true"></span>');
+
+    var futures = '';
+    if (cur.opts) {
+      futures = cur.opts.map(function (o) {
+        var d = byId(alg.nodes, o.to);
+        return '<span class="alv-trail-sep future" aria-hidden="true"></span>' +
+          '<span class="alv-trail-i future">' + esc(d ? d.kicker || d.title : o.to) + '</span>';
+      }).join('');
+    }
+
+    var stepKicker = 'PASO ' + (cur.step || '') + (cur.kicker ? (cur.step ? ' · ' : '') + cur.kicker : '');
+
+    return '' +
+      '<div class="alv-clockbar" id="alv-clockbar">' +
+        '<div class="alv-clockbox"><span>Tiempo</span><b id="alv-clock">' + fmtClock(liveElapsed()) + '</b></div>' +
+        '<div class="alv-clockmarks">' + liveMarksHTML(alg) + '</div>' +
+        '<div class="alv-clockacts">' +
+          '<button type="button" class="alv-btn alv-btn--ghost" data-act="live-finish" title="Terminar y ver el resumen">' +
+            '<i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Finalizar</button>' +
+          '<button type="button" class="alv-btn alv-btn--ghost" data-act="live-restart" title="Volver al inicio">' +
+            '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reiniciar</button>' +
+        '</div>' +
+        '<p class="alv-alert" id="alv-alert" role="status"></p>' +
+      '</div>' +
+
+      '<div class="alv-trail" aria-label="Recorrido">' + trail + futures + '</div>' +
+
+      '<div class="alv-flowlink" aria-hidden="true"><svg viewBox="0 0 20 34" width="20" height="34">' +
+        '<path d="M10 1 V25" /><path class="head" d="M5 22 L10 29 L15 22" /></svg></div>' +
+
+      liveCardHTML(alg, cur, stepKicker, ph) +
+      liveMobileHTML(alg, cur);
+  }
+
+  function liveCardHTML(alg, n, kicker, ph) {
+    var L = state.live;
+    var done = L.done[n.id] != null;
+    var notes = notesOf(n);
+    var noteBtns = notes.map(function (num) {
+      return '<button type="button" class="alv-note" data-note="' + num + '" aria-label="Abrir nota ' + num + '">' + num + '</button>';
+    }).join('');
+
+    var bullets = (n.bullets || []).length
+      ? '<ul class="alv-list">' + n.bullets.map(function (b) { return '<li>' + fmt(b) + '</li>'; }).join('') + '</ul>'
+      : '';
+
+    var dose = n.dose
+      ? '<div class="alv-dose"><span class="alv-dose-lab">Dosis</span><b>' + esc(n.dose.label) + '</b>' +
+        '<span>' + fmt(n.dose.text) + '</span>' +
+        (n.dose.flag ? '<span class="alv-flag alv-flag--mini">Pendiente de verificar</span>' : '') + '</div>'
+      : '';
+
+    var countdown = n.repeat
+      ? '<div class="alv-countdown" id="alv-countdown"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> <span>Repetir en ' + fmtClock(n.repeat.min * 60000) + '</span></div>' +
+        '<p class="alv-countdown-src">Cuenta regresiva ' + esc(n.repeat.label) + '.</p>'
+      : '';
+
+    var flag = n.flag ? '<span class="alv-flag alv-flag--card">Pendiente de verificar</span>' : '';
+
+    return '<div class="alv-livecard alv-livecard--' + esc(n.tipo) + (n.crit ? ' alv-livecard--crit' : '') + (done ? ' is-done' : '') + '" id="alv-live-current" data-node="' + esc(n.id) + '">' +
+      '<div class="alv-livecard-h">' +
+        '<span class="alv-livecard-step">' + esc(kicker) + '</span>' +
+        (ph ? '<span class="alv-livecard-phase">' + esc(ph.name) + (ph.time ? ' · ' + esc(ph.time) : '') + '</span>' : '') +
+        (n.time ? '<span class="alv-pill alv-pill--card">' + esc(n.time) + '</span>' : '') +
+        noteBtns +
+      '</div>' +
+      '<h3 class="alv-livecard-t">' + esc(n.title) + '</h3>' +
+      flag + bullets + dose + countdown +
+      '<div class="alv-livecard-actions">' + liveActionsHTML(alg, n, done) + '</div>' +
+      (state.live.actions.length
+        ? '<button type="button" class="alv-linkbtn" data-act="live-undo"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Deshacer último paso</button>'
+        : '') +
+      '</div>';
+  }
+
+  function liveActionsHTML(alg, n, done) {
+    var L = state.live;
+    if (L.finishedAt != null) return '';
+
+    // Cualquier paso con opciones se resuelve eligiendo la rama:
+    // así el recorrido siempre queda registrado (Sí / No / alternativas).
+    if (n.opts && n.opts.length) {
+      return '<div class="alv-decisions">' + n.opts.map(function (o, i) {
+        var d = byId(alg.nodes, o.to);
+        return '<button type="button" class="alv-big alv-big--' + esc(o.kind || 'yes') + '" data-act="live-opt" data-opt="' + i + '">' +
+          '<b>' + esc(o.label) + '</b>' +
+          (d ? '<span>' + esc(d.kicker || d.title) + '</span>' : '') +
+        '</button>';
+      }).join('') + '</div>';
+    }
+
+    if (done) return '';
+
+    if (n.tipo === 'fin') {
+      return '<button type="button" class="alv-big alv-big--primary" data-act="live-finish">' +
+        '<i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Finalizar atención</button>';
+    }
+
+    return '<button type="button" class="alv-big alv-big--primary" data-act="live-done">' +
+      '<i class="fa-solid fa-check" aria-hidden="true"></i> Hecha</button>';
+  }
+
+  function liveMobileHTML(alg, cur) {
+    var L = state.live;
+    if (L.finishedAt != null) return '';
+    var done = L.done[cur.id] != null;
+    var btns = '<button type="button" class="alv-mbtn alv-mbtn--undo" data-act="live-undo"' + (L.actions.length ? '' : ' disabled') + '>' +
+      '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Deshacer</button>';
+
+    if (cur.opts && cur.opts.length) {
+      cur.opts.forEach(function (o, i) {
+        btns += '<button type="button" class="alv-mbtn alv-mbtn--' + esc(o.kind || 'yes') + '" data-act="live-opt" data-opt="' + i + '">' + esc(o.label) + '</button>';
+      });
+    } else if (cur.tipo === 'fin') {
+      btns += '<button type="button" class="alv-mbtn alv-mbtn--ok" data-act="live-finish">Finalizar</button>';
+    } else if (!done) {
+      btns += '<button type="button" class="alv-mbtn alv-mbtn--ok" data-act="live-done"><i class="fa-solid fa-check" aria-hidden="true"></i> Hecho</button>';
+    }
+
+    return '<div class="alv-mobile" id="alv-mobile">' +
+      '<div class="alv-mobile-top">' +
+        '<span>' + esc(cur.kicker || cur.title) + '</span>' +
+        '<b id="alv-mclock">' + fmtClock(liveElapsed()) + '</b>' +
+      '</div>' +
+      '<div class="alv-mobile-btns">' + btns + '</div>' +
+    '</div>';
+  }
+
+  function liveSummaryHTML(alg) {
+    var L = state.live;
+    var rows = L.actions.map(function (a) {
+      var n = byId(alg.nodes, a.node);
+      if (!n) return '';
+      var ch = a.kind === 'choice' && n.opts ? n.opts[a.opt] : null;
+      return '<li><b>' + fmtClock(a.at) + '</b><span>' + esc(n.kicker || n.title) +
+        (ch ? ' <em>→ ' + esc(ch.label) + '</em>' : '') + '</span></li>';
+    }).join('');
+
+    return '' +
+      '<div class="alv-summary">' +
+        '<h3><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Atención finalizada</h3>' +
+        '<p class="alv-summary-total">Tiempo total <b>' + fmtClock(L.frozen) + '</b></p>' +
+        '<ol class="alv-summary-list">' + (rows || '<li><span>Sin acciones registradas.</span></li>') + '</ol>' +
+        '<div class="alv-summary-actions">' +
+          '<button type="button" class="alv-big alv-big--primary" data-act="copy-summary">' +
+            '<i class="fa-solid fa-copy" aria-hidden="true"></i> Copiar resumen</button>' +
+          '<button type="button" class="alv-btn" data-act="live-restart">' +
+            '<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reiniciar</button>' +
+        '</div>' +
+        '<span class="alv-copy-msg" id="alv-copy-msg" role="status"></span>' +
+        '<p class="alv-summary-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> No se guarda ni se envía nada. El resumen solo existe en esta pantalla hasta que lo copies.</p>' +
+      '</div>';
+  }
+
+  function summaryText(alg) {
+    var L = state.live;
+    var lines = [alg.titulo.toUpperCase() + ' · resumen de ejecución', ''];
+    L.actions.forEach(function (a) {
+      var n = byId(alg.nodes, a.node);
+      if (!n) return;
+      var ch = a.kind === 'choice' && n.opts ? n.opts[a.opt] : null;
+      lines.push(fmtClock(a.at) + ' · ' + (n.kicker || n.title) + (ch ? ' → ' + ch.label : ''));
+    });
+    lines.push('', 'Tiempo total: ' + fmtClock(L.frozen));
+    lines.push(alg.aviso);
+    lines.push('Fuente: ' + alg.fuente.t + ' · revisado ' + alg.revisado);
+    return lines.join('\n');
+  }
+
+  function startLive() {
+    state.live = freshLive();
+    var L = state.live;
+    L.started = true;
+    L.startedAt = Date.now();
+    L.running = true;
+    state.view = 'live';
+    state.scrollNext = true;
+    acquireWake();
+    paint();
+  }
+
+  function completeAction() {
+    var alg = DATA[state.id], L = state.live;
+    if (!alg || !L || !L.running) return;
+    var n = byId(alg.nodes, L.current);
+    if (!n || L.done[L.current] != null) return;
+    L.actions.push({ kind: 'done', node: L.current, at: liveElapsed() });
+    replay(alg);
+    state.scrollNext = true;
+    paint();
+  }
+
+  function chooseOption(i) {
+    var alg = DATA[state.id], L = state.live;
+    if (!alg || !L || !L.running) return;
+    var n = byId(alg.nodes, L.current);
+    if (!n || !n.opts || !n.opts[i]) return;
+    L.actions.push({ kind: 'choice', node: L.current, opt: i, at: liveElapsed() });
+    replay(alg);
+    state.scrollNext = true;
+    paint();
+  }
+
+  function undoAction() {
+    var alg = DATA[state.id], L = state.live;
+    if (!alg || !L || !L.actions.length || L.finishedAt != null) return;
+    L.actions.pop();
+    replay(alg);
+    state.scrollNext = true;
+    paint();
+  }
+
+  function finishLive() {
+    var L = state.live;
+    if (!L || !L.started || L.finishedAt != null) return;
+    L.frozen = liveElapsed();
+    L.finishedAt = L.frozen;
+    L.running = false;
+    stopTick();
+    releaseWake();
+    state.scrollNext = true;
+    paint();
+  }
+
+  function resetLiveSession() {
+    if (!state.live) return;
+    if (state.live.actions.length && state.live.finishedAt == null) {
+      var ok = true;
+      try { ok = window.confirm('¿Reiniciar el modo en vivo? Se perderá el recorrido actual.'); } catch (e) { ok = true; }
+      if (!ok) return;
+    }
+    stopTick();
+    releaseWake();
+    state.live = freshLive();
+    state.scrollNext = false;
+    paint();
+  }
+
+  function scrollToCurrent() {
+    var el = document.getElementById('alv-live-current');
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try {
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    } catch (e) {
+      el.scrollIntoView();
+    }
+  }
+
+  /* --- cronómetro --- */
+
+  function startTick() {
+    stopTick();
+    tickNow();
+    state.tick = setInterval(tickNow, 1000);
+  }
+
+  function stopTick() {
+    if (state.tick) { clearInterval(state.tick); state.tick = null; }
+  }
+
+  function tickNow() {
+    var alg = DATA[state.id];
+    var L = state.live;
+    if (!alg || !L) return;
+    var el = liveElapsed();
+
+    ['alv-clock', 'alv-mclock'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) e.textContent = fmtClock(el);
+    });
+
+    var marks = document.querySelectorAll('[data-mark]');
+    var overdueLabels = [];
+    Array.prototype.forEach.call(marks, function (b) {
+      var min = parseFloat(b.getAttribute('data-mark'));
+      var node = b.getAttribute('data-mark-node');
+      var reached = el >= min * 60000;
+      var overdue = min > 0 && reached && !!node && L.done[node] == null;
+      b.classList.toggle('lit', reached && !overdue);
+      b.classList.toggle('overdue', overdue);
+      if (overdue) {
+        var lbl = b.textContent.replace(/\s+/g, ' ').trim();
+        if (overdueLabels.indexOf(lbl) < 0) overdueLabels.push(lbl);
+      }
+    });
+
+    var alert = document.getElementById('alv-alert');
+    if (alert) {
+      if (overdueLabels.length) {
+        var curNode = byId(alg.nodes, L.current);
+        alert.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Marca de tiempo alcanzada: '
+          + overdueLabels.join(' · ')
+          + (curNode ? ' — completa «' + esc(curNode.kicker || curNode.title) + '».' : '.');
+        alert.classList.add('show');
+      } else {
+        alert.classList.remove('show');
+      }
+    }
+
+    var cd = document.getElementById('alv-countdown');
+    if (cd) {
+      var n = byId(alg.nodes, L.current);
+      if (n && n.repeat) {
+        var start = L.path[L.path.length - 1].at;
+        var rem = n.repeat.min * 60000 - (el - start);
+        var span = cd.querySelector('span') || cd;
+        if (rem <= 0) {
+          span.textContent = 'Ahora';
+          cd.classList.add('due');
+        } else {
+          span.textContent = 'Repetir en ' + fmtClock(rem);
+          cd.classList.remove('due');
+        }
+      }
+    }
+  }
+
+  /* --- Wake Lock (con respaldo silencioso) --- */
+
+  var wakeLock = null;
+
+  function acquireWake() {
+    if (!state.live || !state.live.running) return;
+    if (document.visibilityState !== 'visible') return;
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    try {
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        try {
+          lock.addEventListener('release', function () { if (wakeLock === lock) wakeLock = null; });
+        } catch (e) {}
+      }).catch(function () { /* sin wake lock: el modo en vivo sigue funcionando */ });
+    } catch (e) { /* navegador sin soporte */ }
+  }
+
+  function releaseWake() {
+    try {
+      if (wakeLock && typeof wakeLock.release === 'function') wakeLock.release();
+    } catch (e) {}
+    wakeLock = null;
+  }
+
+  /* --- copiar resumen --- */
+
+  function copySummary() {
+    var alg = DATA[state.id];
+    if (!alg) return;
+    var txt = summaryText(alg);
+    var msg = document.getElementById('alv-copy-msg');
+
+    function done(ok) {
+      if (!msg) return;
+      msg.textContent = ok ? 'Resumen copiado al portapapeles.' : 'No se pudo copiar. Selecciona el texto manualmente.';
+      msg.classList.toggle('is-error', !ok);
+      msg.classList.add('show');
+    }
+
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, txt.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) {
+        done(false);
+      }
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
 
   function cardHTML(alg, n) {
     var phase = null;
@@ -656,6 +1217,15 @@
     else if (act === 'zoom-out') zoomBy(0.85);
     else if (act === 'zoom-fit') fit(true);
     else if (act === 'sheet-close') closeNote();
+    else if (act === 'view-live') { state.view = 'live'; paint(); }
+    else if (act === 'view-ref') { state.view = 'reference'; paint(); }
+    else if (act === 'live-start') startLive();
+    else if (act === 'live-done') completeAction();
+    else if (act === 'live-opt') chooseOption(parseInt(t.getAttribute('data-opt'), 10));
+    else if (act === 'live-undo') undoAction();
+    else if (act === 'live-finish') finishLive();
+    else if (act === 'live-restart') resetLiveSession();
+    else if (act === 'copy-summary') copySummary();
   }
 
   /* ---------------------------------------------------------
@@ -676,15 +1246,37 @@
 
   function closeLive() {
     state.id = null;
+    state.live = null;
+    state.view = 'reference';
+    state.scrollNext = false;
+    stopTick();
+    releaseWake();
+    closeNote();
     var host = document.getElementById('algo-container');
     if (host) host.classList.add('hidden');
     if (typeof ALG !== 'undefined') { ALG.cur = null; ALG.path = []; }
   }
 
   function back() {
+    var L = state.live;
+    if (L && L.started && L.finishedAt == null && L.actions.length) {
+      var ok = true;
+      try { ok = window.confirm('¿Salir del modo en vivo? Se perderá el recorrido actual.'); } catch (e) { ok = true; }
+      if (!ok) return;
+    }
     closeLive();
     if (prev.algBack) prev.algBack();
   }
+
+  // El cronómetro usa timestamps: al volver de segundo plano solo hay que
+  // reanudar el refresco visual y, si es posible, el bloqueo de pantalla.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && state.live && state.live.running) {
+      startTick();
+      acquireWake();
+    }
+  });
+  window.addEventListener('pagehide', releaseWake);
 
   window.ALGO_LIVE = {
     data: DATA,
