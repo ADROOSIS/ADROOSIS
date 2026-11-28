@@ -8,7 +8,7 @@
    - Rutas relativas: funciona en /ADROOSIS/ o en la raíz.
    ========================================================= */
 
-const VERSION = "3.1.3";
+const VERSION = "3.2.0";
 const STATIC_CACHE = `adroosis-static-${VERSION}`;
 const HTML_CACHE = `adroosis-html-${VERSION}`;
 const INDEX_KEY = "./index.html";
@@ -22,7 +22,7 @@ const PRECACHE_STATIC = [
   "./js/app.js",
   "./js/pwa.js",
   "./js/nihss.js",
-  "./js/algo-engine.js",
+  "./js/algo-live.js",
   "./vendor/fontawesome/css/all.min.css",
   "./logo-192.webp",
   "./icon-192.png",
