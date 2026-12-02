@@ -7975,7 +7975,6 @@ function toggleNovDetalle(id) {
 function scrollNovedades(dir) {
     const t = document.getElementById('novedades-track');
     if (t) t.scrollBy({ left: dir * 340, behavior: 'smooth' });
-    track.scrollLeft = 0;
 }
 
 function novAplicar(tipo, id) {
@@ -11247,7 +11246,12 @@ function algRenderNode() {
 }
 
 function algChoose(i) {
-    const a = ALG.cur, last = ALG.path[ALG.path.length - 1], n = a.nodos[last.id];
+    const a = ALG.cur;
+    if (!a) return;
+    const last = ALG.path[ALG.path.length - 1];
+    if (!last) return;
+    const n = a.nodos[last.id];
+    if (!n) return;
     let to;
     if (i >= 0) { const o = n.opts[i]; last.choice = o.t; to = o.to; } else { last.choice = ''; to = n.sig; }
     ALG.path.push({ id: to, choice: '' });
@@ -11268,7 +11272,8 @@ function algOpenDrug(name) {
 
 /* ---------- Resumen del recorrido ---------- */
 function algSummary() {
-    const a = ALG.cur, pob = ALG.pob, kg = parseFloat(ALG.peso);
+    const a = ALG.cur; if (!a) return '';
+    const pob = ALG.pob, kg = parseFloat(ALG.peso);
     const L = [`ALGORITMO: ${a.titulo}${a.pob.length > 1 ? ' (' + POB_L[pob].toLowerCase() + ')' : ''}${!isNaN(kg) && kg > 0 ? ' · peso ' + kg + ' kg' : ''}`,
                `Fuente: ${a.fuente.t} · revisado ${a.revisado}`];
     ALG.path.forEach((p, i) => {
@@ -11280,9 +11285,23 @@ function algSummary() {
     return L.join('\n');
 }
 function algCopy() {
-    const t = algSummary(), msg = () => { const m = document.getElementById('alg-msg'); if (m) { m.textContent = 'Recorrido copiado ✓'; setTimeout(() => m.textContent = '', 2500); } };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(msg);
-    else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); msg(); } catch (e) {} ta.remove(); }
+    const t = algSummary(); if (!t) return;
+    const msg = (ok) => { const m = document.getElementById('alg-msg'); if (m) { m.textContent = ok ? 'Recorrido copiado ✓' : 'No se pudo copiar'; setTimeout(() => m.textContent = '', 2500); } };
+    const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = t;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        msg(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => msg(true)).catch(fallback);
+    else fallback();
 }
 function algToHC() {
     if (typeof hcOpen !== 'function') { alert('Para usar esta función necesitas el módulo Historia Clínica.'); return; }
