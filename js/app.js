@@ -2214,6 +2214,22 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                     `
                 },
                 {
+                    id: 'nihss',
+                    cat: 'neuro',
+                    title: 'NIHSS (Escala de Ictus NIH)',
+                    desc: 'Severidad del ACV isquémico (0-42). Abre la escala completa integrada en Examen neurológico.',
+                    body: `
+                        <div class="space-y-2 text-xs">
+                            <p class="text-slate-600 dark:text-slate-300">La NIHSS completa está integrada en el módulo <b>Examen neurológico</b> con los 15 ítems y cálculo automático.</p>
+                            <button onclick="openNIHSS()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl">Abrir NIHSS completo</button>
+                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                                <div><b>0:</b> sin síntomas · <b>1-4:</b> leve · <b>5-15:</b> moderado · <b>16-20:</b> moderado-severo · <b>21-42:</b> severo</div>
+                                <div>Usar junto con hora de inicio, glucemia y código ictus.</div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
                     id: 'framingham',
                     cat: 'cardio',
                     title: 'Framingham 2008 — Riesgo cardiovascular global',
@@ -2793,6 +2809,115 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
             <button onclick="calcPESI()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PESI</button>
             <div id="pesi-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
             <p class="text-[10px] text-slate-500 leading-relaxed">PESI clase I-II (≤ 85): bajo riesgo, considerar manejo ambulatorio. sPESI: 0 = bajo riesgo.</p>
+        </div>
+    `
+},
+{
+    id: 'psi-port', cat: 'urgencias', title: 'PSI / PORT (Neumonía adquirida en comunidad)',
+    desc: 'Índice de severidad de neumonía (Fine). Estratifica riesgo de mortalidad a 30 días y sitio de atención.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="block font-medium text-slate-500 mb-0.5">Edad (años)</label><input id="psi-age" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Sexo</label><select id="psi-sex" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="M">Masculino</option><option value="F">Femenino (-10)</option></select></div>
+            </div>
+            <div class="text-[10px] font-bold text-slate-500 mt-1">Comorbilidades</div>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-neoplasia" class="cn-chk"> Neoplasia (+30)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-hep" class="cn-chk"> Enfermedad hepática (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-chf" class="cn-chk"> Insuficiencia cardiaca (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-cva" class="cn-chk"> ACV (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-renal" class="cn-chk"> Enfermedad renal (+10)</label>
+            <div class="text-[10px] font-bold text-slate-500 mt-1">Examen / laboratorio</div>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-mental" class="cn-chk"> Alteración mental (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-rr" class="cn-chk"> FR ≥ 30 (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-sbp" class="cn-chk"> PAS &lt; 90 mmHg (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-temp" class="cn-chk"> T &lt; 35°C o ≥ 40°C (+15)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-hr" class="cn-chk"> FC ≥ 125 (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-ph" class="cn-chk"> pH &lt; 7.35 (+30)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-bun" class="cn-chk"> BUN ≥ 30 mg/dL / urea ≥ 64 (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-na" class="cn-chk"> Na &lt; 130 mEq/L (+20)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-glu" class="cn-chk"> Glucosa ≥ 250 mg/dL (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-hct" class="cn-chk"> Hto &lt; 30% (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-po2" class="cn-chk"> PaO2 &lt; 60 o SatO2 &lt; 90% (+10)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="psi-eff" class="cn-chk"> Derrame pleural (+10)</label>
+            <button onclick="calcPSI()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PSI / PORT</button>
+            <div id="psi-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">Usar con juicio clínico, soporte social, oxigenación y comorbilidades. No reemplaza la valoración médica.</p>
+        </div>
+    `
+},
+{
+    id: 'bisap', cat: 'urgencias', title: 'BISAP (Pancreatitis aguda)',
+    desc: 'Predice mortalidad en pancreatitis aguda dentro de las primeras 24 h.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="bisap-bun" class="cn-chk"> BUN &gt; 25 mg/dL</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="bisap-mental" class="cn-chk"> Alteración del estado mental (GCS &lt; 15)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="bisap-sirs" class="cn-chk"> ≥ 2 criterios SIRS</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="bisap-age" class="cn-chk"> Edad &gt; 60 años</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="bisap-eff" class="cn-chk"> Derrame pleural en imagen</label>
+            <button onclick="calcBISAP()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular BISAP</button>
+            <div id="bisap-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">BISAP 0-2: menor riesgo; ≥ 3: mayor riesgo. Correlacionar con clínica y evolución.</p>
+        </div>
+    `
+},
+{
+    id: 'ranson', cat: 'urgencias', title: 'Ranson (Pancreatitis aguda no biliar)',
+    desc: 'Criterios de severidad; requiere datos al ingreso y a las 48 h.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <p class="text-[10px] font-bold text-slate-500">Al ingreso</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-age" class="cn-chk"> Edad &gt; 55 años</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-wbc" class="cn-chk"> Leucocitos &gt; 16.000/mm³</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-glu" class="cn-chk"> Glucosa &gt; 200 mg/dL</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-ldh" class="cn-chk"> LDH &gt; 350 UI/L</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-ast" class="cn-chk"> AST &gt; 250 UI/L</label>
+            <p class="text-[10px] font-bold text-slate-500 mt-1">A las 48 h</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-hct" class="cn-chk"> Caída Hto &gt; 10%</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-bun" class="cn-chk"> Aumento BUN &gt; 5 mg/dL</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-ca" class="cn-chk"> Calcio &lt; 8 mg/dL</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-paO2" class="cn-chk"> PaO2 &lt; 60 mmHg</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-base" class="cn-chk"> Déficit base &gt; 4 mEq/L</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ran-fluid" class="cn-chk"> Secuestro de líquidos &gt; 6 L</label>
+            <button onclick="calcRanson()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Ranson</button>
+            <div id="ranson-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">Original para pancreatitis no biliar; en biliar usar interpretación cautelosa.</p>
+        </div>
+    `
+},
+{
+    id: 'lrinec', cat: 'urgencias', title: 'LRINEC (Fascitis necrosante)',
+    desc: 'Score de laboratorio para sospecha de fascitis necrosante. No descarta por sí solo; la clínica manda.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="block font-medium text-slate-500 mb-0.5">CRP (mg/L)</label><select id="lr-crp" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">&lt; 150 (0)</option><option value="4">≥ 150 (4)</option></select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Leucocitos (/mm³)</label><select id="lr-wbc" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">&lt; 15.000 (0)</option><option value="1">15.000-25.000 (1)</option><option value="2">&gt; 25.000 (2)</option></select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Hemoglobina (g/dL)</label><select id="lr-hb" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">&gt; 13.5 (0)</option><option value="1">11-13.5 (1)</option><option value="2">&lt; 11 (2)</option></select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Sodio (mEq/L)</label><select id="lr-na" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">≥ 135 (0)</option><option value="2">&lt; 135 (2)</option></select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Creatinina (mg/dL)</label><select id="lr-cr" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">≤ 1.6 (0)</option><option value="2">&gt; 1.6 (2)</option></select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Glucosa (mg/dL)</label><select id="lr-glu" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="0">≤ 180 (0)</option><option value="1">&gt; 180 (1)</option></select></div>
+            </div>
+            <button onclick="calcLRINEC()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular LRINEC</button>
+            <div id="lrinec-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">≥ 6 sugiere riesgo; ≥ 8 alto riesgo. Un LRINEC bajo no excluye fascitis necrosante si la clínica es sospechosa.</p>
+        </div>
+    `
+},
+{
+    id: 'maddrey', cat: 'metabolico', title: 'Maddrey / DF (Hepatitis alcohólica)',
+    desc: 'Función discriminante de Maddrey para hepatitis alcohólica severa y consideración de corticoides.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="block font-medium text-slate-500 mb-0.5">TP paciente (s)</label><input id="md-pt" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">TP control (s)</label><input id="md-ctl" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                <div class="col-span-2"><label class="block font-medium text-slate-500 mb-0.5">Bilirrubina total (mg/dL)</label><input id="md-bili" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+            </div>
+            <button onclick="calcMaddrey()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Maddrey DF</button>
+            <div id="maddrey-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">DF ≥ 32 sugiere hepatitis alcohólica severa; considerar corticoides si no hay contraindicación. Evaluar infección, sangrado GI y función renal.</p>
         </div>
     `
 },
@@ -3503,29 +3628,29 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
     `
 },
 {
-    id: 'morcft', cat: 'metabolico', title: 'MELD (Model for End-Stage Liver Disease)',
-    desc: 'Predicción de mortalidad a 3 meses en cirrosis.',
+    id: 'morcft', cat: 'metabolico', title: 'MELD-Na (Model for End-Stage Liver Disease)',
+    desc: 'Predicción de mortalidad a 3 meses en cirrosis. Incluye MELD y MELD-Na.',
     body: `
         <div class="space-y-2 text-xs">
             <div class="grid grid-cols-2 gap-2">
                 <div><label class="block font-medium text-slate-500 mb-0.5">Bilirrubina (mg/dL):</label>
-                    <input id="meld-bili" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 2.5"></div>
+                    <input id="meld-bili" type="number" step="0.1" min="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 2.5"></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">INR:</label>
-                    <input id="meld-inr" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.5"></div>
+                    <input id="meld-inr" type="number" step="0.01" min="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.5"></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">Creatinina (mg/dL):</label>
-                    <input id="meld-cr" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.2"></div>
+                    <input id="meld-cr" type="number" step="0.01" min="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.2"></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">Na (mEq/L):</label>
-                    <input id="meld-na" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 135"></div>
+                    <input id="meld-na" type="number" step="1" min="120" max="140" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 135"></div>
             </div>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="meld-dialisis" class="cn-chk"> En diálisis (creatinina = 4.0)</label>
-            <button onclick="calcMELD()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular MELD</button>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="meld-dialisis" class="cn-chk"> Diálisis 2 veces o más en la última semana / CVVHD ≥ 24 h (Cr = 4.0)</label>
+            <button onclick="calcMELD()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular MELD / MELD-Na</button>
             <div id="meld-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">MELD ≥ 15: prioridad para trasplante. MELD-Na incluye sodio para mejor predicción.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">UNOS/OPTN: valores &lt; 1 se fijan en 1; Cr máx 4.0; Na se limita a 125-137 para MELD-Na. MELD/MELD-Na 6-40. Orienta priorización de trasplante; no reemplaza la valoración del equipo de hepatología/trasplante.</p>
         </div>
     `
 },
 {
-    id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
+id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
     desc: 'Score de Ginebra revisado para probabilidad clínica de TEP.',
     body: `
         <div class="space-y-2 text-xs">
@@ -3599,188 +3724,69 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
     `
 },
 {
-    id: 'ottawa-tobillo', cat: 'urgencias', title: 'Ottawa (Fractura de tobillo)',
-    desc: 'Regla de Ottawa para fractura de tobillo. Radiografía si hay dolor + alguno de los criterios.',
+    id: 'ottawa-tobillo', cat: 'trauma', title: 'Ottawa (Tobillo)',
+    desc: 'Regla de Ottawa para tobillo: dolor maleolar + criterios óseos o incapacidad para caminar.',
     body: `
         <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Dolor en la zona malleolar + al menos uno de:</p>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-1" class="cn-chk"> Dolor en la punta del maléolo lateral (6 cm distal)</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-2" class="cn-chk"> Dolor en la punta del maléolo medial (6 cm distal)</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-3" class="cn-chk"> Incapacidad para dar 4 pasos inmediatamente y en urgencias</label>
-            <button onclick="calcOttawaTobillo()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Ottawa</button>
+            <p class="text-[10px] text-slate-500">Aplicar si hay dolor en zona maleolar. Rx si hay alguno:</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-1" class="cn-chk"> Dolor en 6 cm posteriores del maléolo lateral o punta</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-2" class="cn-chk"> Dolor en 6 cm posteriores del maléolo medial o punta</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-tob-3" class="cn-chk"> Incapaz de dar 4 pasos inmediatamente y en urgencias</label>
+            <button onclick="calcOttawaTobillo()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Ottawa tobillo</button>
             <div id="ottawa-tobillo-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Si algún criterio es positivo → radiografía de tobillo. Si todos negativos → no radiografía.</p>
         </div>
     `
 },
 {
-    id: 'rifle', cat: 'metabolico', title: 'RIFLE (Lesión renal aguda)',
-    desc: 'Clasificación de AKI por creatinina y diuresis (RIFLE).',
+    id: 'ottawa-pie', cat: 'trauma', title: 'Ottawa (Pie / mediopié)',
+    desc: 'Regla de Ottawa para pie: dolor en mediopié + criterios óseos o incapacidad para caminar.',
     body: `
         <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cr basal (mg/dL):</label>
-                    <input id="rifle-cr-basal" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.0"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cr actual (mg/dL):</label>
-                    <input id="rifle-cr-actual" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 2.5"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Diuresis (mL/kg/h):</label>
-                    <input id="rifle-diuresis" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 0.3"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Duración (h):</label>
-                    <input id="rifle-duracion" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 12"></div>
-            </div>
-            <button onclick="calcRIFLE()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Clasificar RIFLE</button>
-            <div id="rifle-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">R: Cr 1.5× basal o diuresis < 0.5 × 6h. I: Cr 2× basal o diuresis < 0.5 × 12h. F: Cr 3× basal o Cr ≥ 4 o diuresis < 0.3 × 24h.</p>
+            <p class="text-[10px] text-slate-500">Aplicar si hay dolor en mediopié. Rx si hay alguno:</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-pie-1" class="cn-chk"> Dolor en base del 5.º metatarsiano</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-pie-2" class="cn-chk"> Dolor en navicular</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-pie-3" class="cn-chk"> Incapaz de dar 4 pasos inmediatamente y en urgencias</label>
+            <button onclick="calcOttawaPie()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Ottawa pie</button>
+            <div id="ottawa-pie-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
         </div>
     `
 },
 {
-    id: 'akin', cat: 'metabolico', title: 'AKIN (Lesión renal aguda)',
-    desc: 'Clasificación de AKI por creatinina y diuresis (AKIN).',
+    id: 'ottawa-rodilla', cat: 'trauma', title: 'Ottawa (Rodilla)',
+    desc: 'Regla de Ottawa para rodilla: decide necesidad de radiografía tras trauma agudo.',
     body: `
         <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cr basal (mg/dL):</label>
-                    <input id="akin-cr-basal" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.0"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cr actual (mg/dL):</label>
-                    <input id="akin-cr-actual" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 2.5"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Diuresis (mL/kg/h):</label>
-                    <input id="akin-diuresis" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 0.3"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Duración (h):</label>
-                    <input id="akin-duracion" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 12"></div>
-            </div>
-            <button onclick="calcAKIN()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Clasificar AKIN</button>
-            <div id="akin-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">AKIN 1: Cr 1.5-2× basal o ≥ 0.3 en 48h. AKIN 2: Cr 2-3× basal. AKIN 3: Cr > 3× basal o ≥ 4.0 o diálisis.</p>
+            <p class="text-[10px] text-slate-500">Rx si hay cualquiera de los siguientes:</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-rod-1" class="cn-chk"> Edad ≥ 55 años</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-rod-2" class="cn-chk"> Dolor aislado en rótula (sin dolor en cabeza de peroné)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-rod-3" class="cn-chk"> Dolor en cabeza de peroné</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-rod-4" class="cn-chk"> Incapaz de flexionar 90°</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ott-rod-5" class="cn-chk"> Incapaz de dar 4 pasos inmediatamente y en urgencias</label>
+            <button onclick="calcOttawaRodilla()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Ottawa rodilla</button>
+            <div id="ottawa-rodilla-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
         </div>
     `
 },
 {
-    id: 'prism', cat: 'urgencias', title: 'PRISM (Mortalidad pediátrica)',
-    desc: 'Pediatric Risk of Mortality (probabilidad de muerte).',
+    id: 'canadian-cspine', cat: 'trauma', title: 'Canadian C-Spine Rule',
+    desc: 'Regla canadiense para decidir imagen cervical en trauma. Paciente alerta y estable.',
     body: `
         <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Ingrese los valores del primer contacto en UCI.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
-                    <input id="prism-pas" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 90"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
-                    <input id="prism-fc" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 120"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">FR (rpm):</label>
-                    <input id="prism-fr" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 30"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Glasgow:</label>
-                    <input id="prism-gcs" type="number" min="3" max="15" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="3-15"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Pupilas:</label>
-                    <select id="prism-pup" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">Ambas reactivas (0)</option>
-                        <option value="1">Una fija/dilatada (1)</option>
-                        <option value="2">Ambas fijas/dilatadas (2)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaO₂ (mmHg):</label>
-                    <input id="prism-pao2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 80"></div>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prism-vent" class="cn-chk"> Ventilación mecánica</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prism-conv" class="cn-chk"> Convulsiones</label>
-            <button onclick="calcPRISM()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PRISM</button>
-            <div id="prism-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">PRISM estima la probabilidad de muerte en UCI pediátrica. Requiere validación local.</p>
-        </div>
-    `
-},
-{
-    id: 'pelod', cat: 'urgencias', title: 'PELOD (Disfunción orgánica pediátrica)',
-    desc: 'Pediatric Logistic Organ Dysfunction (0-71).',
-    body: `
-        <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Ingrese los valores del peor día en UCI.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">Glasgow:</label>
-                    <input id="pelod-gcs" type="number" min="3" max="15" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="3-15"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
-                    <input id="pelod-fc" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 120"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
-                    <input id="pelod-pas" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 90"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaO₂ (mmHg):</label>
-                    <input id="pelod-pao2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 80"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaCO₂ (mmHg):</label>
-                    <input id="pelod-paco2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 40"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Creatinina (mg/dL):</label>
-                    <input id="pelod-cr" type="number" step="0.01" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1.2"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Plaquetas (×10³):</label>
-                    <input id="pelod-plq" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 150"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Leucocitos (×10³):</label>
-                    <input id="pelod-leu" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 10"></div>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pelod-vent" class="cn-chk"> Ventilación mecánica</label>
-            <button onclick="calcPELOD()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PELOD</button>
-            <div id="pelod-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">PELOD ≥ 20: alto riesgo de mortalidad. Requiere validación local.</p>
-        </div>
-    `
-},
-{
-    id: 'ps (phoenix)', cat: 'urgencias', title: 'Phoenix (Sepsis pediátrica)',
-    desc: 'Criterios de sepsis pediátrica (Phoenix).',
-    body: `
-        <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Criterios de sepsis pediátrica (Phoenix 2024). Requiere disfunción orgánica.</p>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="phoenix-resp" class="cn-chk"> Disfunción respiratoria (PaO₂/FiO₂ < 400 o SatO₂/FiO₂ < 264)</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="phoenix-cv" class="cn-chk"> Disfunción cardiovascular (hipotensión o vasopresor)</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="phoenix-coag" class="cn-chk"> Disfunción de coagulación (plaquetas < 100 o INR > 1.5 o D-dímero elevado)</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="phoenix-hep" class="cn-chk"> Disfunción hepática (bilirrubina > 1.0 o ALT > 2× normal)</label>
-            <button onclick="calcPhoenix()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Phoenix</button>
-            <div id="phoenix-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Phoenix ≥ 2: sepsis. Phoenix ≥ 2 con cardiovascular: choque séptico.</p>
-        </div>
-    `
-},
-{
-    id: 'brooke', cat: 'urgencias', title: 'Brooke (Quemaduras)',
-    desc: 'Fórmula de Brooke para reanimación de quemaduras.',
-    body: `
-        <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">Peso (kg):</label>
-                    <input id="brooke-peso" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 70"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">% SCTQ:</label>
-                    <input id="brooke-sctq" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 30"></div>
-            </div>
-            <button onclick="calcBrooke()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Brooke</button>
-            <div id="brooke-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Volumen 24h = 2 mL (cristaloide) + 0.5 mL (coloide) × kg × %SCTQ + 2000 mL (glucosa). Mitad en las primeras 8 h.</p>
-        </div>
-    `
-},
-{
-    id: 'lund-browder', cat: 'urgencias', title: 'Lund-Browder (Quemaduras pediátricas)',
-    desc: 'Estimación de SCTQ en niños (más precisa que la regla de los 9).',
-    body: `
-        <div class="space-y-2 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">Edad (años):</label>
-                    <input id="lb-edad" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 5"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cabeza (%):</label>
-                    <input id="lb-cabeza" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Cuello (%):</label>
-                    <input id="lb-cuello" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Tronco ant (%):</label>
-                    <input id="lb-troncoant" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Tronco post (%):</label>
-                    <input id="lb-troncopost" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Brazo der (%):</label>
-                    <input id="lb-brd" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Brazo izq (%):</label>
-                    <input id="lb-bri" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Pierna der (%):</label>
-                    <input id="lb-pd" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Pierna izq (%):</label>
-                    <input id="lb-pi" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Genitales (%):</label>
-                    <input id="lb-gen" type="number" value="0" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-            </div>
-            <button onclick="calcLundBrowder()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular SCTQ</button>
-            <div id="lund-browder-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Lund-Browder: ajusta el % de cabeza y piernas según la edad del niño. Más preciso que la regla de los 9.</p>
+            <p class="text-[10px] text-slate-500 font-bold">Paso 1 — Alto riesgo (si alguno: imagen)</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-high1" class="cn-chk"> Edad ≥ 65 años</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-high2" class="cn-chk"> Mecanismo peligroso (caída ≥ 1 m/5 escalones, carga axial, MVC alta velocidad/volcadura/eyección, moto/bicicleta)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-high3" class="cn-chk"> Parestesias en extremidades</label>
+            <p class="text-[10px] text-slate-500 font-bold mt-1">Paso 2 — Bajo riesgo (si ninguno permite evaluación segura: imagen)</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-low1" class="cn-chk"> Colisión simple por alcance trasero</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-low2" class="cn-chk"> Puede sentarse en urgencias</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-low3" class="cn-chk"> Caminó en algún momento</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-low4" class="cn-chk"> Dolor cervical de inicio tardío</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-low5" class="cn-chk"> No hay dolor en línea media cervical</label>
+            <p class="text-[10px] text-slate-500 font-bold mt-1">Paso 3 — Rotación activa</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="ccs-rot" class="cn-chk"> Puede rotar el cuello 45° a izquierda y derecha</label>
+            <button onclick="calcCanadianCSpine()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Canadian C-Spine</button>
+            <div id="canadian-cspine-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">No usar si: GCS &lt; 15, inestable, edad &lt; 16, déficit neurológico agudo conocido o embarazo.</p>
         </div>
     `
 },
@@ -9923,7 +9929,7 @@ const ALG_DATA = [
                   'PA: si > 185/110, tratar antes de trombólisis',
                   'TC de cráneo sin contraste urgente (descartar hemorragia)',
                   'Tiempo: puerta-aguja ≤ 60 min'],
-            links: [{ l: 'Abrir NIHSS', tab: 'neurologico' }],
+            links: [{ l: 'Abrir NIHSS completo', tab: 'neurologico', action: 'nihss' }],
             opts: [{ t: 'TC sin hemorragia', to: 'trombolisis' },
                    { t: 'TC con hemorragia', to: 'hemorragico' }] },
         hemorragico: { tipo: 'fin', tono: 'crit', corto: 'Ictus hemorrágico',
@@ -11226,6 +11232,7 @@ function algRenderNode() {
     const links = (n.links || []).map(l => {
         if (l.calc) return `<button type="button" onclick="openCalc('${l.calc}')" class="hc-chip">${l.l}</button>`;
         if (l.drug) return `<button type="button" data-n="${algEsc(l.drug)}" onclick="algOpenDrug(this.dataset.n)" class="hc-chip">${l.l}</button>`;
+        if (l.action === 'nihss') return `<button type="button" onclick="openNIHSS()" class="hc-chip">${l.l}</button>`;
         return `<button type="button" onclick="switchTab('${l.tab}')" class="hc-chip">${l.l}</button>`;
     }).join('');
 
@@ -13169,17 +13176,104 @@ window.onload = function() {
 
         function calcOttawaTobillo() {
             const g = id => document.getElementById(id);
-            const c1 = g('ott-tob-1')?.checked;
-            const c2 = g('ott-tob-2')?.checked;
-            const c3 = g('ott-tob-3')?.checked;
+            const pos = g('ott-tob-1')?.checked || g('ott-tob-2')?.checked || g('ott-tob-3')?.checked;
             const res = g('ottawa-tobillo-res');
             if (!res) return;
-            if (c1 || c2 || c3) {
-                res.innerHTML = `<div class="font-bold text-amber-700 dark:text-amber-400">Ottawa positivo → radiografía de tobillo indicada</div>`;
-            } else {
-                res.innerHTML = `<div class="font-bold text-emerald-700 dark:text-emerald-400">Ottawa negativo → no radiografía</div>`;
-            }
+            res.innerHTML = pos
+                ? '<div class="font-bold text-amber-700 dark:text-amber-400">Ottawa tobillo positivo: indicar radiografía de tobillo.</div>'
+                : '<div class="font-bold text-emerald-700 dark:text-emerald-400">Ottawa tobillo negativo: radiografía no requerida si examen confiable.</div>';
             res.classList.remove('hidden');
+        }
+        function calcOttawaPie() {
+            const g = id => document.getElementById(id);
+            const pos = g('ott-pie-1')?.checked || g('ott-pie-2')?.checked || g('ott-pie-3')?.checked;
+            const res = g('ottawa-pie-res');
+            if (!res) return;
+            res.innerHTML = pos
+                ? '<div class="font-bold text-amber-700 dark:text-amber-400">Ottawa pie positivo: indicar radiografía de pie.</div>'
+                : '<div class="font-bold text-emerald-700 dark:text-emerald-400">Ottawa pie negativo: radiografía no requerida si examen confiable.</div>';
+            res.classList.remove('hidden');
+        }
+        function calcOttawaRodilla() {
+            const g = id => document.getElementById(id);
+            const pos = ['ott-rod-1','ott-rod-2','ott-rod-3','ott-rod-4','ott-rod-5'].some(id => g(id)?.checked);
+            const res = g('ottawa-rodilla-res');
+            if (!res) return;
+            res.innerHTML = pos
+                ? '<div class="font-bold text-amber-700 dark:text-amber-400">Ottawa rodilla positivo: indicar radiografía de rodilla.</div>'
+                : '<div class="font-bold text-emerald-700 dark:text-emerald-400">Ottawa rodilla negativo: radiografía no requerida si examen confiable.</div>';
+            res.classList.remove('hidden');
+        }
+        function calcCanadianCSpine() {
+            const g = id => document.getElementById(id);
+            const res = g('canadian-cspine-res');
+            if (!res) return;
+            const high = g('ccs-high1')?.checked || g('ccs-high2')?.checked || g('ccs-high3')?.checked;
+            if (high) { res.innerHTML = '<div class="font-bold text-rose-700 dark:text-rose-400">Alto riesgo presente: indicar imagen cervical.</div>'; res.classList.remove('hidden'); return; }
+            const low = g('ccs-low1')?.checked || g('ccs-low2')?.checked || g('ccs-low3')?.checked || g('ccs-low4')?.checked || g('ccs-low5')?.checked;
+            if (!low) { res.innerHTML = '<div class="font-bold text-amber-700 dark:text-amber-400">Sin factores de bajo riesgo que permitan evaluar rotación: indicar imagen cervical.</div>'; res.classList.remove('hidden'); return; }
+            const rot = g('ccs-rot')?.checked;
+            res.innerHTML = rot
+                ? '<div class="font-bold text-emerald-700 dark:text-emerald-400">Puede rotar 45° bilateralmente: imagen cervical no requerida por Canadian C-Spine.</div>'
+                : '<div class="font-bold text-amber-700 dark:text-amber-400">No puede rotar 45° bilateralmente: indicar imagen cervical.</div>';
+            res.classList.remove('hidden');
+        }
+        function calcPSI() {
+            const g = id => document.getElementById(id);
+            const res = g('psi-res'); if (!res) return;
+            const age = parseInt(g('psi-age')?.value);
+            const sex = g('psi-sex')?.value || 'M';
+            if (!Number.isFinite(age) || age < 0) { res.innerHTML='<div class="font-bold text-amber-600">Ingresa la edad.</div>'; res.classList.remove('hidden'); return; }
+            let score = age + (sex === 'F' ? -10 : 0);
+            const add = (id, pts) => { if (g(id)?.checked) score += pts; };
+            ['psi-neoplasia','psi-hep','psi-chf','psi-cva','psi-renal','psi-mental','psi-rr','psi-sbp','psi-temp','psi-hr','psi-ph','psi-bun','psi-na','psi-glu','psi-hct','psi-po2','psi-eff']
+              .forEach((id,i)=>add(id,[30,20,10,10,10,20,20,20,15,10,30,20,20,10,10,10,10][i]));
+            let cls='I', mort='0.1%', action='Ambulatorio si clínica y contexto lo permiten.';
+            if (score <= 50) { cls='I'; mort='0.1%'; }
+            else if (score <= 70) { cls='II'; mort='0.6%'; action='Ambulatorio, salvo factores sociales/clínicos.'; }
+            else if (score <= 90) { cls='III'; mort='0.9%'; action='Observación corta u hospitalización según juicio.'; }
+            else if (score <= 130) { cls='IV'; mort='9.3%'; action='Hospitalización.'; }
+            else { cls='V'; mort='27.0%'; action='Hospitalización; valorar UCI según estabilidad.'; }
+            res.innerHTML = '<div class="font-bold text-slate-800 dark:text-slate-200">PSI/PORT: ' + score + ' puntos — Clase ' + cls + '</div><div class="text-[10px] text-slate-500 mt-1">Mortalidad 30 días aproximada: ' + mort + '. ' + action + '</div>';
+            res.classList.remove('hidden');
+        }
+        function calcBISAP() {
+            const g = id => document.getElementById(id); const res = g('bisap-res'); if (!res) return;
+            const score = ['bisap-bun','bisap-mental','bisap-sirs','bisap-age','bisap-eff'].filter(id => g(id)?.checked).length;
+            const mort = ['<1%','<2%','2%','5-15%','15-20%','>20%'][score];
+            const tone = score >= 3 ? 'text-rose-700 dark:text-rose-400' : score === 2 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400';
+            res.innerHTML = '<div class="font-bold ' + tone + '">BISAP: ' + score + '/5 — mortalidad estimada ' + mort + '</div><div class="text-[10px] text-slate-500 mt-1">' + (score >= 3 ? 'Mayor riesgo: monitorización estrecha y considerar UCI/traslado.' : 'Riesgo menor, pero reevaluar clínicamente.') + '</div>';
+            res.classList.remove('hidden');
+        }
+        function calcRanson() {
+            const g = id => document.getElementById(id); const res = g('ranson-res'); if (!res) return;
+            const score = ['ran-age','ran-wbc','ran-glu','ran-ldh','ran-ast','ran-hct','ran-bun','ran-ca','ran-paO2','ran-base','ran-fluid'].filter(id => g(id)?.checked).length;
+            const mort = score <= 2 ? '<5%' : score <= 4 ? '15-20%' : score <= 6 ? '40%' : '>50%';
+            const tone = score >= 3 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400';
+            res.innerHTML = '<div class="font-bold ' + tone + '">Ranson: ' + score + '/11 — mortalidad estimada ' + mort + '</div><div class="text-[10px] text-slate-500 mt-1">Completo a las 48 h. ≥3 sugiere severidad. Usar con cautela en etiología biliar.</div>';
+            res.classList.remove('hidden');
+        }
+        function calcLRINEC() {
+            const g = id => document.getElementById(id); const res = g('lrinec-res'); if (!res) return;
+            const score = ['lr-crp','lr-wbc','lr-hb','lr-na','lr-cr','lr-glu'].reduce((a,id)=>a + (parseInt(g(id)?.value)||0),0);
+            let cat='Bajo riesgo (<6)', tone='text-emerald-700 dark:text-emerald-400', note='No excluye fascitis necrosante si la clínica es sospechosa.';
+            if (score >= 8) { cat='Alto riesgo (≥8)'; tone='text-rose-700 dark:text-rose-400'; note='Valorar cirugía/exploración urgente y manejo de sepsis.'; }
+            else if (score >= 6) { cat='Riesgo intermedio (6-7)'; tone='text-amber-700 dark:text-amber-400'; note='Observación estrecha, imagen/cirugía según clínica.'; }
+            res.innerHTML = '<div class="font-bold ' + tone + '">LRINEC: ' + score + '/13 — ' + cat + '</div><div class="text-[10px] text-slate-500 mt-1">' + note + '</div>';
+            res.classList.remove('hidden');
+        }
+        function calcMaddrey() {
+            const g = id => document.getElementById(id); const res = g('maddrey-res'); if (!res) return;
+            const pt=parseFloat(g('md-pt')?.value), ctl=parseFloat(g('md-ctl')?.value), bili=parseFloat(g('md-bili')?.value);
+            if (![pt,ctl,bili].every(Number.isFinite)) { res.innerHTML='<div class="font-bold text-amber-600">Completa TP paciente, TP control y bilirrubina.</div>'; res.classList.remove('hidden'); return; }
+            const df = 4.6 * (pt - ctl) + bili;
+            const tone = df >= 32 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400';
+            res.innerHTML = '<div class="font-bold ' + tone + '">Maddrey DF: ' + df.toFixed(1) + '</div><div class="text-[10px] text-slate-500 mt-1">' + (df >= 32 ? '≥ 32: sugiere hepatitis alcohólica severa. Considerar corticoides si no hay contraindicación.' : '< 32: no cumple criterio clásico de severidad por DF; reevaluar clínicamente.') + '</div>';
+            res.classList.remove('hidden');
+        }
+        function openNIHSS() {
+            if (typeof switchTab === 'function') switchTab('neurologico');
+            setTimeout(() => { if (typeof neuroNihssOpen === 'function') neuroNihssOpen(); }, 250);
         }
         function calcCockcroftGault() {
             const g = id => document.getElementById(id);
@@ -13286,25 +13380,33 @@ window.onload = function() {
 
         function calcMELD() {
             const g = id => document.getElementById(id);
-            let bili = parseFloat(g('meld-bili')?.value || 0);
-            let inr = parseFloat(g('meld-inr')?.value || 0);
-            let cr = parseFloat(g('meld-cr')?.value || 0);
-            const na = parseFloat(g('meld-na')?.value || 0);
+            const res = g('meld-res');
+            if (!res) return;
+            let bili = parseFloat(g('meld-bili')?.value);
+            let inr = parseFloat(g('meld-inr')?.value);
+            let cr = parseFloat(g('meld-cr')?.value);
+            let na = parseFloat(g('meld-na')?.value);
             const dialisis = g('meld-dialisis')?.checked;
-            if (dialisis) cr = 4.0;
+            if ([bili, inr, cr, na].some(v => !Number.isFinite(v))) {
+                res.innerHTML = '<div class="font-bold text-amber-600">Completa bilirrubina, INR, creatinina y sodio.</div>';
+                res.classList.remove('hidden');
+                return;
+            }
             if (bili < 1) bili = 1;
             if (inr < 1) inr = 1;
             if (cr < 1) cr = 1;
-            if (cr > 4) cr = 4;
-            const meld = 3.78 * Math.log(bili) + 11.2 * Math.log(inr) + 9.57 * Math.log(cr) + 6.43;
-            const meldNa = meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na);
-            const res = g('meld-res');
-            if (!res) return;
-            let interp = '';
-            if (meld >= 15) interp = 'Prioridad para trasplante (≥ 15)';
-            else if (meld >= 10) interp = 'Riesgo moderado (10-14)';
-            else interp = 'Riesgo bajo (< 10)';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">MELD: ${meld.toFixed(1)} · MELD-Na: ${meldNa.toFixed(1)} — ${interp}</div>`;
+            if (dialisis || cr > 4) cr = 4;
+            let meld = (0.957 * Math.log(cr) + 0.378 * Math.log(bili) + 1.12 * Math.log(inr) + 0.643) * 10;
+            meld = Math.max(6, Math.min(40, Math.round(meld)));
+            let naBound = Math.max(125, Math.min(137, na));
+            let meldNa = meld;
+            if (meld > 11) {
+                meldNa = Math.round(meld + 1.32 * (137 - naBound) - 0.033 * meld * (137 - naBound));
+                meldNa = Math.max(6, Math.min(40, meldNa));
+            }
+            const mort = meldNa <= 9 ? '≈ 1.9% a 3 meses' : meldNa <= 19 ? '≈ 6.0% a 3 meses' : meldNa <= 29 ? '≈ 19.6% a 3 meses' : meldNa <= 39 ? '≈ 52.6% a 3 meses' : '≈ 71.3% a 3 meses';
+            res.innerHTML = '<div class="font-bold text-slate-800 dark:text-slate-200">MELD: ' + meld + ' · MELD-Na: ' + meldNa + '</div>' +
+                '<div class="text-[10px] text-slate-500 mt-1">Mortalidad estimada a 3 meses: ' + mort + ' (orientativa). UNOS/OPTN: Cr máx 4.0; Na limitado 125-137 para MELD-Na; puntaje 6-40.</div>';
             res.classList.remove('hidden');
         }
         function calcFLACC() {
