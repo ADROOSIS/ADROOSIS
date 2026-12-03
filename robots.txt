@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adroosis.github.io/ADROOSIS/sitemap.xml

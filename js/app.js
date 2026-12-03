@@ -7700,21 +7700,24 @@ function renderVademecum() {
 
         function calcMEOWS() {
             const g = id => document.getElementById(id);
-            const fc = parseInt(g('meows-fc')?.value || 0);
-            const fr = parseInt(g('meows-fr')?.value || 0);
-            const pas = parseInt(g('meows-pas')?.value || 0);
-            const t = parseInt(g('meows-t')?.value || 0);
-            const avpu = parseInt(g('meows-avpu')?.value || 0);
-            const dolor = parseInt(g('meows-dolor')?.value || 0);
-            const total = fc + fr + pas + t + avpu + dolor;
+            const ids = ['meows-fc','meows-fr','meows-pas','meows-pad','meows-t','meows-spo2','meows-avpu','meows-dolor'];
+            const vals = ids.map(id => (g(id)?.value || 'g'));
+            const rojos = vals.filter(v => v === 'r').length;
+            const amarillos = vals.filter(v => v === 'y').length;
             const res = g('meows-res');
             if (!res) return;
             let interp = '', accion = '';
-            if (total >= 4) { interp = 'MEOWS ≥ 4: riesgo alto'; accion = 'Activar código de respuesta rápida. Evaluar ingreso a UCI. Reevaluar cada 15 min.'; }
-            else if (total >= 2) { interp = 'MEOWS ≥ 2: riesgo moderado'; accion = 'Activar respuesta rápida. Reevaluar cada 30 min. Considerar traslado a UCI.'; }
-            else if (total === 1) { interp = 'MEOWS = 1: riesgo bajo'; accion = 'Monitorización rutinaria. Reevaluar cada 4 h.'; }
-            else { interp = 'MEOWS = 0: sin riesgo'; accion = 'Monitorización estándar.'; }
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">MEOWS: ${total} pts — ${interp}</div><div class="text-[10px] text-slate-500 mt-1">${accion}</div>`;
+            if (rojos >= 1 || amarillos >= 2) {
+                interp = `MEOWS DISPARADO (${rojos} rojo/s, ${amarillos} amarillo/s)`;
+                accion = 'Revisión médica obstétrica urgente y escalar según el plan local (valorar UCI).';
+            } else if (amarillos === 1) {
+                interp = 'MEOWS: 1 parámetro amarillo (no dispara)';
+                accion = 'Repetir observaciones pronto y avisar a enfermería/matrona si persiste.';
+            } else {
+                interp = 'MEOWS sin disparadores';
+                accion = 'Continuar monitorización según la frecuencia establecida.';
+            }
+            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">${interp}</div><div class="text-[10px] text-slate-500 mt-1">${accion}</div>`;
             res.classList.remove('hidden');
         }
 
