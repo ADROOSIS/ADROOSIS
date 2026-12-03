@@ -837,6 +837,25 @@
 .alv-branch i { font-size: .48rem; opacity: .7; flex: none; }
 .alv-branch b { flex: none; font-weight: 800; }
 .alv-branch--no b { color: var(--alv-red); }
+button.alv-branch {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: .25rem;
+}
+button.alv-branch:hover,
+button.alv-branch:focus-visible {
+  background: rgba(13, 148, 136, .12);
+}
+.alv-card { transition: outline-color .2s ease; }
+.alv-card.is-focus {
+  outline: 3px solid #0d9488;
+  outline-offset: 3px;
+}
 
 .alv-note {
   flex: none;
@@ -1457,7 +1476,7 @@
 .alv-summary-note i { margin-right: .25rem; }
 
 @media (max-width: 760px) {
-  .alv-root--live { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .alv-root--live { padding-bottom: calc(12rem + env(safe-area-inset-bottom, 0px)); }
   .alv-clockbar {
     gap: .4rem;
     padding: .5rem .55rem;
@@ -1511,9 +1530,10 @@
     font-variant-numeric: tabular-nums;
     color: var(--alv-text);
   }
-  .alv-mobile-btns { display: flex; gap: .35rem; }
+  .alv-mobile-btns { display: flex; flex-wrap: wrap; gap: .35rem; }
   .alv-mbtn {
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    min-width: calc(50% - .35rem);
     padding: .62rem .5rem;
     border: 1px solid var(--alv-border);
     border-radius: .55rem;
@@ -1521,8 +1541,9 @@
     color: var(--alv-text);
     font-size: .82rem;
     font-weight: 800;
+    line-height: 1.15;
     cursor: pointer;
-    white-space: nowrap;
+    white-space: normal;
   }
   .alv-mbtn:disabled { opacity: .45; }
   .alv-mbtn--ok { background: var(--alv-ok); color: #fff; border-color: transparent; }

@@ -221,6 +221,184 @@
         ['PAS', 'presión arterial sistólica'],
         ['SNC', 'sistema nervioso central']
       ]
+    },
+
+    preeclampsia: {
+      id: 'preeclampsia',
+      num: '02',
+      titulo: 'Preeclampsia y eclampsia',
+      subtitulo: 'Reconocimiento, gravedad y control inicial',
+      area: 'Obstetricia',
+      pob: ['gestante'],
+      fuente: {
+        t: 'ACOG Practice Bulletin 222 · Hipertensión gestacional y preeclampsia; ACOG/OMS (sulfato de magnesio)',
+        url: 'https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia'
+      },
+      revisado: '1 nov 2026',
+      alcance: 'Reconocimiento, criterios de gravedad, eclampsia, control de la PA en 30–60 minutos y sulfato de magnesio. No cubre el momento ni la vía del parto.',
+      aviso: 'Herramienta de apoyo: no sustituye el juicio clínico.',
+      phases: [
+        { id: 'recon', name: 'Reconocimiento', time: '0–15 min' },
+        { id: 'trat', name: 'Tratamiento', time: '30–60 min' },
+        { id: 'destino', name: 'Destino', time: '' }
+      ],
+      timeMarks: [
+        { min: 0, label: "0'", src: 'fuente' },
+        { min: 60, label: '60 min', src: 'fuente', node: 'severa' },
+        { min: 1440, label: '24 h', src: 'fuente', node: 'estable' }
+      ],
+      nodes: [
+        {
+          id: 'inicio', phase: 'recon', col: 0, row: 0, step: 1,
+          tipo: 'inicio', kicker: 'RECONOCIMIENTO', time: "0'",
+          title: 'Gestante o puérpera con PA ≥ 140/90: ¿qué encuentras?',
+          bullets: [
+            'Confirma la PA con una segunda toma. La proteinuria no es obligatoria si hay signos de gravedad o disfunción orgánica',
+            '**Signos de gravedad:** PA ≥ 160/110 sostenida ≥ 15 min, cefalea intensa, visión borrosa, dolor epigástrico o en hipocondrio derecho, disnea, oliguria, alteración del estado mental',
+            '**Laboratorio de gravedad:** plaquetas < 100 000, creatinina > 1.1 mg/dL o duplicada, transaminasas > 2 veces el límite, LDH elevada, edema pulmonar'
+          ],
+          notes: [1],
+          opts: [
+            { label: 'Convulsión (eclampsia)', to: 'eclampsia', kind: 'no' },
+            { label: 'PA ≥ 160/110 o signos de gravedad', to: 'severa', kind: 'yes' },
+            { label: 'PA 140–159/90–109 sin gravedad', to: 'leve', kind: 'alt' }
+          ]
+        },
+        {
+          id: 'eclampsia', phase: 'trat', col: 1, row: 0, step: 2,
+          tipo: 'act', crit: true, kicker: 'ECLAMPSIA', time: "0'",
+          title: 'Eclampsia: protege la vía aérea y administra sulfato de magnesio',
+          bullets: [
+            'Decúbito lateral izquierdo, oxígeno y acceso IV; protege a la paciente de lesiones durante la convulsión',
+            'Sulfato de magnesio: anticonvulsivante de elección (no benzodiacepinas ni fenitoína como primera línea)',
+            'Controla la PA si es ≥ 160/110 (pasa al paso de hipertensión grave)',
+            'Estabiliza y remite: la eclampsia requiere interrupción del embarazo en un centro con capacidad obstétrica'
+          ],
+          dose: {
+            label: 'Sulfato de magnesio',
+            text: 'Carga 4–6 g IV en 20–30 min; mantenimiento 1–2 g/h. Sin vía IV: 10 g IM (5 g en cada glúteo), luego 5 g IM cada 4 h. Convulsión recurrente: 2 g IV adicionales en 5 min.'
+          },
+          notes: [2, 3],
+          opts: [
+            { label: 'Convulsión controlada', to: 'severa', kind: 'yes' }
+          ]
+        },
+        {
+          id: 'severa', phase: 'trat', col: 1, row: 1, step: 3,
+          tipo: 'act', crit: true, kicker: 'HIPERTENSIÓN GRAVE', time: '30–60 min',
+          title: 'Hipertensión grave: baja la PA en 30–60 minutos y añade magnesio',
+          bullets: [
+            'Trata dentro de 30–60 minutos desde que confirmas la PA ≥ 160/110',
+            'Elige UN esquema: labetalol, hidralazina o nifedipino de liberación inmediata; no los combines',
+            'Meta: PA 140–150/90–100 mmHg. Evita las caídas bruscas por hipoperfusión uteroplacentaria',
+            'Sulfato de magnesio para prevenir la eclampsia en preeclampsia grave',
+            'Solicita hemograma con plaquetas, creatinina, transaminasas y LDH; monitorea al feto y descarta HELLP o edema pulmonar',
+            'Si convulsiona en cualquier momento, vuelve al paso de eclampsia. Remite con acompañamiento si no hay capacidad obstétrica y neonatal'
+          ],
+          dose: {
+            label: 'Labetalol IV',
+            text: '20 mg en 2 min → 40 mg a los 10 min → 80 mg a los 10 min (máximo 300 mg acumulados). Alternativas: hidralazina 5–10 mg IV; nifedipino de liberación inmediata 10 mg VO.'
+          },
+          notes: [2, 3, 4],
+          opts: [
+            { label: 'PA controlada', to: 'estable', kind: 'yes' },
+            { label: 'Persiste la PA grave', to: 'refr', kind: 'no' },
+            { label: 'Convulsión', to: 'eclampsia', kind: 'no' }
+          ]
+        },
+        {
+          id: 'leve', phase: 'trat', col: 1, row: 2, step: 4,
+          tipo: 'q', kicker: 'SIN CRITERIOS DE GRAVEDAD', time: '0–24 h',
+          title: 'PA 140–159/90–109 sin criterios de gravedad: ¿cómo evoluciona?',
+          bullets: [
+            'Confirma la PA y solicita hemograma con plaquetas, creatinina, transaminasas y proteinuria',
+            'Explica los signos de alarma: cefalea intensa, visión borrosa, dolor epigástrico, disnea, convulsión o disminución de movimientos fetales',
+            'Control en 24–72 horas o remisión según la edad gestacional y los hallazgos'
+          ],
+          notes: [1],
+          opts: [
+            { label: 'Se mantiene estable', to: 'seguimiento', kind: 'yes' },
+            { label: 'Aparece un criterio de gravedad', to: 'severa', kind: 'no' }
+          ]
+        },
+        {
+          id: 'estable', phase: 'destino', col: 2, row: 0, step: 5,
+          tipo: 'fin', tono: 'warn', kicker: 'PA CONTROLADA',
+          title: 'PA controlada: hospitaliza o remite para vigilancia y plan del parto',
+          bullets: [
+            'Mantén el sulfato de magnesio hasta 24 horas después del parto',
+            'Monitoreo materno y fetal; el momento y la vía del parto los define obstetricia según la edad gestacional y la gravedad',
+            'Si la gestación es menor de 34 semanas, considera el corticoide antenatal para maduración pulmonar fetal',
+            'Posparto: la PA puede elevarse hasta 6 semanas después; mantén la vigilancia y explica los signos de alarma'
+          ],
+          notes: [2, 5]
+        },
+        {
+          id: 'refr', phase: 'destino', col: 2, row: 1, step: 6,
+          tipo: 'fin', tono: 'crit', kicker: 'PA REFRACTARIA',
+          title: 'PA grave refractaria: cambia de fármaco y remite',
+          bullets: [
+            'Si agotaste un esquema sin control, cambia a otro antihipertensivo de acción rápida y busca ayuda urgente',
+            'Descarta edema pulmonar, HELLP, hemorragia intracraneal y desprendimiento de placenta',
+            'Remite a un centro con UCI obstétrica manteniendo el magnesio y el monitoreo'
+          ],
+          notes: [3, 4]
+        },
+        {
+          id: 'seguimiento', phase: 'destino', col: 2, row: 2, step: 7,
+          tipo: 'fin', tono: 'ok', kicker: 'VIGILANCIA ESTRECHA',
+          title: 'Sin criterios de gravedad: seguimiento ambulatorio',
+          bullets: [
+            'Control en 24–72 horas con toma de PA y laboratorio según evolución',
+            'Educa sobre signos de alarma y la importancia de volver de inmediato si aparecen',
+            'Si la PA alcanza 160/110 o aparece cualquier criterio de gravedad, vuelve a este algoritmo'
+          ],
+          notes: [1]
+        }
+      ],
+      edges: [
+        { from: 'inicio', to: 'eclampsia', label: 'Convulsión', kind: 'no' },
+        { from: 'inicio', to: 'severa', label: 'PA ≥ 160/110 o gravedad', kind: 'yes' },
+        { from: 'inicio', to: 'leve', label: 'Sin gravedad', kind: 'alt' },
+        { from: 'eclampsia', to: 'severa', label: 'Controlada', kind: 'yes' },
+        { from: 'severa', to: 'estable', label: 'PA controlada', kind: 'yes' },
+        { from: 'severa', to: 'refr', label: 'Persiste', kind: 'no' },
+        { from: 'leve', to: 'seguimiento', label: 'Estable', kind: 'yes' }
+      ],
+      notes: {
+        1: {
+          title: 'Criterios de gravedad (ACOG)',
+          body: 'PA ≥ 160/110 mmHg sostenida por al menos 15 minutos. Síntomas: cefalea intensa, alteraciones visuales, dolor epigástrico o en hipocondrio derecho, disnea, oliguria o alteración del estado mental. Laboratorio: plaquetas < 100 000, creatinina > 1.1 mg/dL o duplicada, transaminasas > 2 veces el límite, LDH elevada. Edema pulmonar. La proteinuria no es obligatoria si hay disfunción orgánica.'
+        },
+        2: {
+          title: 'Sulfato de magnesio y toxicidad',
+          body: 'Carga 4–6 g IV en 20–30 min; mantenimiento 1–2 g/h hasta 24 horas después del parto. Continúa solo si la FR es ≥ 16/min, los reflejos rotulianos están presentes y la diuresis es ≥ 30 mL/h. Toxicidad: suspende la infusión, da oxígeno y administra gluconato de calcio 1 g (10 mL al 10%) IV lento.'
+        },
+        3: {
+          title: 'Antihipertensivos de acción rápida',
+          body: 'Labetalol IV: 20 mg en 2 min → 40 mg a los 10 min → 80 mg a los 10 min (máximo 300 mg acumulados). Evítalo en asma, bradicardia, bloqueo AV o insuficiencia cardíaca descompensada. Hidralazina IV: 5–10 mg en 2 min; si no responde a los 20 min, 10 mg. Nifedipino de liberación inmediata VO: 10 mg → 20 mg a los 20 min → 20 mg cada 20 min. Evita la vía sublingual. Con magnesio vigila la hipotensión y la debilidad neuromuscular.'
+        },
+        4: {
+          title: 'HELLP y diagnósticos diferenciales',
+          body: 'HELLP: hemólisis, enzimas hepáticas elevadas y plaquetas bajas. Ante PA refractaria o deterioro descarta edema pulmonar, hemorragia intracraneal, desprendimiento de placenta y otras causas de dolor abdominal o alteración hepática.'
+        },
+        5: {
+          title: 'Posparto',
+          body: 'La preeclampsia puede aparecer o empeorar después del parto. Mantén la vigilancia de la PA y los signos de alarma hasta 6 semanas posparto. Continúa el magnesio hasta 24 horas después del parto según la gravedad.'
+        }
+      },
+      abbr: [
+        ['PA', 'presión arterial'],
+        ['PAS', 'presión arterial sistólica'],
+        ['PAD', 'presión arterial diastólica'],
+        ['HELLP', 'hemólisis, enzimas hepáticas elevadas y plaquetas bajas'],
+        ['LDH', 'lactato deshidrogenasa'],
+        ['UCI', 'unidad de cuidados intensivos'],
+        ['IV', 'intravenoso'],
+        ['IM', 'intramuscular'],
+        ['VO', 'vía oral'],
+        ['FR', 'frecuencia respiratoria']
+      ]
     }
   };
 
@@ -303,6 +481,8 @@
     host.classList.remove('hidden');
 
     if (state.id !== id) {
+      stopTick();
+      releaseWake();
       state.id = id;
       state.view = 'reference';
       state.live = freshLive();
@@ -986,10 +1166,10 @@
     if (n.opts && n.opts.length) {
       branches = '<div class="alv-branches">' + n.opts.map(function (o) {
         var dest = byId(alg.nodes, o.to);
-        return '<span class="alv-branch alv-branch--' + esc(o.kind || 'yes') + '">' +
+        return '<button type="button" class="alv-branch alv-branch--' + esc(o.kind || 'yes') + '" data-focus="' + esc(o.to) + '" title="Ir a este paso">' +
           '<b>' + esc(o.label) + '</b>' +
           '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>' +
-          '<span>' + esc(dest ? dest.kicker || dest.title : o.to) + '</span></span>';
+          '<span>' + esc(dest ? dest.kicker || dest.title : o.to) + '</span></button>';
       }).join('') + '</div>';
     }
 
@@ -1204,7 +1384,29 @@
      EVENTOS
      --------------------------------------------------------- */
 
+  function focusNode(id) {
+    var canvas = document.getElementById('alv-canvas');
+    var vp = document.getElementById('alv-vp');
+    if (!canvas || !vp) return;
+    var prev = canvas.querySelector('.alv-card.is-focus');
+    if (prev) prev.classList.remove('is-focus');
+    var el = canvas.querySelector('.alv-card[data-node="' + id + '"]');
+    if (!el) return;
+    el.classList.add('is-focus');
+    var s = state.scale || 1;
+    var left = el.offsetLeft * s - vp.clientWidth / 2 + (el.offsetWidth * s) / 2;
+    var top = el.offsetTop * s - 10;
+    try {
+      vp.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: 'smooth' });
+    } catch (err) {
+      vp.scrollLeft = Math.max(0, left);
+      vp.scrollTop = Math.max(0, top);
+    }
+  }
+
   function onClick(e) {
+    var focus = e.target.closest ? e.target.closest('[data-focus]') : null;
+    if (focus) { focusNode(focus.getAttribute('data-focus')); return; }
     var t = e.target.closest ? e.target.closest('[data-act],[data-note]') : null;
     if (!t) return;
     var act = t.getAttribute('data-act');
