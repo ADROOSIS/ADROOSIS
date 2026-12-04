@@ -7851,6 +7851,7 @@ function switchTab(tabId) {
             if (tabId === 'semiologia') renderSemiologia();
             if (tabId === 'favoritos') renderFavoritos();
             if (tabId === 'algoritmos') algInit();
+            if (tabId === 'estudio' && typeof window.renderEstudio === 'function') window.renderEstudio();
         }
 
         function toggleSidebar() {

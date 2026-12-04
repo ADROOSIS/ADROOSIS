@@ -4,3 +4,6 @@ Thumbs.db
 *.log
 .env
 .env.local
+
+# Originales de estudio (solo se publican versiones optimizadas)
+/Estudio/Interna/*.jpg
