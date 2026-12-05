@@ -8,7 +8,7 @@
    - Rutas relativas: funciona en /ADROOSIS/ o en la raíz.
    ========================================================= */
 
-const VERSION = "3.1.3";
+const VERSION = "3.2.0";
 const STATIC_CACHE = `adroosis-static-${VERSION}`;
 const HTML_CACHE = `adroosis-html-${VERSION}`;
 const INDEX_KEY = "./index.html";
@@ -23,6 +23,8 @@ const PRECACHE_STATIC = [
   "./js/pwa.js",
   "./js/nihss.js",
   "./js/algo-engine.js",
+  "./js/estudio-data.js",
+  "./js/estudio.js",
   "./vendor/fontawesome/css/all.min.css",
   "./logo-192.webp",
   "./icon-192.png",
@@ -31,7 +33,32 @@ const PRECACHE_STATIC = [
   "./vendor/fontawesome/webfonts/fa-regular-400.woff2",
   "./vendor/fontawesome/webfonts/fa-solid-900.woff2",
   "./vendor/fontawesome/webfonts/fa-v4compatibility.woff2",
-  "./nihss-precarious-painter.jpg"
+  "./nihss-precarious-painter.jpg",
+  /* Estudio: miniaturas para que la galería funcione sin conexión */
+  "./Estudio/Interna/thumbs/abordaje-del-equilibrio-acido-base-y-los-gases-arteriales.jpg",
+  "./Estudio/Interna/thumbs/abordaje-diagnotico-de-las-anemias.jpg",
+  "./Estudio/Interna/thumbs/acv.jpg",
+  "./Estudio/Interna/thumbs/alteraciones-del-sodio.jpg",
+  "./Estudio/Interna/thumbs/asma.jpg",
+  "./Estudio/Interna/thumbs/cirrosis-hepatica.jpg",
+  "./Estudio/Interna/thumbs/diabetes-mellitus-2.jpg",
+  "./Estudio/Interna/thumbs/disfuncion-tiroidea.jpg",
+  "./Estudio/Interna/thumbs/dm2.jpg",
+  "./Estudio/Interna/thumbs/endocarditis.jpg",
+  "./Estudio/Interna/thumbs/enfermedad-inflamatoria-intestinal.jpg",
+  "./Estudio/Interna/thumbs/enfermedad-renal-cronica.jpg",
+  "./Estudio/Interna/thumbs/epoc.jpg",
+  "./Estudio/Interna/thumbs/fibrilacion-auricular.jpg",
+  "./Estudio/Interna/thumbs/hemorragia-digestiva-alta-y-baja.jpg",
+  "./Estudio/Interna/thumbs/hipertension-arterial.jpg",
+  "./Estudio/Interna/thumbs/insuficiencia-cardiaca-aguda.jpg",
+  "./Estudio/Interna/thumbs/lesion-renal-aguda.jpg",
+  "./Estudio/Interna/thumbs/neumonia.jpg",
+  "./Estudio/Interna/thumbs/rias.jpg",
+  "./Estudio/Interna/thumbs/sepsis-y-choque-septico.jpg",
+  "./Estudio/Interna/thumbs/sincope.jpg",
+  "./Estudio/Interna/thumbs/sindrome-coronario-agudo.jpg",
+  "./Estudio/Interna/thumbs/tromboembolismo-pulmonar.jpg"
 ];
 
 const OFFLINE_HTML = `<!DOCTYPE html>

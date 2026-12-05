@@ -164,6 +164,9 @@
                             <button onclick="switchTab('algoritmos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-fuchsia-600/90 hover:bg-fuchsia-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
                             <i class="fa-solid fa-diagram-project text-fuchsia-200"></i> Algoritmos
                             </button>
+                            <button onclick="switchTab('estudio')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-book-open-reader text-indigo-200"></i> Estudio
+                            </button>
                             <button onclick="switchTab('favoritos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-star text-amber-400"></i> Mis Favoritas ★
                             </button>
@@ -451,6 +454,22 @@
                                 <div>
                                 <h4 class="font-bold text-slate-900 dark:text-white text-base">Algoritmos de Decisión</h4>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Paso a paso interactivo con dosis por peso: anafilaxia, estado epiléptico y deshidratación pediátrica. Con fuente y fecha de revisión.</p>
+                                </div>
+                            </div>
+
+                            <!-- Category Card: Estudio -->
+                            <div onclick="switchTab('estudio')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-book-open-reader text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Medicina Interna
+                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">24 hojas</span>
+                                    </h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Galería de hojas de repaso con buscador, filtros por especialidad y visor con zoom. Disponible sin conexión.</p>
                                 </div>
                             </div>
                         </div>
@@ -1919,6 +1938,81 @@
                         <div id="algo-container" class="hidden space-y-4"></div>
                     </section>
 
+                <!-- =========================================================
+                     ADROOSIS | MÓDULO ESTUDIO (Galería de repaso)
+                ========================================================= -->
+                <section id="tab-estudio" class="tab-content space-y-6 hidden">
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 p-6 sm:p-8 text-white shadow-xl">
+                        <div class="absolute -right-8 -top-8 opacity-10">
+                            <i class="fa-solid fa-book-open-reader text-[170px]"></i>
+                        </div>
+                        <div class="relative z-10 space-y-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-[10px] font-extrabold uppercase tracking-wider text-teal-200">
+                                    <i class="fa-solid fa-graduation-cap mr-1"></i>Material de estudio
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>Pendiente de verificar
+                                </span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-book-open-reader text-xl text-teal-200"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-2xl font-black leading-tight">Estudio · Medicina Interna</h2>
+                                    <p class="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-2xl">Hojas de repaso para guardia y estudio. Busca por tema, filtra por especialidad y abre cada hoja en el visor con zoom.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl">
+                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Temas</p>
+                                    <p id="estudio-stat-temas" class="text-lg font-black leading-tight">24</p>
+                                </div>
+                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Especialidades</p>
+                                    <p id="estudio-stat-especialidades" class="text-lg font-black leading-tight">10</p>
+                                </div>
+                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Fuente</p>
+                                    <p class="text-sm font-black leading-tight">Apuntes</p>
+                                </div>
+                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Revisión</p>
+                                    <p class="text-sm font-black leading-tight">4 dic 2026</p>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-teal-100/70 leading-relaxed max-w-3xl">
+                                <i class="fa-solid fa-circle-info mr-1"></i>Herramienta de apoyo: no sustituye el juicio clínico ni las guías vigentes. Verifica dosis, criterios y conductas en la fuente original antes de usarlas en un paciente. <!-- VERIFICAR -->
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="relative flex-1 max-w-xl">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="search" id="estudio-search" oninput="estudioSearch(this.value)" placeholder="Buscar tema (ej: sepsis, ACV, diabetes, sodio...)" class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-images text-teal-500"></i><span id="estudio-count">24 temas</span>
+                        </div>
+                    </div>
+
+                    <div id="estudio-cats" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                    <div id="estudio-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+                    <div id="estudio-empty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+                        <i class="fa-solid fa-magnifying-glass text-2xl text-slate-300 dark:text-slate-600"></i>
+                        <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">No hay hojas que coincidan</p>
+                        <p class="text-xs text-slate-400 mt-1">Prueba con otro término o selecciona “Todas”.</p>
+                    </div>
+
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
+                        Fuente: apuntes de estudio del usuario. Revisión: 4 dic 2026. Las hojas se guardan en caché al abrirlas para consulta sin conexión.
+                    </p>
+                </section>
+
                 <!-- SECTION 4:SÍNDROMES SEMIOLÓGICOS -->
                 <section id="tab-semiologia" class="tab-content space-y-6 hidden">
                     <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4">
@@ -2844,8 +2938,10 @@
 
     <script defer src="./js/pwa.js"></script>
 
-    <script defer src="./js/nihss.js">
-<script defer src="./js/algo-engine.js"></script>
+    <script defer src="./js/nihss.js"></script>
+    <script defer src="./js/algo-engine.js"></script>
+    <script defer src="./js/estudio-data.js"></script>
+    <script defer src="./js/estudio.js"></script>
 
 <!-- Aviso de nueva versión (lo muestra el service worker) -->
 <div id="update-banner" class="hidden fixed inset-x-0 bottom-0 z-50 p-3">

@@ -7436,7 +7436,8 @@ function renderVademecum() {
                 { id: 'farmaco', label: 'Vademécum', icon: 'fa-pills' },
                 { id: 'sivigila', label: 'Salud Pública / RIAS', icon: 'fa-hospital-user' },
                 { id: 'triadas', label: 'Tríadas Clínicas', icon: 'fa-layer-group' },
-                { id: 'algoritmos', label: 'Algoritmos', icon: 'fa-diagram-project', kw: 'algoritmo flujograma decision paso a paso anafilaxia estado epileptico convulsion diarrea deshidratacion planes A B C urgencias de campo' }
+                { id: 'algoritmos', label: 'Algoritmos', icon: 'fa-diagram-project', kw: 'algoritmo flujograma decision paso a paso anafilaxia estado epileptico convulsion diarrea deshidratacion planes A B C urgencias de campo' },
+                { id: 'estudio', label: 'Estudio', icon: 'fa-book-open-reader', kw: 'estudio apuntes interna repaso resumenes medicina interna galeria hojas' }
             ];
             renderSidebarModules();
             closeReorderModal();
@@ -7842,6 +7843,7 @@ function switchTab(tabId) {
             if (tabId === 'semiologia') renderSemiologia();
             if (tabId === 'favoritos') renderFavoritos();
             if (tabId === 'algoritmos') algInit();
+            if (tabId === 'estudio' && typeof window.renderEstudio === 'function') window.renderEstudio();
         }
 
         function toggleSidebar() {
