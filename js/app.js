@@ -13618,7 +13618,41 @@ window.onload = function() {
             let interp = '';
             if (score <= 1) interp = 'Bajo riesgo';
             else interp = 'Alto riesgo — mortalidad aumentada, UCI';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">AIMS65: ${score} pts — ${interp}</div>`;
+            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">AIMS65: ${score} pts - ${interp}</div>`;
             res.classList.remove('hidden');
         }
+
+        /* Enlaces directos desde la biblioteca estática (/guias/) */
+        (function initGuiasDeepLinks() {
+            function aplicarEnlace() {
+                var params;
+                try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+                var tab = params.get('abrir');
+                if (!tab) return;
+                var q = (params.get('q') || '').trim();
+                try {
+                    if (typeof switchTab === 'function') switchTab(tab);
+                    if (!q) return;
+                    var destinos = {
+                        triadas: ['triad-search', function () { renderTriads(); }],
+                        farmaco: ['vademecum-search', function () { renderVademecum(); }],
+                        semiologia: ['semiologia-search', function () { renderSemiologia(); }],
+                        calculadoras: ['calc-search-input', function () { renderCalculators(); }]
+                    };
+                    var destino = destinos[tab];
+                    if (!destino) return;
+                    var input = document.getElementById(destino[0]);
+                    if (!input) return;
+                    input.value = q;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    destino[1]();
+                } catch (e) { /* búsqueda no disponible en esta versión */ }
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(aplicarEnlace, 0);
+            } else {
+                // Se ejecuta después del init de la app (defer + DOMContentLoaded).
+                document.addEventListener('DOMContentLoaded', function () { setTimeout(aplicarEnlace, 0); });
+            }
+        })();
 
