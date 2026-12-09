@@ -28,14 +28,25 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Adroosis",
-      "url": "https://adroosis.github.io/ADROOSIS/",
-      "description": "Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.",
-      "applicationCategory": "HealthApplication",
-      "operatingSystem": "Any",
-      "inLanguage": "es",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Adroosis",
+          "alternateName": ["Adroosis", "ADROOSIS"],
+          "url": "https://adroosis.github.io/ADROOSIS/",
+          "inLanguage": "es"
+        },
+        {
+          "@type": "WebApplication",
+          "name": "Adroosis",
+          "url": "https://adroosis.github.io/ADROOSIS/",
+          "description": "Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.",
+          "applicationCategory": "HealthApplication",
+          "operatingSystem": "Any",
+          "inLanguage": "es",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      ]
     }
     </script>
 
@@ -51,7 +62,12 @@
     </script>
 
     <!-- Iconos -->
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
     <!-- Configuración de la aplicación -->
@@ -157,6 +173,7 @@
                         <div class="space-y-1">
                             <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Copiloto Médico Digital</span>
                             <h2 class="text-2xl sm:text-3xl font-black tracking-tight">¿Qué necesitas consultar hoy?</h2>
+                            <p class="text-xs sm:text-sm text-teal-100/80 max-w-2xl leading-relaxed">Adroosis reúne calculadoras médicas, escalas clínicas, vademécum, algoritmos de urgencias, tríadas, SIVIGILA y una biblioteca de estudio para internos y médicos rurales. Funciona sin conexión.</p>
                         </div>
 
                         <!-- Grand Search Input (BUSCADOR GLOBAL) -->
