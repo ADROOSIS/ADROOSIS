@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Adroosis · Tu Aliado en la ronda Médica</title>
-    <meta name="description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.">
+    <meta name="description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA y más. Funciona sin conexión.">
     <meta name="theme-color" content="#123B32">
-    <meta name="robots" content="index,follow">
 
     <!-- SEO y vista previa al compartir -->
     <link rel="canonical" href="https://adroosis.github.io/ADROOSIS/">
@@ -15,40 +14,15 @@
     <meta property="og:site_name" content="Adroosis">
     <meta property="og:locale" content="es_CO">
     <meta property="og:title" content="Adroosis · Tu Aliado en la ronda Médica">
-    <meta property="og:description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.">
+    <meta property="og:description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA y más. Funciona sin conexión.">
     <meta property="og:url" content="https://adroosis.github.io/ADROOSIS/">
     <meta property="og:image" content="https://adroosis.github.io/ADROOSIS/icon-512.png">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Adroosis · Tu Aliado en la ronda Médica">
-    <meta name="twitter:description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.">
+    <meta name="twitter:description" content="Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA y más. Funciona sin conexión.">
     <meta name="twitter:image" content="https://adroosis.github.io/ADROOSIS/icon-512.png">
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "name": "Adroosis",
-          "alternateName": ["Adroosis", "ADROOSIS"],
-          "url": "https://adroosis.github.io/ADROOSIS/",
-          "inLanguage": "es"
-        },
-        {
-          "@type": "WebApplication",
-          "name": "Adroosis",
-          "url": "https://adroosis.github.io/ADROOSIS/",
-          "description": "Herramientas clínicas para internos y médicos rurales: calculadoras, vademécum, triadas, SIVIGILA, algoritmos y biblioteca de estudio. Funciona sin conexión.",
-          "applicationCategory": "HealthApplication",
-          "operatingSystem": "Any",
-          "inLanguage": "es",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-        }
-      ]
-    }
-    </script>
 
     <!-- Tema: aplica el modo guardado antes de pintar para evitar el parpadeo -->
     <script>
@@ -62,12 +36,7 @@
     </script>
 
     <!-- Iconos -->
-    <link rel="icon" href="./favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
     <!-- Configuración de la aplicación -->
@@ -111,11 +80,8 @@
             </div>
 
             <!-- Dynamic Reorderable Navigation Container -->
-            <div class="px-5 pt-3 pb-1 flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50">
+            <div class="px-5 pt-3 pb-1 flex items-center border-b border-slate-100 dark:border-slate-700/50">
                 <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Módulos Clínicos</span>
-                <button onclick="openReorderModal()" class="text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline flex items-center gap-1">
-                    <i class="fa-solid fa-up-down-left-right text-[10px]"></i> Organizar
-                </button>
             </div>
 
             <nav id="nav-modules-list" class="flex-1 p-4 space-y-1.5 overflow-y-auto no-scrollbar">
@@ -124,10 +90,6 @@
 
             <!-- Sidebar Footer / Darkmode & Settings -->
             <div class="p-4 border-t border-slate-200 dark:border-slate-700/60 space-y-2">
-                <a href="./guias/" class="flex w-full items-center justify-between px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
-                    <span><i class="fa-solid fa-book-medical mr-1 text-teal-500"></i> Guías clínicas</span>
-                    <i class="fa-solid fa-arrow-right text-[10px] opacity-70"></i>
-                </a>
                 <button id="install-app-btn" type="button" onclick="installApp()" class="hidden flex w-full items-center justify-between px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-sm">
                     <span><i class="fa-solid fa-download mr-1"></i> Instalar app</span>
                     <i class="fa-solid fa-arrow-down text-[10px] opacity-80"></i>
@@ -177,7 +139,6 @@
                         <div class="space-y-1">
                             <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Copiloto Médico Digital</span>
                             <h2 class="text-2xl sm:text-3xl font-black tracking-tight">¿Qué necesitas consultar hoy?</h2>
-                            <p class="text-xs sm:text-sm text-teal-100/80 max-w-2xl leading-relaxed">Adroosis reúne calculadoras médicas, escalas clínicas, vademécum, algoritmos de urgencias, tríadas, SIVIGILA y una biblioteca de estudio para internos y médicos rurales. Funciona sin conexión.</p>
                         </div>
 
                         <!-- Grand Search Input (BUSCADOR GLOBAL) -->
@@ -219,9 +180,6 @@
                             <button onclick="switchTab('estudio')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-book-open-reader text-indigo-200"></i> Estudio
                             </button>
-                            <a href="./guias/" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-book-medical text-teal-400"></i> Guías clínicas
-                            </a>
                             <button onclick="switchTab('favoritos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-star text-amber-400"></i> Mis Favoritas ★
                             </button>
@@ -376,18 +334,6 @@
                                                 </h3>
 
                                                     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                                        <a href="./guias/" class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group block">
-                                <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 group-hover:bg-teal-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-book-medical text-xl"></i>
-                                    </div>
-                                    <span class="text-xs font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-1 transition-transform">Explorar <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Guías clínicas</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Biblioteca de consulta: 88 tríadas clásicas, 92 fichas de medicamentos y 74 temas de semiología con banderas rojas.</p>
-                                </div>
-                            </a>
                                                         <div onclick="switchTab('hc')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
                                     <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
@@ -533,10 +479,10 @@
                                     <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Biblioteca médica
-                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">7 áreas</span>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Medicina Interna
+                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">24 hojas</span>
                                     </h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Biblioteca de estudio por áreas: Medicina Interna disponible y nuevas secciones en camino. Buscador, filtros por especialidad y visor con zoom. Funciona sin conexión.</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Galería de hojas de repaso con buscador, filtros por especialidad y visor con zoom. Disponible sin conexión.</p>
                                 </div>
                             </div>
                         </div>
@@ -1028,10 +974,11 @@
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">4 meses</td><td class="py-1 pr-2">Pentavalente + Rotavirus + Neumococo conjugado + Polio (IPV)</td><td class="py-1">1 dosis cada una</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">6 meses</td><td class="py-1 pr-2">Pentavalente + Polio (IPV) + Influenza</td><td class="py-1">1 dosis cada una</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">7 meses</td><td class="py-1 pr-2">Influenza (2ª dosis)</td><td class="py-1">1 dosis</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">9 meses</td><td class="py-1 pr-2">Fiebre amarilla + Dengue (municipios priorizados)</td><td class="py-1">1 dosis cada una</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">9 meses</td><td class="py-1 pr-2">Fiebre amarilla</td><td class="py-1">1 dosis</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">12 meses</td><td class="py-1 pr-2">Neumococo conjugado (refuerzo) + Varicela 1ª dosis + Triple viral (SRP) + Hepatitis A</td><td class="py-1">1 dosis cada una</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">18 meses</td><td class="py-1 pr-2">Pentavalente (1er refuerzo) + VIP (1er refuerzo) + Triple viral (2ª dosis)</td><td class="py-1">1 dosis cada una</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">5 años</td><td class="py-1 pr-2">DPT (2º refuerzo) + VIP (2º refuerzo) + Varicela (refuerzo)</td><td class="py-1">1 dosis cada una</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">9 años</td><td class="py-1 pr-2">Dengue (Qdenga) — municipios priorizados</td><td class="py-1">2 dosis</td></tr>
                                         <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">9-17 años</td><td class="py-1 pr-2">VPH (virus del papiloma humano) — niñas y niños</td><td class="py-1">1 dosis (2 dosis solo en inmunocomprometidos)</td></tr>
                                     </tbody>
                                 </table>
@@ -1045,7 +992,7 @@
                                 <p class="text-[10px] leading-relaxed">• Neumococo: etiqueta "neumococo conjugado" (no "10V"). MinSalud anunció en sept 2026 una vacuna de 20 valencias para el primer semestre de 2027.</p>
                                 <p class="text-[10px] leading-relaxed">• Polio: solo inyectable (IPV). No se usa polio oral (OPV).</p>
                                 <p class="text-[10px] leading-relaxed">• Hexavalente: disponible en algunos sitios (según disponibilidad local).</p>
-                                <p class="text-[10px] leading-relaxed">• Dengue: solo en municipios priorizados (a los 9 años).</p>
+                                <p class="text-[10px] leading-relaxed">• Dengue: 2 dosis a los 9 años, solo en municipios priorizados (introducción escalonada 2026).</p>
                                 <p class="text-[10px] leading-relaxed">• Regla de rezagados: NO reiniciar el esquema. Continuar desde donde quedó.</p>
                                 <p class="text-[10px] leading-relaxed">• Contraindicaciones: inmunodeficiencia severa para vacunas vivas, alergia a componentes, enfermedad aguda grave.</p>
                             </div>
@@ -1388,46 +1335,61 @@
                                     <div class="grid grid-cols-2 gap-2 mt-2">
                                         <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
                                             <select id="meows-fc" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">60-100 (0)</option>
-                                                <option value="1">< 60 o 101-110 (1)</option>
-                                                <option value="2">111-129 (2)</option>
-                                                <option value="3">≥ 130 (3)</option>
+                                                <option value="r">&lt; 40 (rojo)</option>
+                                                <option value="y">40-50 (amarillo)</option>
+                                                <option value="g">51-99 (normal)</option>
+                                                <option value="y">100-120 (amarillo)</option>
+                                                <option value="r">&gt; 120 (rojo)</option>
                                             </select></div>
                                         <div><label class="block font-medium text-slate-500 mb-0.5">FR (rpm):</label>
                                             <select id="meows-fr" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">12-20 (0)</option>
-                                                <option value="1">< 12 o 21-30 (1)</option>
-                                                <option value="2">> 30 (2)</option>
+                                                <option value="r">&lt; 10 (rojo)</option>
+                                                <option value="g">10-20 (normal)</option>
+                                                <option value="y">21-30 (amarillo)</option>
+                                                <option value="r">&gt; 30 (rojo)</option>
                                             </select></div>
                                         <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
                                             <select id="meows-pas" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">111-149 (0)</option>
-                                                <option value="1">101-110 o 150-159 (1)</option>
-                                                <option value="2">91-100 o 160-169 (2)</option>
-                                                <option value="3">≤ 90 o ≥ 170 (3)</option>
+                                                <option value="r">&lt; 90 (rojo)</option>
+                                                <option value="y">90-100 (amarillo)</option>
+                                                <option value="g">101-149 (normal)</option>
+                                                <option value="y">150-160 (amarillo)</option>
+                                                <option value="r">&gt; 160 (rojo)</option>
+                                            </select></div>
+                                        <div><label class="block font-medium text-slate-500 mb-0.5">PAD (mmHg):</label>
+                                            <select id="meows-pad" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
+                                                <option value="g">&lt; 90 (normal)</option>
+                                                <option value="y">90-100 (amarillo)</option>
+                                                <option value="r">&gt; 100 (rojo)</option>
                                             </select></div>
                                         <div><label class="block font-medium text-slate-500 mb-0.5">Temp (°C):</label>
                                             <select id="meows-t" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">36.0-37.4 (0)</option>
-                                                <option value="1">35.0-35.9 o 37.5-38.4 (1)</option>
-                                                <option value="2">< 35.0 o ≥ 38.5 (2)</option>
+                                                <option value="r">&lt; 35.0 (rojo)</option>
+                                                <option value="y">35.0-36.0 (amarillo)</option>
+                                                <option value="g">36.1-38.0 (normal)</option>
+                                                <option value="r">&gt; 38.0 (rojo)</option>
+                                            </select></div>
+                                        <div><label class="block font-medium text-slate-500 mb-0.5">SpO₂ (%):</label>
+                                            <select id="meows-spo2" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
+                                                <option value="g">≥ 95 (normal)</option>
+                                                <option value="r">&lt; 95 (rojo)</option>
                                             </select></div>
                                         <div><label class="block font-medium text-slate-500 mb-0.5">Conciencia:</label>
                                             <select id="meows-avpu" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">Alerta (0)</option>
-                                                <option value="1">Voz (1)</option>
-                                                <option value="2">Dolor (2)</option>
-                                                <option value="3">Inconsciente (3)</option>
+                                                <option value="g">Alerta (normal)</option>
+                                                <option value="y">Responde a la voz (amarillo)</option>
+                                                <option value="r">Responde al dolor (rojo)</option>
+                                                <option value="r">Inconsciente / no responde (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Dolor:</label>
+                                        <div><label class="block font-medium text-slate-500 mb-0.5">Dolor (0-3):</label>
                                             <select id="meows-dolor" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                                <option value="0">No (0)</option>
-                                                <option value="1">Sí (1)</option>
+                                                <option value="g">0-1 (normal)</option>
+                                                <option value="y">2-3 (amarillo)</option>
                                             </select></div>
                                     </div>
                                     <button onclick="calcMEOWS()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular MEOWS</button>
                                     <div id="meows-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">MEOWS ≥ 2: activar respuesta rápida. ≥ 4: UCI.</p>
+                                    <p class="text-[10px] text-slate-500 mt-1">Disparador MEOWS: 1 parámetro en rojo o ≥ 2 en amarillo (Singh 2012 / CEMACH).</p>
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Altura uterina vs semanas</strong>
@@ -1441,7 +1403,7 @@
                                     <div id="au-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
                                     <p class="text-[10px] text-slate-500 mt-1">Altura uterina (cm) ≈ semanas de gestación ± 2 cm (desde la 20ª semana). Desviación > 2 cm: evaluar.</p>
                                 </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: ACOG, guías de obstetricia. Revisado: 26 nov 2026. Confirma con la guía de tu institución.</p>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: ACOG, guías de obstetricia; MEOWS de Singh et al. 2012 (CEMACH). Revisado: 26 nov 2026. Confirma con la guía de tu institución.</p>
                             </div>
                         </div>
                     </div>
@@ -1559,7 +1521,7 @@
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Manejo del cordón umbilical</strong>
-                                    <p class="mt-1 leading-relaxed">Clampar a los 1-3 min (pinzamiento tardío). Cortar entre las pinzas. Verificar 2 arterias y 1 vena. Profilaxis: clorhexidina en el muñón (OMS). Signos de infección: ombligo rojo, mal olor, secreción.</p>
+                                    <p class="mt-1 leading-relaxed">Clampar a los 1-3 min (pinzamiento tardío). Cortar entre las pinzas. Verificar 2 arterias y 1 vena. Cuidado del cordón: limpio y seco en contextos de baja mortalidad neonatal; clorhexidina al 4-7,1% una vez al día por 7 días solo en contextos de alta mortalidad neonatal (≥ 30/1000 nacidos vivos) o para reemplazar sustancias tradicionales nocivas (OMS). Signos de infección: ombligo rojo, mal olor, secreción.</p>
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Lactancia materna en el puerperio</strong>
@@ -1575,7 +1537,7 @@
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Parto pretérmino</strong>
-                                    <p class="mt-1 leading-relaxed">Corticoides: betametasona 12 mg IM × 2 dosis (24 h aparte) entre 24-34 semanas. Tocolisis: nifedipina 10-20 mg VO (contraindicada en < 24 h post-corticoides). Neuroprotección: sulfato de Mg 4-6 g IV bolo + 1-2 g/h si < 32 semanas.</p>
+                                    <p class="mt-1 leading-relaxed">Corticoides: betametasona 12 mg IM × 2 dosis (24 h aparte) entre 24-34 semanas. Tocolisis: nifedipina 10-20 mg VO c/20-30 min (máx 3 dosis), luego 10-20 mg c/4-8 h hasta 48 h. Puede usarse junto con corticoides; precaución con dosis altas sostenidas y en RPM por riesgo de edema pulmonar. Evitar combinar con otros tocolíticos o sulfato de Mg por hipotensión. Neuroprotección: sulfato de Mg 4-6 g IV bolo + 1-2 g/h si < 32 semanas.</p>
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Puerperio inmediato</strong>
@@ -1597,7 +1559,7 @@
                             <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Cronograma (Res. 3280/2018)</strong>
-                                    <p class="mt-1 leading-relaxed">1er trimestre: control inicial + 1 control. 2do trimestre: 1 control. 3er trimestre: controles cada 4 semanas hasta la semana 36, luego cada 2 semanas hasta la 40. Mínimo 4 controles.</p>
+                                    <p class="mt-1 leading-relaxed">Res. 3280/2018: en gestación de curso normal se programan mínimo 10 controles en nulípara y mínimo 7 en multípara. Periodicidad mensual hasta la semana 36 y luego cada 15 días hasta la semana 40. Captación temprana ideal antes de la semana 10.</p>
                                 </div>
                                 <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                                     <strong class="text-teal-600 dark:text-teal-400">Paraclínicos</strong>
@@ -2027,8 +1989,8 @@
                                     <i class="fa-solid fa-book-open-reader text-xl text-teal-200"></i>
                                 </div>
                                 <div>
-                                    <h2 class="text-2xl font-black leading-tight">Estudio · Biblioteca médica</h2>
-                                    <p class="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-2xl">Elige un área y repasa sus hojas: buscador, filtros por especialidad y visor con zoom. Medicina Interna ya está disponible; las demás áreas se irán sumando.</p>
+                                    <h2 class="text-2xl font-black leading-tight">Estudio · Medicina Interna</h2>
+                                    <p class="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-2xl">Hojas de repaso para guardia y estudio. Busca por tema, filtra por especialidad y abre cada hoja en el visor con zoom.</p>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl">
@@ -2037,12 +1999,12 @@
                                     <p id="estudio-stat-temas" class="text-lg font-black leading-tight">24</p>
                                 </div>
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Áreas activas</p>
-                                    <p class="text-lg font-black leading-tight"><span id="estudio-stat-areas">1</span><span class="text-xs font-bold text-teal-200/60"> / <span id="estudio-stat-areas-total">7</span></span></p>
-                                </div>
-                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
                                     <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Especialidades</p>
                                     <p id="estudio-stat-especialidades" class="text-lg font-black leading-tight">10</p>
+                                </div>
+                                <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Fuente</p>
+                                    <p class="text-sm font-black leading-tight">Apuntes</p>
                                 </div>
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
                                     <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Revisión</p>
@@ -2055,45 +2017,24 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                <i class="fa-solid fa-layer-group text-teal-500"></i> Áreas de estudio
-                            </h3>
-                            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">Toca un área para ver sus temas</span>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="relative flex-1 max-w-xl">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="search" id="estudio-search" oninput="estudioSearch(this.value)" placeholder="Buscar tema (ej: sepsis, ACV, diabetes, sodio...)" class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500">
                         </div>
-                        <div id="estudio-areas" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2"></div>
-                    </div>
-
-                    <div id="estudio-tools" class="space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                            <div class="relative flex-1 max-w-xl">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="search" id="estudio-search" oninput="estudioSearch(this.value)" placeholder="Buscar tema (ej: sepsis, ACV, diabetes, sodio...)" class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                            </div>
-                            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <i class="fa-solid fa-images text-teal-500"></i><span id="estudio-count">24 temas</span>
-                            </div>
-                        </div>
-
-                        <div id="estudio-cats" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-                        <div id="estudio-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
-                        <div id="estudio-empty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
-                            <i class="fa-solid fa-magnifying-glass text-2xl text-slate-300 dark:text-slate-600"></i>
-                            <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">No hay hojas que coincidan</p>
-                            <p class="text-xs text-slate-400 mt-1">Prueba con otro término o selecciona “Todas”.</p>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <i class="fa-solid fa-images text-teal-500"></i><span id="estudio-count">24 temas</span>
                         </div>
                     </div>
 
-                    <div id="estudio-area-empty" class="hidden rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-8 sm:p-10 text-center">
-                        <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-400">
-                            <i id="estudio-area-empty-ico" class="fa-solid fa-book-open-reader text-xl"></i>
-                        </div>
-                        <h3 id="estudio-area-empty-name" class="mt-3 text-lg font-black text-slate-900 dark:text-white">Próximamente</h3>
-                        <p id="estudio-area-empty-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Esta área todavía no tiene hojas.</p>
-                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-4">Cuando agregues hojas de esta área se mostrarán aquí, igual que Medicina Interna. Carpeta sugerida: <code id="estudio-area-empty-path" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-teal-600 dark:text-teal-400 font-bold">Estudio/Pediatria</code></p>
+                    <div id="estudio-cats" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                    <div id="estudio-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+                    <div id="estudio-empty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+                        <i class="fa-solid fa-magnifying-glass text-2xl text-slate-300 dark:text-slate-600"></i>
+                        <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">No hay hojas que coincidan</p>
+                        <p class="text-xs text-slate-400 mt-1">Prueba con otro término o selecciona “Todas”.</p>
                     </div>
 
                     <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
@@ -2259,6 +2200,7 @@
                             <button onclick="filterCalcCategory('cardio')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Cardio / Vascular</button>
                             <button onclick="filterCalcCategory('neuro')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Cognitivo / Neuro</button>
                             <button onclick="filterCalcCategory('urgencias')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Urgencias / Respiratorio</button>
+                            <button onclick="filterCalcCategory('trauma')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Trauma / Ortopedia</button>
                             <button onclick="filterCalcCategory('gastro')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Gastro / Hepático</button>
                             <button onclick="filterCalcCategory('metabolico')" class="calc-cat-btn px-3.5 py-1.5 rounded-xl bg-transparent text-slate-600 dark:text-slate-300 hover:bg-teal-600 hover:text-white shrink-0">Metabólico / Renal</button>
                         </div>
@@ -3027,7 +2969,7 @@
     <script defer src="./js/pwa.js"></script>
 
     <script defer src="./js/nihss.js"></script>
-    <script defer src="./js/algo-engine.js"></script>
+<script defer src="./js/algo-live.js"></script>
     <script defer src="./js/estudio-data.js"></script>
     <script defer src="./js/estudio.js"></script>
 
