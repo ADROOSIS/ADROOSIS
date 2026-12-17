@@ -37,6 +37,7 @@ function algVisualRender(alg) {
     // View toggle
     html += `<div class="alg-view-toggle">
         <button class="alg-view-btn ${ALGO.view === 'diagram' ? 'active' : ''}" onclick="ALGO.view='diagram';algVisualRender(ALG.cur)">Diagrama completo</button>
+        <button class="alg-view-btn ${ALGO.view === 'conceptual' ? 'active' : ''}" onclick="ALGO.view='conceptual';algVisualRender(ALG.cur)">Conceptual</button>
         <button class="alg-view-btn ${ALGO.view === 'step' ? 'active' : ''}" onclick="ALGO.view='step';algVisualRender(ALG.cur)">Paso a paso</button>
     </div>`;
 
@@ -53,6 +54,8 @@ function algVisualRender(alg) {
     // Content
     if (ALGO.view === 'diagram') {
         html += algVisualDiagram(alg, curPob);
+    } else if (ALGO.view === 'conceptual') {
+        html += algVisualConceptual(alg, curPob);
     } else {
         html += algVisualStep(alg, curPob);
     }
@@ -179,6 +182,142 @@ function algVisualStep(alg, pob) {
     return '<div id="alg-trail" class="text-[10px] text-slate-500 mb-2"></div><div id="alg-node"></div>';
 }
 
+function algVisualConceptual(alg, pob) {
+    const nodes = alg.nodos;
+    const trail = document.getElementById('alg-trail');
+    const nodeEl = document.getElementById('alg-node');
+    if (!nodeEl) return '<div id="alg-node"></div>';
+
+    // Build path map for quick lookup
+    const pathMap = {};
+    ALG.path.forEach((p, i) => { pathMap[p.id] = i; });
+
+    // Determine current node (last in path, or inicio)
+    let currentNid = nodes['inicio'] ? 'inicio' : Object.keys(nodes)[0];
+    if (ALG.path.length) currentNid = ALG.path[ALG.path.length - 1].id;
+    const currentNode = nodes[currentNid];
+
+    // Render trail showing the path taken
+    if (trail) {
+        trail.innerHTML = `<div class="text-[10px] text-slate-500 mb-2">Recorrido: ${ALG.path.map(p => {
+            const n = nodes[p.id];
+            return `<span style="color:var(--alv-card-text);">${n ? (n.corto || n.t || p.id) : p.id}</span>`;
+        }).join(' → ')}</div>`;
+    }
+
+    // If no nodes, basic message
+    if (!nodes || !Object.keys(nodes).length) {
+        if (nodeEl) nodeEl.innerHTML = '<div class="alg-node">No hay datos de algoritmo</div>';
+        return '';
+    }
+
+    // Render each node as a conceptual card
+    let html = '<div class="alg-conceptual-container">';
+
+    // Get all node IDs in traversal order
+    const visited = new Set();
+    const order = [];
+    function traverse(nid) {
+        if (!nid || visited.has(nid)) return;
+        visited.add(nid);
+        order.push(nid);
+        const n = nodes[nid];
+        if (!n) return;
+        if (n.opts) n.opts.forEach(o => traverse(o.to));
+        if (n.sig) traverse(n.sig);
+        if (n.to) traverse(n.to);
+    }
+    const startNode = Object.keys(nodes).find(k => nodes[k].tipo === 'q' || nodes[k].tipo === 'act') || Object.keys(nodes)[0];
+    const start = nodes['inicio'] ? 'inicio' : (nodes['estab'] ? 'estab' : Object.keys(nodes)[0]);
+    traverse(start);
+
+    // Calculate essential text for each node (trimmed det)
+    function essentialText(n) {
+        if (!n) return '';
+        if (n.tipo === 'fin') {
+            return n.t || n.corto || 'Fin';
+        }
+        if (n.tipo === 'q') {
+            return n.t || n.corto || 'Decisión';
+        }
+        // act node - show title and first bullet/key line
+        const title = n.t || n.corto || 'Acción';
+        const det = n.det;
+        let detText = '';
+        if (det && Array.isArray(det)) {
+            // Show only first 2 items essential
+            const essential = det.filter((d, idx) => idx < 2).map(algoFmtText);
+            detText = essential.length ? ' - ' + essential.join(', ') : '';
+        }
+        return title + detText;
+    }
+
+    // Render nodes in traversal order
+    order.forEach((nid, i) => {
+        const n = nodes[nid];
+        if (!n) return;
+
+        const isCurrent = nid === currentNid;
+        const isInPath = pathMap[nid] !== undefined;
+        const tone = n.tono === 'crit' ? 'crit' : n.tono === 'warn' ? 'warn' : 'ok';
+        const bg = tone === 'crit' ? 'var(--alg-phase-crit-bg)' : tone === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
+        const border = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-border)';
+        const color = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-text)';
+
+        // Essential text only
+        const etext = essentialText(n);
+
+        // Decision nodes have options
+        let optsHtml = '';
+        if (n.opts && n.opts.length) {
+            optsHtml = '<div class="alg-conceptual-opts" style="margin-top:0.5rem;">' +
+                n.opts.map(o => {
+                    const on = nodes[o.to];
+                    const toneOn = on ? (on.tono === 'crit' ? 'crit' : on.tono === 'warn' ? 'warn' : 'ok') : 'ok';
+                    const bgOn = toneOn === 'crit' ? 'var(--alg-phase-crit-bg)' : toneOn === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
+                    const borderOn = toneOn === 'crit' ? 'var(--alg-phase-crit-text)' : toneOn === 'warn' ? 'var(--alg-node-border)' : 'var(--alg-node-border)';
+                    const colorOn = toneOn === 'crit' ? 'var(--alg-phase-crit-text)' : toneOn === 'warn' ? 'var(--alg-node-text)' : 'var(--alg-node-text)';
+                    const label = o.t || 'Opción';
+                    return `<button class="alg-conceptual-opt ${isCurrent && isInPath && pathMap[nid] === i ? 'active' : ''}" style="
+                        background:${bgOn};border-color:${borderOn};color:${colorOn};margin:.1rem .2rem;padding:.2rem .4rem;font-size:.6rem;border-radius:.3rem;
+                    " onclick="algVisualGoStep('${o.to}')">${label}</button>`;
+                }).join('') +
+                '</div>';
+        }
+
+        // Show sig (next) if exists
+        const next = n.sig || (n.opts && n.opts[0] ? n.opts[0].to : null);
+        let nextHtml = '';
+        if (next) {
+            const on = nodes[next];
+            const toneOn = on ? (on.tono === 'crit' ? 'crit' : on.tono === 'warn' ? 'warn' : 'ok') : 'ok';
+            const bgOn = toneOn === 'crit' ? 'var(--alg-phase-crit-bg)' : toneOn === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
+            const borderOn = toneOn === 'crit' ? 'var(--alg-phase-crit-text)' : toneOn === 'warn' ? 'var(--alg-node-border)' : 'var(--alg-node-border)';
+            const colorOn = toneOn === 'crit' ? 'var(--alg-phase-crit-text)' : toneOn === 'warn' ? 'var(--alg-node-text)' : 'var(--alg-node-text)';
+            nextHtml = `<div class="alg-conceptual-next mt-2" style="
+                background:${bgOn};border-color:${borderOn};color:${colorOn};margin:.2rem 0;padding:.2rem .4rem;font-size:.6rem;border-radius:.3rem;
+            " onclick="algVisualGoStep('${next}')">Siguiente →</div>`;
+        }
+
+        const cls = isCurrent ? ' alg-conceptual-current' : '';
+        html += `<div class="alg-conceptual-node${cls}" style="
+            background:${bg};border-color:${border};color:${color};margin:1rem 0;padding:.75rem 1rem;font-size:.7rem;border-radius:.5rem;
+            transition: background .2s, border-color .2s;
+        ">
+            <div style="font-weight:700;color:${color};font-size:.8rem;margin-bottom:.3rem;">${etext}</div>
+            ${optsHtml}
+            ${nextHtml}
+        </div>`;
+    });
+
+    html += '</div>';
+
+    // Trigger reflow for transitions
+    if (nodeEl) { void nodeEl.offsetWidth; }
+
+    return html;
+}
+
 function algVisualRenderCurrentNode() {
     const alg = ALG.cur;
     if (!alg) return;
@@ -204,7 +343,7 @@ function algVisualRenderCurrentNode() {
         const bg = tone === 'crit' ? 'var(--alg-phase-crit-bg)' : tone === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
         const border = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-border)';
         const color = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-text)';
-        let html = `<div class="alg-step-card" style="background:${bg};border-color:${border};">
+        let html = `<div class="alg-step-card" style="background:${bg};border-color:${border};opacity:0;">
             <div style="font-weight:700;color:${color};">${n.t || n.corto || nid}</div>`;
         if (n.det) {
             const items = Array.isArray(n.det) ? n.det : (n.det[pob] || n.det.adulto || []);
@@ -213,23 +352,28 @@ function algVisualRenderCurrentNode() {
         html += '</div>';
         html += `<button onclick="algRestartVisual()" class="w-full py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs mt-2">Reiniciar</button>`;
         nodeEl.innerHTML = html;
+        // Trigger reflow to enable transition
+        void nodeEl.offsetWidth;
+        nodeEl.style.opacity = '1';
         return;
     }
 
     if (n.tipo === 'q') {
-        nodeEl.innerHTML = `<div class="alg-step-card">
+        nodeEl.innerHTML = `<div class="alg-step-card" style="opacity:0;">
             <div style="font-weight:600;">${n.t || n.corto || nid}</div>
             <div class="flex gap-2 mt-3">
                 ${(n.opts || []).map(o => `<button onclick="algVisualChoose('${o.to}','${o.t.replace(/'/g, "\\'")}'')" class="flex-1 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-xs">${o.t}</button>`).join('')}
             </div>
         </div>`;
+        void nodeEl.offsetWidth;
+        nodeEl.style.opacity = '1';
         return;
     }
 
     // act node
     const det = n.det;
     const detItems = Array.isArray(det) ? det : (det && (det[pob] || det.adulto) ? (det[pob] || det.adulto) : []);
-    let html = `<div class="alg-step-card">
+    let html = `<div class="alg-step-card" style="opacity:0;">
         <div style="font-weight:600;">${n.t || n.corto || nid}</div>`;
     if (detItems.length) {
         html += '<ul class="mt-2 space-y-1 text-xs list-disc ml-4">' + detItems.map(d => '<li>' + algoFmtText(d) + '</li>').join('') + '</ul>';

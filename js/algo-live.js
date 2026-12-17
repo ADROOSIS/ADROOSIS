@@ -782,6 +782,10 @@
 
       liveCardHTML(alg, cur, stepKicker, ph) +
       liveMobileHTML(alg, cur);
+
+      // Trigger reflow to enable transition
+      var liveCard = document.getElementById('alv-live-current');
+      if (liveCard) { void liveCard.offsetWidth; liveCard.style.opacity = '1'; }
   }
 
   function liveCardHTML(alg, n, kicker, ph) {
@@ -806,10 +810,12 @@
       ? '<div class="alv-countdown" id="alv-countdown"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> <span>Repetir en ' + fmtClock(n.repeat.min * 60000) + '</span></div>' +
         '<p class="alv-countdown-src">Cuenta regresiva ' + esc(n.repeat.label) + '.</p>'
       : '';
+    cardStyle = 'style="opacity:0;"';
 
     var flag = n.flag ? '<span class="alv-flag alv-flag--card">Pendiente de verificar</span>' : '';
 
-    return '<div class="alv-livecard alv-livecard--' + esc(n.tipo) + (n.crit ? ' alv-livecard--crit' : '') + (done ? ' is-done' : '') + '" id="alv-live-current" data-node="' + esc(n.id) + '">' +
+    var cardCls = 'alv-livecard alv-livecard--' + esc(n.tipo) + (n.crit ? ' alv-livecard--crit' : '') + (done ? ' is-done' : '') + ' alv-livecard--step';
+    return '<div class="' + cardCls + '" id="alv-live-current" data-node="' + esc(n.id) + '" style="opacity:0;">' +
       '<div class="alv-livecard-h">' +
         '<span class="alv-livecard-step">' + esc(kicker) + '</span>' +
         (ph ? '<span class="alv-livecard-phase">' + esc(ph.name) + (ph.time ? ' · ' + esc(ph.time) : '') + '</span>' : '') +

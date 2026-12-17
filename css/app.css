@@ -702,7 +702,7 @@
   font-size: .68rem;
   line-height: 1.35;
   z-index: 2;
-  transition: box-shadow .2s ease, border-color .2s ease;
+  transition: transform .3s ease, opacity .3s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .alv-card--decision { border-width: 2px; }
 .alv-card--crit {
@@ -995,6 +995,23 @@ button.alv-branch:focus-visible {
   .alv-sheet, .alv-sheet-bg, .alv-note, .alv-card, .alv-btn, .alv-zbtn { transition: none; }
 }
 
+
+/* =========================================================
+   PASOS DE ALGORITMO (Etapa A y B)
+   ========================================================= */
+
+.alg-step-card,
+.alv-card {
+  transition: transform .15s ease-out, opacity .15s ease-out, box-shadow .2s ease, border-color .2s ease;
+}
+.alg-step-card { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .alv-edge { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
+  .alv-sheet, .alv-sheet-bg, .alv-note, .alv-card, .alv-btn, .alv-zbtn { transition: none; }
+  .alg-step-card { transition: none; }
+  .alg-conceptual-node { transition: none; }
+}
 
 /* =========================================================
    MODO EN VIVO (Etapa B)
