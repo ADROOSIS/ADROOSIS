@@ -19,6 +19,7 @@ const PRECACHE_STATIC = [
   "./tailwind.min.css",
   "./css/app.css",
   "./js/data.js",
+  "./js/dosis-ped.js",
   "./js/app.js",
   "./js/pwa.js",
   "./js/nihss.js",

@@ -1363,6 +1363,54 @@ function analyzeGases() {
 </div>
                     `
                 },
+                {
+                    id: 'dosis-ped',
+                    cat: 'urgencias',
+                    title: 'Dosis pediátrica en mL (jarabes y suspensiones)',
+                    desc: 'Convierte mg/kg a mL según el peso y la presentación: acetaminofén, ibuprofeno, amoxicilina, azitromicina, dexametasona y más.',
+                    body: `
+<div class="space-y-3 text-xs">
+
+    <div>
+        <label for="dped-med" class="block font-medium mb-1">Medicamento</label>
+        <select id="dped-med" onchange="dpedMedChange()" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+            ${PED_MEDS.map(m => '<option value="' + m.id + '">' + m.nombre + '</option>').join('')}
+        </select>
+    </div>
+
+    <div>
+        <label for="dped-pres" class="block font-medium mb-1">Presentación</label>
+        <select id="dped-pres" onchange="dpedPresChange()" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+            ${dpedPresOptions(PED_MEDS[0])}
+        </select>
+    </div>
+
+    <div id="dped-otra-wrap" class="hidden">
+        <label for="dped-otra" class="block font-medium mb-1">Concentración (mg por mL)</label>
+        <input type="number" inputmode="decimal" id="dped-otra" min="0.01" step="0.01" placeholder="Ej. 250 mg / 5 mL = 50" oninput="calcDosisPed()" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+        <div>
+            <label for="dped-peso" class="block font-medium mb-1">Peso (kg)</label>
+            <input type="number" inputmode="decimal" id="dped-peso" min="1" max="100" step="0.1" placeholder="Ej. 14" oninput="calcDosisPed()" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+        </div>
+        <div>
+            <label for="dped-mgkg" class="block font-medium mb-1">mg/kg por dosis</label>
+            <input type="number" inputmode="decimal" id="dped-mgkg" min="0.01" step="0.01" value="${PED_MEDS[0].mgkg}" oninput="calcDosisPed()" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+            <span id="dped-rango" class="block text-[10px] text-slate-400 mt-0.5">${dpedRango(PED_MEDS[0])}</span>
+        </div>
+    </div>
+
+    <div id="dped-res" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-900 space-y-1.5" aria-live="polite"></div>
+
+    <p class="text-[10px] leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 rounded-lg p-2">
+        Pendiente de verificación: confirma dosis y concentración con la etiqueta del frasco y la guía institucional. Mide con jeringa dosificadora, no con cuchara.
+    </p>
+
+</div>
+                    `
+                },
                 // 5. CENTOR MODIFICADO
                 {
                     id: 'centor',
@@ -12899,6 +12947,76 @@ function calcLiquidosPed() {
         extra +
         '<div class="text-[10px] leading-snug text-slate-500 dark:text-slate-400 pt-1">' +
         'Es solo mantenimiento: no reemplaza los bolos de rehidratación ni el manejo del choque. En neonatos usa el esquema por días de vida. Ajusta en fiebre, quemaduras, cardiopatía o falla renal.</div>';
+    res.classList.remove('hidden');
+}
+
+/* ---------------------------------------------------------
+   Dosis pediátrica en mL (datos y pedDose en js/dosis-ped.js)
+   --------------------------------------------------------- */
+function dpedPresOptions(m) {
+    return m.presentaciones.map((p, i) => '<option value="' + i + '">' + p.label + '</option>').join('') +
+        '<option value="otra">Otra concentración…</option>';
+}
+
+function dpedRango(m) {
+    const r = m.mgkgMin === m.mgkgMax ? m.mgkgMin : m.mgkgMin + ' - ' + m.mgkgMax;
+    return 'Habitual: ' + r + ' mg/kg ' + m.intervalo;
+}
+
+function dpedMedChange() {
+    const m = PED_MEDS.find(x => x.id === document.getElementById('dped-med').value);
+    document.getElementById('dped-pres').innerHTML = dpedPresOptions(m);
+    document.getElementById('dped-mgkg').value = m.mgkg;
+    document.getElementById('dped-rango').textContent = dpedRango(m);
+    document.getElementById('dped-otra-wrap').classList.add('hidden');
+    calcDosisPed();
+}
+
+function dpedPresChange() {
+    document.getElementById('dped-otra-wrap').classList.toggle('hidden', document.getElementById('dped-pres').value !== 'otra');
+    calcDosisPed();
+}
+
+function calcDosisPed() {
+    const res = document.getElementById('dped-res');
+    const m = PED_MEDS.find(x => x.id === document.getElementById('dped-med').value);
+    const peso = Number(document.getElementById('dped-peso').value);
+    const mgkg = Number(document.getElementById('dped-mgkg').value);
+    const presVal = document.getElementById('dped-pres').value;
+    const conc = presVal === 'otra'
+        ? Number(document.getElementById('dped-otra').value)
+        : m.presentaciones[Number(presVal)].mgPorMl;
+    const fmt = n => n.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+
+    // Cálculo en vivo: sin datos completos no se muestra nada (sin alert en cada tecla).
+    if (!document.getElementById('dped-peso').value || !(peso >= 1 && peso <= 100) || !(mgkg > 0) || !(conc > 0)) {
+        res.classList.add('hidden');
+        return;
+    }
+
+    const d = pedDose(m, peso, mgkg, conc);
+    const avisos = [];
+    if (mgkg < m.mgkgMin || mgkg > m.mgkgMax) {
+        avisos.push('Los mg/kg escritos están fuera del rango habitual (' + dpedRango(m).replace('Habitual: ', '') + ').');
+    }
+    if (d.topado) {
+        avisos.push(d.motivoTope === 'dosis'
+            ? 'Dosis limitada al máximo por toma: ' + fmt(m.maxDosis) + ' mg.'
+            : 'Dosis limitada para no pasar el máximo diario (' + m.maxDiaMgKg + ' mg/kg/día, tope ' + fmt(m.maxDia) + ' mg/día).');
+    }
+    if (peso > 40) avisos.push('Con más de 40 kg suele usarse la dosis de adulto.');
+
+    res.innerHTML =
+        '<div class="flex items-baseline justify-between">' +
+        '<span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">' + m.nombre + '</span>' +
+        '<span class="text-[10px] text-slate-400">' + fmt(peso) + ' kg</span>' +
+        '</div>' +
+        '<div class="text-2xl font-extrabold text-teal-700 dark:text-teal-300">' + fmt(d.ml) + ' mL <span class="text-sm font-bold">' + m.intervalo + '</span></div>' +
+        '<div class="text-sm font-bold text-slate-700 dark:text-slate-200">' + fmt(d.mgDosis) + ' mg por dosis · ' + fmt(d.mgDia) + ' mg/día</div>' +
+        '<div class="text-[11px] text-slate-500 dark:text-slate-400">' +
+        (d.topado ? fmt(d.mgDosis) + ' mg (tope)' : fmt(mgkg) + ' mg/kg × ' + fmt(peso) + ' kg') + ' ÷ ' + fmt(conc) + ' mg/mL</div>' +
+        avisos.map(a => '<div class="text-[10px] leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 rounded-lg p-2">' + a + '</div>').join('') +
+        '<div class="text-[10px] leading-snug text-slate-500 dark:text-slate-400 pt-1">' + m.nota + '</div>';
     res.classList.remove('hidden');
 }
 
