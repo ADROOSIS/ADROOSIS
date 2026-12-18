@@ -9345,7 +9345,7 @@ function calcPfeffer() {
 /* =====================================================================
    ALGORITMOS · motor interactivo + primeros 3 algoritmos
    ===================================================================== */
-const ALG = { cur: null, path: [], pob: 'adulto', peso: '', fArea: 'all', fPob: 'all' };
+const ALG = { cur: null, path: [], pob: 'adulto', peso: '', fArea: 'all', fPob: 'all', search: '' };
 const POB_L = { adulto: 'Adulto', pediatrico: 'Pediátrico', gestante: 'Gestante' };
 const algEsc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const algPick = (v, pob) => (v && typeof v === 'object' && !Array.isArray(v) && ('adulto' in v || 'pediatrico' in v)) ? (v[pob] ?? v.adulto ?? v.pediatrico) : v;
@@ -11182,6 +11182,12 @@ const ALG_TONES = {
 
 function algInit() { if (ALG.cur) algShowRun(); else algShowList(); }
 
+function algSearch(v) {
+    ALG.search = v;
+    const s = document.getElementById('alg-search');
+    if (s && s.value !== v) s.value = v;
+    algShowList();
+}
 function algShowList() {
     ALG.cur = null; ALG.path = [];
     document.getElementById('alg-run-view')?.classList.add('hidden');
@@ -11191,7 +11197,13 @@ function algShowList() {
     const chip = (on, label, js) => `<button type="button" class="hc-chip${on ? ' on' : ''}" onclick="${js}">${label}</button>`;
     const fa = [chip(ALG.fArea === 'all', 'Todas las áreas', "ALG.fArea='all';algShowList()"), ...areas.map(x => chip(ALG.fArea === x, x, `ALG.fArea='${x}';algShowList()`))].join('');
     const fp = [['all', 'Todas las edades'], ['pediatrico', 'Pediátrico'], ['adulto', 'Adulto'], ['gestante', 'Gestante']].map(([v, l]) => chip(ALG.fPob === v, l, `ALG.fPob='${v}';algShowList()`)).join('');
-    const list = ALG_DATA.filter(a => (ALG.fArea === 'all' || a.area === ALG.fArea) && (ALG.fPob === 'all' || a.pob.includes(ALG.fPob)));
+    const searchTerm = (ALG.search || '').toLowerCase().trim();
+    const list = ALG_DATA.filter(a => {
+        const matchesArea = ALG.fArea === 'all' || a.area === ALG.fArea;
+        const matchesPob = ALG.fPob === 'all' || a.pob.includes(ALG.fPob);
+        const matchesSearch = !searchTerm || algMatchesSearch(a, searchTerm);
+        return matchesArea && matchesPob && matchesSearch;
+    });
     lv.innerHTML = `
         <div class="space-y-2"><div class="flex flex-wrap gap-1.5">${fa}</div><div class="flex flex-wrap gap-1.5">${fp}</div></div>
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -11211,9 +11223,51 @@ function algShowList() {
                 <button type="button" onclick="algOpen('${a.id}')" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow">Abrir algoritmo <i class="fa-solid fa-arrow-right ml-1"></i></button>
             </div>`).join('') || '<p class="text-xs text-slate-400 col-span-full">No hay algoritmos con esos filtros.</p>'}
         </div>
+        ${searchTerm && !list.length ? `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center"><p class="text-xs font-bold text-slate-600 dark:text-slate-300">No hay algoritmos que coincidan con “${algEsc(searchTerm)}”</p><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Prueba con otros términos, o mira sugerencias:</p><div class="mt-2 flex flex-wrap gap-1.5 justify-center">${algSuggest(searchTerm).map(a => `<button type="button" onclick="algOpen('${a.id}')" class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 text-[11px] font-bold">${a.titulo}</button>`).join('') || '<span class="text-xs text-slate-400">—</span>'}</div></div>` : ''}
         <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">En preparación: dolor torácico, sepsis y choque, crisis asmática, hipoglucemia y cetoacidosis, preeclampsia y hemorragia posparto, fiebre del lactante menor de 3 meses y urgencias de campo (ofidismo, organofosforados, rabia, tétanos).</p>`;
 }
+function algSuggest(term) {
+    const t = (term || '').toLowerCase();
+    const s = [];
+    for (const a of ALG_DATA) {
+        if ((a.kw || '').toLowerCase().includes(t)) { s.push(a); break; }
+    }
+    return s;
+}
 
+function algMatchesSearch(algo, term) {
+    const t = algo.titulo.toLowerCase();
+    const i = algo.id.toLowerCase();
+    const a = algo.area.toLowerCase();
+    if (t.includes(term) || i === term || a.includes(term)) return true;
+    const nodos = algo.nodos;
+    if (nodos) {
+        const inicio = nodos.inicio;
+        if (inicio) {
+            if (inicio.t.toLowerCase().includes(term) || inicio.corto.toLowerCase().includes(term)) return true;
+            for (const d of inicio.det || []) {
+                if (d.toLowerCase().includes(term)) return true;
+            }
+        }
+        for (const [key, node] of Object.entries(nodos)) {
+            if (key === 'inicio') continue;
+            if (node.t && node.t.toLowerCase().includes(term)) return true;
+            if (node.corto && node.corto.toLowerCase().includes(term)) return true;
+            if (node.det) {
+                for (const d of node.det) {
+                    if (d.toLowerCase().includes(term)) return true;
+                }
+            }
+            if (node.opts) {
+                for (const o of node.opts) {
+                    if ((o.t || '').toLowerCase().includes(term)) return true;
+                    if ((o.to || '').toString().toLowerCase().includes(term)) return true;
+                }
+            }
+        }
+    }
+    return false;
+}
 function algOpen(id) {
     const a = ALG_DATA.find(x => x.id === id); if (!a) return;
     ALG.cur = a; ALG.path = [{ id: 'inicio', choice: '' }];

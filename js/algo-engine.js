@@ -67,9 +67,18 @@ function algVisualRender(alg) {
     html += algVisualFooter(alg);
 
     // Back button
-    html += `<div class="flex gap-2 mt-2">
+    const autoplayBtnLabel = ALG.autoPlay ? '⏸️ Pausar' : '▶️ Auto-progreso';
+    const autoplayBtnClass = ALG.autoPlay ? 'bg-red-600 hover:bg-red-700' : 'bg-teal-600 hover:bg-teal-500';
+    html += `<div class="flex gap-2 mt-2 flex-wrap">
         <button onclick="algBackVisual()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Todos los algoritmos</button>
         <button onclick="algRestartVisual()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i>Reiniciar</button>
+        <button id="alg-autoplay-btn" onclick="autoPlayToggle()" class="px-3 py-1.5 rounded-xl ${autoplayBtnClass} text-white text-xs font-bold"><i class="fa-solid ${ALG.autoPlay ? 'fa-pause' : 'fa-play'} mr-1"></i>${autoplayBtnLabel}</button>
+        <select id="alg-autoplay-delay" onchange="algSetAutoPlayDelay(parseInt(this.value))" class="px-2 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+            <option value="1000">1s</option>
+            <option value="2000" ${ALG.autoPlayDelay === 2000 ? 'selected' : ''}>2s</option>
+            <option value="3000" ${ALG.autoPlayDelay === 3000 ? 'selected' : ''}>3s</option>
+            <option value="5000" ${ALG.autoPlayDelay === 5000 ? 'selected' : ''}>5s</option>
+        </select>
     </div>`;
 
     container.innerHTML = html;
@@ -302,7 +311,7 @@ function algVisualConceptual(alg, pob) {
         const cls = isCurrent ? ' alg-conceptual-current' : '';
         html += `<div class="alg-conceptual-node${cls}" style="
             background:${bg};border-color:${border};color:${color};margin:1rem 0;padding:.75rem 1rem;font-size:.7rem;border-radius:.5rem;
-            transition: background .2s, border-color .2s;
+            transition: background .15s ease-out, border-color .15s ease-out;
         ">
             <div style="font-weight:700;color:${color};font-size:.8rem;margin-bottom:.3rem;">${etext}</div>
             ${optsHtml}
@@ -442,7 +451,6 @@ function algoFmtText(txt) {
         .replace(/\n/g, '<br>');
 }
 
-function algEsc(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ---- Override algOpen to use visual renderer ----
 const _origAlgOpen = (typeof algOpen === 'function') ? algOpen : null;
@@ -454,6 +462,9 @@ window.algOpen = function(id) { console.log('algOpen called with', id);
     ALG.path = [{ id: start, choice: '' }];
     ALG.pob = a.pob && a.pob.includes(ALG.pob) ? ALG.pob : (a.pob ? a.pob[0] : 'adulto');
     ALGO.view = ALGO.view || 'step';
+    ALG.autoPlay = false;
+    ALG.autoPlayTimer = null;
+    ALG.autoPlayDelay = 2000;
     // Show container, hide list
     const container = document.getElementById('algo-container');
     const listEl = document.getElementById('alg-list-view');
@@ -463,6 +474,55 @@ window.algOpen = function(id) { console.log('algOpen called with', id);
     if (runEl) runEl.classList.add('hidden');
     algVisualRender(a);
 };
+
+/* ===== Auto-progreso con pausas (Opción 3) ===== */
+function autoPlayStart(delayMs) {
+    if (ALG.autoPlayTimer) clearTimeout(ALG.autoPlayTimer);
+    ALG.autoPlayDelay = delayMs || ALG.autoPlayDelay || 2000;
+    ALG.autoPlay = true;
+    autoPlayTick();
+    const btn = document.getElementById('alg-autoplay-btn');
+    if (btn) { btn.textContent = '⏸️ Pausar'; btn.classList.add('bg-red-600'); btn.classList.remove('bg-teal-600'); }
+    algVisualRender(ALG.cur);
+}
+
+function autoPlayStop() {
+    ALG.autoPlay = false;
+    if (ALG.autoPlayTimer) { clearTimeout(ALG.autoPlayTimer); ALG.autoPlayTimer = null; }
+    const btn = document.getElementById('alg-autoplay-btn');
+    if (btn) { btn.textContent = '▶️ Auto-progreso'; btn.classList.remove('bg-red-600'); btn.classList.add('bg-teal-600'); }
+}
+
+function autoPlayToggle() {
+    if (ALG.autoPlay) autoPlayStop();
+    else autoPlayStart();
+}
+
+function autoPlayTick() {
+    if (!ALG.autoPlay || !ALG.cur) return;
+    const nodes = ALG.cur.nodos;
+    const currentIdx = ALG.path.length - 1;
+    const currentId = ALG.path[currentIdx]?.id;
+    const n = nodes[currentId];
+    if (!n) return;
+    const next = n.sig || (n.opts && n.opts[0] ? n.opts[0].to : null);
+    if (!next || ALG.path.some(p => p.id === next)) {
+        autoPlayStop();
+        return;
+    }
+    ALG.autoPlayTimer = setTimeout(() => {
+        algVisualGoStep(next);
+        autoPlayTick();
+    }, ALG.autoPlayDelay);
+}
+
+function algSetAutoPlayDelay(ms) {
+    ALG.autoPlayDelay = ms;
+    if (ALG.autoPlay) {
+        autoPlayStop();
+        autoPlayStart(ms);
+    }
+}
 
 // ---- Override algInit ----
 const _origAlgInit = (typeof algInit === 'function') ? algInit : null;
@@ -523,6 +583,15 @@ window.algShowList = function() {
     if (_origAlgShowList) _origAlgShowList();
 };
 
+
+// ---- Missing function referenced by bottom-action note circles ----
+function algoToggleNote(noteId) {
+	const panel = document.getElementById('alg-note-panel');
+	if (panel) {
+		panel.hidden = false;
+		panel.innerHTML = '<p class="text-xs text-slate-500 mt-2">Nota ' + noteId + ': ' + (ALG.cur?.notes?.[noteId]?.title || 'Información adicional') + '</p>';
+	}
+}
 
 // ---- Enhance sepsis algorithm with visual metadata (FASE 1) ----
 (function() {
