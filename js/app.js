@@ -7441,6 +7441,23 @@ function renderVademecum() {
         }
 
         // REORDER MODULES MODAL HELPERS
+        const ORDEN_BASE = moduleList.map(m => m.id);
+        // Un módulo que no esté en el orden guardado (uno nuevo) queda al final
+        function ordenarModulos(ids) {
+            const pos = m => ids.includes(m.id) ? ids.indexOf(m.id) : ids.length;
+            moduleList.sort((a, b) => pos(a) - pos(b));
+        }
+        function guardarOrden(ids) {
+            try {
+                if (ids) localStorage.setItem('adroosis_orden_modulos', JSON.stringify(ids));
+                else localStorage.removeItem('adroosis_orden_modulos');
+            } catch (e) {}
+        }
+        try {
+            const ids = JSON.parse(localStorage.getItem('adroosis_orden_modulos'));
+            if (Array.isArray(ids)) ordenarModulos(ids);
+        } catch (e) {}
+
         function openReorderModal() {
             const modal = document.getElementById('modal-reorder');
             const listContainer = document.getElementById('reorder-items-list');
@@ -7474,25 +7491,14 @@ function renderVademecum() {
             const temp = moduleList[idx];
             moduleList[idx] = moduleList[targetIdx];
             moduleList[targetIdx] = temp;
+            guardarOrden(moduleList.map(m => m.id));
             renderSidebarModules();
             openReorderModal();
         }
 
         function resetModuleOrder() {
-            moduleList = [
-                { id: 'hc', label: 'Historia Clínica', icon: 'fa-file-medical', kw: 'anamnesis historia clinica alicia sample motivo de consulta enfermedad actual revision por sistemas antecedentes examen fisico signos vitales plan nota medica' },
-                { id: 'infectologia', label: 'Infectología', icon: 'fa-bugs' },
-                { id: 'obstetricia', label: 'Obstetricia & Ginecología', icon: 'fa-person-pregnant' },
-                { id: 'gases', label: 'Gases Arteriales', icon: 'fa-vial-circle-check' },
-                { id: 'semiologia', label: 'Síndromes Clínicos', icon: 'fa-notes-medical' },
-                { id: 'calculadoras', label: 'Calculadoras', icon: 'fa-calculator' },
-                { id: 'plantillas', label: 'Plantillas inteligentes', icon: 'fa-file-pen' },
-                { id: 'farmaco', label: 'Vademécum', icon: 'fa-pills' },
-                { id: 'sivigila', label: 'Salud Pública / RIAS', icon: 'fa-hospital-user' },
-                { id: 'triadas', label: 'Tríadas Clínicas', icon: 'fa-layer-group' },
-                { id: 'algoritmos', label: 'Algoritmos', icon: 'fa-diagram-project', kw: 'algoritmo flujograma decision paso a paso anafilaxia estado epileptico convulsion diarrea deshidratacion planes A B C urgencias de campo' },
-                { id: 'estudio', label: 'Estudio', icon: 'fa-book-open-reader', kw: 'estudio apuntes interna repaso resumenes medicina interna galeria hojas lecciones animadas simulador quiz preguntas potasio ecg bloqueo av soplos diureticos nefrona coagulacion anticoagulantes hemoglobina potencial de accion antiarritmicos ciclo menstrual circulacion fetal choque hemorragico' }
-            ];
+            ordenarModulos(ORDEN_BASE);
+            guardarOrden(null);
             renderSidebarModules();
             closeReorderModal();
         }
@@ -9374,6 +9380,9 @@ const ASMA_CORT = { n: 'Corticoide sistémico (no esperes: dalo temprano)', fijo
 const ASMA_MG = { n: 'Sulfato de magnesio IV', fijo: true, nota: 'Una sola dosis en 20 minutos.',
                   f: (kg, pob) => pob === 'pediatrico' ? (kg > 0 ? `${fmtN(Math.min(50 * kg, 2000))} mg (50 mg/kg, máx 2 g)` : 'Ingresa el peso: 50 mg/kg (máx 2 g)') : '2 g IV' };
 
+const ASMA_ADR = { n: 'Adrenalina IM (solo si no puede inhalar o está en extremis)', fijo: true, nota: 'No es de rutina: resérvala para la crisis que amenaza la vida o con anafilaxia. Repetible cada 20 minutos hasta 3 dosis. Adolescentes: el tope sube a 0.5 mg.',
+    f: (kg, pob) => pob === 'pediatrico' ? (kg > 0 ? `${fmtN(Math.min(0.01 * kg, 0.3))} mg (0.01 mg/kg, máx 0.3 mg en prepúberes)` : 'Ingresa el peso: 0.01 mg/kg (máx 0.3 mg en prepúberes)') : '0.3-0.5 mg' };
+
 // Paro: adulto (ACLS) y pediátrico (AHA/AAP 2025, PALS). 'fijo' las muestra aunque no haya peso.
 const mg3 = d => +d.toFixed(3);
 const PARO_DESF = { n: 'Desfibrilación', fijo: true, nota: 'RCP inmediata tras cada choque.',
@@ -10024,7 +10033,7 @@ const ALG_DATA = [
                         'Considera sulfato de magnesio 50 mg/kg IV en 20 min (máx 2 g)',
                         'Acceso IV, monitorización continua',
                         'Gasometría si no mejora'] },
-            dosis: [ASMA_SABA, ASMA_IPRA, ASMA_CORT, ASMA_MG],
+            dosis: [ASMA_SABA, ASMA_IPRA, ASMA_CORT, ASMA_MG, ASMA_ADR],
             opts: [{ t: 'Mejoró', to: 'alta' },
                    { t: 'Amenaza vital', to: 'vital' },
                    { t: 'No mejoró', to: 'uci' }] },
@@ -10042,7 +10051,7 @@ const ALG_DATA = [
                         'Corticoide IV en dosis por peso, según protocolo',
                         'Sulfato de magnesio 50 mg/kg IV en 20 min (máx 2 g), si no se ha dado',
                         'Llama a UCI pediátrica'] },
-            dosis: [ASMA_SABA, ASMA_IPRA, ASMA_MG],
+            dosis: [ASMA_SABA, ASMA_IPRA, ASMA_MG, ASMA_ADR],
             opts: [{ t: 'Estabilizado', to: 'uci' }] },
         uci: { tipo: 'fin', tono: 'crit', corto: 'UCI',
             t: 'Ingreso a UCI',
@@ -10183,57 +10192,6 @@ const ALG_DATA = [
                   'Tratamiento de la causa (erradicar H. pylori, beta-bloqueadores para varices)',
                   'Profilaxis de resangrado',
                   'Alta con seguimiento si está estable'] }
-    }
-},
-{
-    id: 'preeclampsia', titulo: 'Preeclampsia / Eclampsia', area: 'Urgencias', pob: ['adulto'], peso: true,
-    fuente: { t: 'ACOG 2023 · Hipertensión en el embarazo', url: 'https://www.acog.org/clinical/clinical-guidance/practice-bulletin/articles/2020/06/gestational-hypertension-and-preeclampsia' },
-    revisado: '26 nov 2026',
-    alcance: 'Reconocimiento, sulfato de magnesio y control de PA.',
-    kw: 'preeclampsia eclampsia sulfato magnesio hipertension embarazo convulsion',
-    nodos: {
-        inicio: { tipo: 'q', corto: 'Reconocer preeclampsia',
-            t: '¿Gestante ≥ 20 semanas con HTA (PAS ≥ 140 o PAD ≥ 90) + proteinuria o signos de gravedad?',
-            det: ['Signos de gravedad: PA ≥ 160/110, cefalea, alteración visual, epigastralgia, trombocitopenia, creatinina elevada, transaminasas elevadas, edema pulmonar',
-                  'Eclampsia: convulsión en gestante con preeclampsia',
-                  'HELLP: hemólisis, enzimas hepáticas elevadas, plaquetas bajas'],
-            opts: [{ t: 'Preeclampsia sin gravedad', to: 'sin_gravedad' },
-                   { t: 'Preeclampsia con gravedad', to: 'con_gravedad' },
-                   { t: 'Eclampsia (convulsión)', to: 'eclampsia' }] },
-        sin_gravedad: { tipo: 'fin', tono: 'ok', corto: 'Preeclampsia sin gravedad',
-            t: 'Preeclampsia sin gravedad: manejo expectante',
-            det: ['Reposo relativo, monitoreo de PA y proteinuria',
-                  'Control de PA: labetalol, nifedipina o hidralazina',
-                  'Seguimiento estrecho (2 veces/semana)',
-                  'Parto a las 37 semanas o antes si hay deterioro'] },
-        con_gravedad: { tipo: 'act', corto: 'Preeclampsia con gravedad',
-            t: 'Preeclampsia con gravedad: sulfato de magnesio + control de PA',
-            det: ['Sulfato de magnesio: bolo 4-6 g IV en 15-20 min + infusión 1-2 g/h',
-                  'Control de PA: labetalol 20 mg IV (repetir hasta 80 mg) o hidralazina 5-10 mg IV',
-                  'Meta: PAS 140-150, PAD 90-100 mmHg',
-                  'Parto: inducir a las 34 semanas o antes si hay deterioro',
-                  'Monitorear: reflejos, FR, diuresis (toxicidad del Mg)'],
-            dosis: [{ n: 'Sulfato de magnesio', nota: 'Bolo 4-6 g IV en 15-20 min + infusión 1-2 g/h.',
-                      f: (kg, pob) => `Bolo: 4-6 g IV; infusión: 1-2 g/h` }],
-            opts: [{ t: 'Estabilizada', to: 'post' }] },
-        eclampsia: { tipo: 'act', corto: 'Eclampsia',
-            t: 'Eclampsia: control de la convulsión + sulfato de magnesio',
-            det: ['Sulfato de magnesio: bolo 4-6 g IV en 15-20 min + infusión 1-2 g/h',
-                  'Si la convulsión persiste: bolo adicional de 2 g IV',
-                  'Proteger vía aérea, posición lateral, oxígeno',
-                  'Control de PA: labetalol o hidralazina',
-                  'Parto: después de estabilizar (urgente)',
-                  'Antídoto de Mg: gluconato de calcio 1 g IV'],
-            dosis: [{ n: 'Sulfato de magnesio', nota: 'Bolo 4-6 g IV en 15-20 min + infusión 1-2 g/h.',
-                      f: (kg, pob) => `Bolo: 4-6 g IV; infusión: 1-2 g/h` }],
-            opts: [{ t: 'Convulsión controlada', to: 'post' }] },
-        post: { tipo: 'fin', tono: 'ok', corto: 'Post-estabilización',
-            t: 'Post-estabilización: manejo y seguimiento',
-            det: ['Monitoreo en UCI por 24-48 h',
-                  'Continuar sulfato de magnesio por 24 h post-parto',
-                  'Control de PA con labetalol o nifedipina',
-                  'Vigilar complicaciones: HELLP, edema pulmonar, falla renal',
-                  'Planificación familiar y seguimiento'] }
     }
 },
 {
@@ -10549,136 +10507,6 @@ const fx = (n, txt, nota) => ({ n, nota, fijo: true, f: () => txt });
 // Reutilizables de asma
 ALG_DATA.push(
 {
-    id: 'sepsis', titulo: 'Sepsis y choque séptico (adulto)', area: 'Infectología', pob: ['adulto'], peso: true,
-    fuente: { t: 'Surviving Sepsis Campaign 2026 (adultos)', url: 'https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026' },
-    revisado: '1 nov 2026',
-    alcance: 'Tiempos del antibiótico, volumen inicial de cristaloide, noradrenalina como primera línea y vasopresina fija. Los rangos de noradrenalina vienen de protocolos hospitalarios. La sepsis pediátrica no está cubierta',
-    kw: 'sepsis choque septico shock infeccion hipotension lactato noradrenalina vasopresor antibiotico cristaloide qsofa bacteriemia',
-    nodos: {
-        inicio: { tipo: 'q', corto: 'Sospecha de sepsis',
-            t: '¿Hay sospecha de infección con deterioro agudo?',
-            det: ['Fiebre o hipotermia, taquicardia, taquipnea, alteración del estado mental',
-                  'Hipotensión o mala perfusión: llenado capilar > 2 s, piel moteada, oliguria',
-                  'Usa una herramienta de tamizaje estandarizada (NEWS, MEWS o SIRS): las guías Surviving Sepsis recomiendan NO usar qSOFA como única herramienta, y un qSOFA negativo no descarta sepsis'],
-            links: [{ l: 'Calcular PAM', calc: 'pam' }, { l: 'Abrir qSOFA', calc: 'qsofa' }],
-            opts: [{ t: 'Sepsis PROBABLE o con choque (hipotensión, hipoperfusión)', to: 'hora1' },
-                   { t: 'Sepsis solo POSIBLE, sin choque', to: 'posible' },
-                   { t: 'Es poco probable que sea infección', to: 'otra' }] },
-        posible: { tipo: 'q', corto: 'Sepsis solo posible',
-            t: 'Sepsis posible, sin choque: estudio acotado y reevaluación',
-            det: ['Haz un estudio rápido y dirigido (foco, laboratorio, imágenes) en pocas horas',
-                  'Si tras ese estudio persiste la sospecha de infección, el antibiótico debe darse dentro de las primeras 3 horas desde que reconociste la posibilidad de sepsis',
-                  'Si aparece hipotensión, mala perfusión o deterioro: trátala como sepsis probable (antibiótico en la primera hora)'],
-            opts: [{ t: 'Persiste la sospecha o hay deterioro', to: 'hora1' }, { t: 'Otro diagnóstico es más probable', to: 'otra' }] },
-        otra: { tipo: 'fin', tono: 'warn', corto: 'Otra causa',
-            t: 'Busca otra causa del deterioro',
-            det: ['Reevalúa con frecuencia: la sepsis puede evolucionar en horas',
-                  'Descarta otras causas de hipotensión: hipovolemia, sangrado, falla cardíaca, embolia pulmonar, anafilaxia, insuficiencia suprarrenal, cetoacidosis',
-                  'Si cae la PAM o aparecen signos de hipoperfusión, vuelve a este algoritmo'],
-            links: [{ l: 'Abrir PAM', calc: 'pam' }] },
-        hora1: { tipo: 'act', corto: 'Primera hora',
-            t: 'Primera hora: cultivos, antibiótico y líquidos',
-            det: ['Hemocultivos (idealmente antes del antibiótico, sin retrasarlo), lactato, glucemia y creatinina',
-                  'Dos accesos venosos (o intraóseo) y oxígeno si hay hipoxemia',
-                  'Antibiótico empírico de amplio espectro EN LA PRIMERA HORA si la sepsis es probable o hay choque',
-                  'Elige según el foco y tu antibiograma local (ver Infectología); da la primera dosis completa y, si es posible, infusión prolongada de los betalactámicos',
-                  'Prefiere un cristaloide balanceado (Ringer lactato) sobre la solución salina 0.9%: al menos 30 mL/kg en las primeras 3 horas si hay hipoperfusión o choque',
-                  'Controla el foco lo antes posible (drenaje, retiro de dispositivos, cirugía)'],
-            dosis: [{ n: 'Cristaloide (30 mL/kg)', nota: 'Con IMC > 30 usa el peso ajustado o ideal. Reevalúa después de cada bolo (PAM, llenado capilar, diuresis, auscultación).',
-                      f: kg => `${Math.round(30 * kg)} mL en las primeras 3 h` }],
-            links: [{ l: 'Síndromes de Infectología', tab: 'infectologia' }],
-            sig: 'perfusion' },
-        perfusion: { tipo: 'q', corto: 'Reevaluar perfusión',
-            t: 'Durante o después del bolo: ¿la PAM sigue < 65 mmHg o persiste la hipoperfusión?',
-            det: ['Mide PAM, llenado capilar, estado mental, diuresis y repite el lactato si estaba elevado'],
-            links: [{ l: 'Calcular PAM', calc: 'pam' }],
-            opts: [{ t: 'Sí: PAM < 65 pese a los líquidos', to: 'vaso' }, { t: 'No: PAM ≥ 65 y la perfusión mejora', to: 'estable' }] },
-        vaso: { tipo: 'act', corto: 'Noradrenalina',
-            t: 'Inicia noradrenalina para una PAM ≥ 65 mmHg',
-            det: ['La noradrenalina es el vasopresor de primera línea: inicia a 0.02-0.1 mcg/kg/min y titula cada pocos minutos',
-                  'Meta de PAM ≥ 65 mmHg (en mayores de 65 años se acepta 60-65)',
-                  'Con requerimientos crecientes, agrega vasopresina a dosis FIJA de 0.03 U/min (no se titula)',
-                  'Dobutamina (2-20 mcg/kg/min) solo si hay disfunción miocárdica con hipoperfusión pese a una PAM adecuada',
-                  'Monitoreo continuo; línea arterial si hay disponibilidad'],
-            dosis: [{ n: 'Noradrenalina', nota: 'Rango habitual 0.05-0.5 mcg/kg/min (descrito hasta 3 en refractario). Usa la calculadora de infusión para pasar a mL/h.',
-                      f: kg => `0.05 = ${fmtN(0.05 * kg)} · 0.1 = ${fmtN(0.1 * kg)} · 0.5 = ${fmtN(0.5 * kg)} mcg/min` }],
-            links: [{ l: 'Calculadora de infusión', tab: 'farmaco' }, { l: 'Ver Noradrenalina', drug: 'Noradrenalina' }],
-            opts: [{ t: 'PAM ≥ 65 con noradrenalina', to: 'estable' }, { t: 'PAM < 65 pese a noradrenalina creciente', to: 'refract' }] },
-        refract: { tipo: 'fin', tono: 'crit', corto: 'Choque refractario',
-            t: 'Choque séptico refractario: UCI',
-            det: ['Remite a UCI lo antes posible; mantén noradrenalina y vasopresina fija (0.03 U/min)',
-                    'Hidrocortisona IV 200 mg/día (50 mg c/6 h o infusión continua) si persiste la necesidad de vasopresor',                  'Adrenalina en infusión (0.01-0.5 mcg/kg/min) como tercer agente',
-                    'Reconsidera el foco: ¿se controló? ¿hay absceso, obstrucción o necrosis? ¿el antibiótico cubre?',
-                    'Descarta otras causas de choque (cardiogénico, hipovolémico, obstructivo)'],
-            links: [{ l: 'Ver Hidrocortisona', drug: 'Hidrocortisona' }] },
-        estable: { tipo: 'fin', tono: 'ok', corto: 'Estable',
-            t: 'Estabilizado: reevaluación continua',
-            det: ['Monitoreo continuo de PAM, perfusión y diuresis; repite el lactato si estaba elevado',
-                  'Desescala el antibiótico apenas tengas germen y sensibilidad, y revisa la duración según foco y respuesta',
-                  'Continúa el control del foco infeccioso',
-                  'Valora la remisión según tu nivel de complejidad; si reaparece hipotensión, vuelve al paso de vasopresor'] }
-    }
-},
-{
-    id: 'asma', titulo: 'Crisis asmática', area: 'Respiratorio', pob: ['adulto', 'pediatrico'], peso: true,
-    fuente: { t: 'AFP 2024 · asma aguda; TREKK 2024 (pediatría); guías MSF', url: 'https://www.aafp.org/afp/2024/0100/acute-asthma-exacerbations' },
-    revisado: '1 nov 2026',
-    alcance: 'Tratamiento inicial, corticoide, ipratropio, magnesio y criterios de alta. La clasificación de gravedad usa criterios clínicos generales. Las guías pediátricas difieren en la dosis de ipratropio.',
-    kw: 'asma crisis asmatica broncoespasmo sibilancias salbutamol ipratropio prednisona magnesio exacerbacion disnea',
-    nodos: {
-        inicio: { tipo: 'q', corto: 'Gravedad',
-            t: '¿Hay signos de crisis GRAVE o de riesgo vital?',
-            det: ['No puede hablar frases (habla en palabras) o no puede acostarse', 'Uso marcado de músculos accesorios, FR muy elevada', 'SatO₂ < 92%', 'Agitación, somnolencia o confusión', 'Tórax silencioso, cianosis o agotamiento'],
-            links: [{ l: 'Ver Salbutamol', drug: 'Salbutamol (Albuterol)' }],
-            opts: [{ t: 'Sí: crisis grave / riesgo vital', to: 'grave' }, { t: 'No: leve a moderada', to: 'moderada' }] },
-        grave: { tipo: 'act', corto: 'Tratamiento intensivo',
-            t: 'Crisis grave: broncodilatador, oxígeno y corticoide YA',
-            det: ['Oxígeno para SatO₂ 93-95% en adultos y 94-98% en niños (evita la hiperoxia)',
-                  'Salbutamol repetido + ipratropio, corticoide sistémico desde el inicio',
-                  'Sulfato de magnesio IV si es grave y no responde a los broncodilatadores iniciales',
-                  'Si está en extremis o no puede inhalar: adrenalina IM',
-                  'Mantén al paciente sentado, monitorizado y con acompañamiento continuo',
-                  'Descarta neumotórax, neumonía o anafilaxia si no mejora'],
-            dosis: [ASMA_SABA, ASMA_IPRA, ASMA_CORT,
-                ASMA_MG,
-                { n: 'Adrenalina IM (si no puede inhalar o está en extremis)', fijo: true, nota: 'Repetible cada 20 minutos hasta 3 dosis.',
-                  f: (kg, pob) => pob === 'pediatrico' ? (kg > 0 ? `${fmtN(Math.min(0.01 * kg, 0.5))} mg (0.01 mg/kg, máx 0.5 mg)` : 'Ingresa el peso: 0.01 mg/kg (máx 0.5 mg)') : '0.3-0.5 mg' }],
-            links: [{ l: 'Ver Ipratropio', drug: 'Bromuro de ipratropio' }, { l: 'Ver Sulfato de magnesio', drug: 'Sulfato de magnesio' }],
-            sig: 'reeval' },
-        moderada: { tipo: 'act', corto: 'Tratamiento inicial',
-            t: 'Crisis leve a moderada: salbutamol repetido y corticoide',
-            det: ['Salbutamol cada 20 minutos durante la primera hora (3 dosis)',
-                  'Oxígeno solo si SatO₂ < 92-93%, con meta de 93-95% en adultos y 94-98% en niños',
-                  'Corticoide oral temprano, sin esperar la respuesta al broncodilatador',
-                  'Agrega ipratropio si la respuesta es incompleta'],
-            dosis: [ASMA_SABA, ASMA_CORT, ASMA_IPRA],
-            links: [{ l: 'Ver Salbutamol', drug: 'Salbutamol (Albuterol)' }, { l: 'Ver Prednisolona', drug: 'Prednisolona / Prednisona' }],
-            sig: 'reeval' },
-        reeval: { tipo: 'q', corto: 'Reevaluar a la hora',
-            t: 'Reevalúa tras la primera hora: ¿cómo está?',
-            det: ['Habla en frases, SatO₂ ≥ 94%, FR y esfuerzo respiratorio disminuidos = mejoría clara'],
-            opts: [{ t: 'Mejoría clara y sostenida', to: 'alta' }, { t: 'Mejoría parcial', to: 'obs' }, { t: 'Sin mejoría o empeora', to: 'refractaria' }] },
-        obs: { tipo: 'act', corto: 'Observación',
-            t: 'Mejoría parcial: continúa el tratamiento y observa',
-            det: ['Salbutamol cada 1-4 horas según necesidad; completa el corticoide y agrega ipratropio si aún no lo diste', 'Observa de 1 a 4 horas con reevaluación seriada'],
-            opts: [{ t: 'Mejoró hasta criterios de alta', to: 'alta' }, { t: 'No mejora o empeora', to: 'refractaria' }] },
-        alta: { tipo: 'fin', tono: 'ok', corto: 'Alta',
-            t: 'Respuesta buena y sostenida: plan de alta',
-            det: ['Observa al menos 1 hora tras la mejoría, con salbutamol que no se necesite con frecuencia',
-                  'Corticoide oral: adultos 5 días; niños 3-5 días',
-                  'Salbutamol a demanda cada 3-4 horas y revisa la técnica con espaciador',
-                  'Inicia o ajusta el corticoide inhalado de mantenimiento (revisa el control del asma)',
-                  'Entrega un plan de acción por escrito y explica los signos para volver: sigue sin poder hablar, necesita salbutamol cada menos de 4 horas o empeora',
-                  'Control en pocos días'] },
-        refractaria: { tipo: 'fin', tono: 'crit', corto: 'Refractaria',
-            t: 'Sin respuesta: hospitalización o UCI',
-            det: ['Remite a un centro con UCI; mantén oxígeno, salbutamol e ipratropio durante el traslado',
-                  'Sulfato de magnesio IV si aún no lo diste; adrenalina IM si no puede inhalar',
-                  'Prepárate para vía aérea difícil: la intubación en asma es de alto riesgo (hazla solo si hay fatiga o falla ventilatoria y por el más experimentado)',
-                  'Busca neumotórax, neumonía, anafilaxia o cuerpo extraño'] }
-    }
-},
-{
     id: 'hipo_cad', titulo: 'Hipoglucemia y cetoacidosis diabética', area: 'Endocrino', pob: ['adulto', 'pediatrico'], peso: true,
     fuente: { t: 'Consenso ADA 2024 (crisis hiperglucémicas) e ISPAD 2022; protocolos de hipoglucemia', url: 'https://www.ccjm.org/content/92/3/152' },
     revisado: '1 nov 2026',
@@ -10912,7 +10740,7 @@ const D_HEP = { n: 'Heparina no fraccionada', nota: 'Elige UNA anticoagulación.
     f: kg => `Bolo ${Math.round(Math.min(60 * kg, 4000))} UI (60 UI/kg, máx 4 000) y luego ${Math.round(Math.min(12 * kg, 1000))} UI/h (12 UI/kg/h, máx 1 000)` };
 const D_ENOX = { n: 'Enoxaparina (alternativa a la heparina)', nota: 'Calcula el ClCr (Cockcroft-Gault): si es < 30 mL/min, ajusta.',
     f: kg => `< 75 años: 30 mg IV en bolo + ${fmtN(kg)} mg SC (1 mg/kg), luego 1 mg/kg c/12h · ≥ 75 años: ${fmtN(0.75 * kg)} mg SC (0.75 mg/kg) c/12h, sin bolo` };
-const D_TNK = { n: 'Tenecteplasa (dosis por peso)', nota: 'Tabla de la ficha técnica; verificación pendiente: confírmala con la ficha de tu producto.',
+const D_TNK = { n: 'Tenecteplasa (dosis por peso)', nota: 'Dosis completa según la ficha técnica. En mayores de 75 años varios protocolos usan la MITAD de la dosis (algunos desde los 70) por el riesgo de hemorragia intracraneal: confirma el de tu institución.',
     f: kg => kg < 60 ? '30 mg IV en bolo' : kg < 70 ? '35 mg IV en bolo' : kg < 80 ? '40 mg IV en bolo' : kg < 90 ? '45 mg IV en bolo' : '50 mg IV en bolo' };
 
 ALG_DATA.push(
@@ -11317,8 +11145,7 @@ function algShowList() {
                 <button type="button" onclick="algOpen('${a.id}')" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow">Abrir algoritmo <i class="fa-solid fa-arrow-right ml-1"></i></button>
             </div>`).join('') || '<p class="text-xs text-slate-400 col-span-full">No hay algoritmos con esos filtros.</p>'}
         </div>
-        ${searchTerm && !list.length ? `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center"><p class="text-xs font-bold text-slate-600 dark:text-slate-300">No hay algoritmos que coincidan con “${algEsc(searchTerm)}”</p><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Prueba con otros términos, o mira sugerencias:</p><div class="mt-2 flex flex-wrap gap-1.5 justify-center">${algSuggest(searchTerm).map(a => `<button type="button" onclick="algOpen('${a.id}')" class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 text-[11px] font-bold">${a.titulo}</button>`).join('') || '<span class="text-xs text-slate-400">—</span>'}</div></div>` : ''}
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">En preparación: dolor torácico, sepsis y choque, crisis asmática, hipoglucemia y cetoacidosis, preeclampsia y hemorragia posparto, fiebre del lactante menor de 3 meses y urgencias de campo (ofidismo, organofosforados, rabia, tétanos).</p>`;
+        ${searchTerm && !list.length ? `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center"><p class="text-xs font-bold text-slate-600 dark:text-slate-300">No hay algoritmos que coincidan con “${algEsc(searchTerm)}”</p><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Prueba con otros términos, o mira sugerencias:</p><div class="mt-2 flex flex-wrap gap-1.5 justify-center">${algSuggest(searchTerm).map(a => `<button type="button" onclick="algOpen('${a.id}')" class="px-2.5 py-1 rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 text-[11px] font-bold">${a.titulo}</button>`).join('') || '<span class="text-xs text-slate-400">—</span>'}</div></div>` : ''}`;
 }
 function algSuggest(term) {
     const t = (term || '').toLowerCase();
