@@ -9386,7 +9386,7 @@ const PARO_ADRE = { n: 'Adrenalina', fijo: true, nota: 'Cada 3-5 min. Dilución 
 const PARO_AMIO = { n: 'Amiodarona', fijo: true, nota: 'Solo en FV / TV sin pulso que no responde a los choques.',
     f: (kg, pob) => pob === 'pediatrico'
         ? (kg > 0 ? `${fmtN(Math.min(5 * kg, 300))} mg IV/IO en bolo (5 mg/kg, máx 300 mg). Repetible hasta 3 dosis en total; las siguientes, ${fmtN(Math.min(5 * kg, 150))} mg (máx 150 mg)` : 'Ingresa el peso: 5 mg/kg (máx 300 mg)')
-        : '300 mg IV/IO; segunda dosis 150 mg' };
+        : '300 mg IV/IO después del 3.er choque; 150 mg después del 5.º' };
 
 const ALG_DATA = [
 {
@@ -9660,7 +9660,7 @@ const ALG_DATA = [
     id: 'paro', titulo: 'Paro cardiorrespiratorio (ACLS)', area: 'Urgencias', pob: ['adulto', 'pediatrico'], peso: true,
     fuente: { t: 'AHA 2025 · ACLS Guidelines', url: 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines' },
     revisado: '26 nov 2026',
-    alcance: 'Reconocimiento del paro, RCP, desfibrilación, adrenalina, amiodarona y causas reversibles (4H 4T). Dosis pediátricas: AHA/AAP 2025 (PALS); no aplican al recién nacido en sala de partos.',
+    alcance: 'Reconocimiento del paro, RCP, desfibrilación, adrenalina, amiodarona y causas reversibles (4H 4T). Momento de la amiodarona en adultos: Resuscitation Council UK 2025. Dosis pediátricas: AHA/AAP 2025 (PALS); no aplican al recién nacido en sala de partos.',
     kw: 'paro cardiorrespiratorio acls rcp desfibrilacion adrenalina amiodarona h y t reanimacion',
     nodos: {
         inicio: { tipo: 'q', corto: 'Reconocer paro',
@@ -9696,7 +9696,7 @@ const ALG_DATA = [
                   'Monofásica: 360 J',
                   'RCP inmediata tras el choque (2 min)',
                   'Adrenalina 1 mg IV/IO cada 3-5 min',
-                  'Amiodarona 300 mg IV/IO en el primer choque, 150 mg en el segundo',
+                  'Si persiste la FV/TV: amiodarona 300 mg IV/IO después del tercer choque y 150 mg después del quinto',
                   'Busca las causas reversibles (4H 4T)'],
                    pediatrico: ['Primer choque 2 J/kg, segundo 4 J/kg, siguientes ≥ 4 J/kg (máx 10 J/kg o dosis de adulto)',
                         'RCP inmediata tras el choque (2 min)',

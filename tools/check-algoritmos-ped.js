@@ -20,6 +20,7 @@ for (const nodo of ['desfib', 'asistolia', 'aesps']) {
 empieza(dosis('paro', 'desfib', 'Amiodarona', 10), '50 mg');
 empieza(dosis('paro', 'desfib', 'Amiodarona', 80), '300 mg');
 assert.ok(dosis('paro', 'desfib', 'Amiodarona', 40).includes('las siguientes, 150 mg'));
+assert.strictEqual(dosis('paro', 'desfib', 'Amiodarona', 70, 'adulto'), '300 mg IV/IO después del 3.er choque; 150 mg después del 5.º');
 empieza(dosis('paro', 'desfib', 'Desfibrilación', 10), '1.er choque 20 J (2 J/kg) · 2.º choque 40 J');
 
 empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 10), '500 mg');
