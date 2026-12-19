@@ -5,6 +5,7 @@
      presets    escenarios de un toque
      dibuja(s)  SVG del escenario (viewBox 0 0 400 230) para el estado s
      lee(s)     { t: título, f: [[etiqueta, valor]], n: explicación }
+     sonido(s, t) y ciclo(s)  audio opcional: envolvente en t y duración del ciclo en segundos (1 si falta)
      quiz       [pregunta, [correcta, distractores...], explicación]
    Los modelos son ilustrativos: enseñan la tendencia, no calculan conductas.
    Motor en js/estudio-lecciones.js · Revisión: tools/check-lecciones.js
@@ -42,6 +43,8 @@
     }
     return s;
   };
+
+  window.ESTUDIO_LEC_UTIL = { clamp, gauss, txt, coma, curva, monitor, rejilla };
 
   /* ---------- Potasio y ECG ---------- */
   const ecgK = (k, t) => {

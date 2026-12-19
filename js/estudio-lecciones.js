@@ -16,7 +16,7 @@
   try { prog = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { prog = {}; }
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(prog)); } catch (e) {} };
 
-  let dlg, lec, st, pausa = false, anim = 0, auto = 0, audio = null;
+  let dlg, lec, st, pausa = false, anim = 0, auto = 0, audio = null, espera = 0;
   let cola = [], pos = 0, aciertos = 0;
 
   const $ = (id) => document.getElementById(id);
@@ -28,17 +28,24 @@
 
   const preguntas = () => L.flatMap((l) => l.quiz.map((q, i) => ({ l, q, id: l.id + ':' + i })));
 
-  window.estudioLeccionesPintar = function (area) {
-    const box = $('estudio-lecciones');
-    if (!box) return;
-    box.innerHTML = L.filter((l) => l.area === area).map((l) => {
-      const n = sabidas(l);
-      return `<button type="button" class="lec-card" onclick="estudioLeccion('${l.id}')">
+  const tarjeta = (l) => {
+    const n = sabidas(l);
+    return `<button type="button" class="lec-card" onclick="estudioLeccion('${l.id}')">
         <span class="lec-card-ico"><i class="fa-solid ${l.icono}"></i></span>
         <span class="lec-card-txt"><b>${l.titulo}</b><span>${l.gancho}</span>
         <span class="lec-card-prog" role="img" aria-label="${n} de ${l.quiz.length} preguntas dominadas">${l.quiz.map((q, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span>
         <i class="fa-solid fa-play lec-card-play"></i></button>`;
-    }).join('');
+  };
+
+  /* Llena cada contenedor data-lecciones="id id…" que haya en la app */
+  window.estudioLecTarjetas = () => document.querySelectorAll('[data-lecciones]').forEach((box) => {
+    box.innerHTML = box.dataset.lecciones.split(' ').map((id) => tarjeta(L.find((l) => l.id === id))).join('');
+  });
+
+  window.estudioLeccionesPintar = function (area) {
+    const box = $('estudio-lecciones');
+    if (!box) return;
+    box.innerHTML = L.filter((l) => l.area === area).map(tarjeta).join('');
     const todas = preguntas(), ok = L.reduce((a, l) => a + sabidas(l), 0);
     const v = todas.filter((p) => prog[p.id] && prog[p.id].vence <= Date.now()).length;
     $('estudio-repaso-txt').textContent = v ? `${v} ${v === 1 ? 'pregunta te toca' : 'preguntas te tocan'} hoy` : `${ok} de ${todas.length} preguntas dominadas`;
@@ -58,6 +65,7 @@
       detener();
       document.body.style.overflow = '';
       if (window.renderEstudio) window.renderEstudio();
+      window.estudioLecTarjetas();
     });
   }
 
@@ -138,13 +146,18 @@
   }
 
   window.estudioLecPausa = () => { pausa = !pausa; if (pausa) pararAuto(); pintarPausa(); };
-  window.estudioLecMover = (i, v) => { pararAuto(); st[lec.controles[i].k] = Number(v); pintar(); };
+  window.estudioLecMover = (i, v) => {
+    pararAuto();
+    st[lec.controles[i].k] = Number(v);
+    pintar();
+    resonar();
+  };
   window.estudioLecOpcion = (i, j) => {
     pararAuto();
     const c = lec.controles[i];
     st[c.k] = c.ops[j][0];
     pintar();
-    if (audio) { callar(); sonar(); }
+    resonar();
   };
 
   window.estudioLecPreset = function (i) {
@@ -159,6 +172,7 @@
       });
       pintar();
       if (p < 1) anim = requestAnimationFrame(paso);
+      else resonar();
     })(t0);
   };
 
@@ -177,6 +191,12 @@
 
   /* ---------- Sonido: un ciclo sintetizado con la misma envolvente del dibujo ---------- */
 
+  /* Si ya suena, rehace el ciclo con el nuevo estado cuando el control se queda quieto */
+  function resonar() {
+    clearTimeout(espera);
+    if (audio) espera = setTimeout(() => { if (audio) { callar(); sonar(); } }, 150);
+  }
+
   function callar() {
     if (audio) { audio.close(); audio = null; }
     const b = $('lec-audio');
@@ -187,16 +207,17 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audio = new AC();
-    const sr = audio.sampleRate, buf = audio.createBuffer(1, sr, sr), d = buf.getChannelData(0), hz = lec.hz(st);
+    const sr = audio.sampleRate, n = Math.round(sr * (lec.ciclo ? lec.ciclo(st) : 1));
+    const buf = audio.createBuffer(1, n, sr), d = buf.getChannelData(0), hz = lec.hz ? lec.hz(st) : 0;
     const r = 0.985, k = 2 * r * Math.cos(2 * Math.PI * hz / sr); // resonador: ruido filtrado alrededor de hz
-    const ruido = new Float32Array(sr);
+    const ruido = new Float32Array(n);
     let a = 0, b = 0, max = 1e-6;
-    for (let i = 0; i < sr; i++) {
+    for (let i = 0; i < n; i++) {
       const y = Math.random() * 2 - 1 + k * a - r * r * b;
       b = a; a = y; ruido[i] = y;
       max = Math.max(max, Math.abs(y));
     }
-    for (let i = 0; i < sr; i++) {
+    for (let i = 0; i < n; i++) {
       const t = i / sr, e = lec.sonido(st, t);
       d[i] = Math.max(-1, Math.min(1, (e.s1 * Math.sin(2 * Math.PI * 62 * t) + e.s2 * Math.sin(2 * Math.PI * 88 * t) + e.clic * Math.sin(2 * Math.PI * 320 * t)) * .9 + (hz ? e.soplo * ruido[i] / max : 0)));
     }
@@ -219,10 +240,10 @@
 
   window.estudioLecQuiz = () => empezar(preguntas().filter((p) => p.l === lec), lec.titulo + ' · prueba');
 
-  /* Primero lo vencido, después lo nuevo y al final lo más próximo a vencer */
-  window.estudioRepaso = function () {
+  /* Primero lo vencido, después lo nuevo y al final lo más próximo a vencer. Con ids, solo esas lecciones. */
+  window.estudioRepaso = function (ids) {
     const ahora = Date.now(), peso = (p) => prog[p.id] ? prog[p.id].vence : ahora;
-    empezar(barajar(preguntas()).sort((x, y) => peso(x) - peso(y)).slice(0, 10), 'Repaso del día');
+    empezar(barajar(preguntas().filter((p) => !ids || ids.includes(p.l.id))).sort((x, y) => peso(x) - peso(y)).slice(0, 10), ids ? 'Repaso de cardiología' : 'Repaso del día');
   };
 
   function empezar(lista, titulo) {

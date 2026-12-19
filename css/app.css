@@ -1830,3 +1830,26 @@ button.alv-branch:focus-visible {
 @keyframes lec-suelta { 0%, 45% { opacity: 1; } 55%, 96% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes lec-aro { from { stroke-dashoffset: 314; } }
 @media (prefers-reduced-motion: reduce) { .lec-aro.on { animation: none; } .lec-giro, .lec-card { transition: none; } }
+
+/* Escenarios de js/cardio-lecciones-data.js */
+.lec-escena .lec-chico.rojo { fill: #fda4af; }
+.lec-linea.grueso { stroke-width: 4; } .lec-linea.fino { stroke-width: 1.5; }
+.lec-banda { fill: #fbbf24; fill-opacity: .12; }
+.lec-camara { fill: #3b1a2c; stroke: #fb7185; stroke-width: 1.8; } .lec-camara.on { fill: #be123c; }
+.lec-camara.activa { fill: #fbbf24; stroke: none; animation: lec-activa 1.2s linear infinite; animation-delay: calc(var(--t0, 0s) + var(--r)); }
+.lec-tabique { stroke: #fb7185; stroke-width: 4; } .lec-via { fill: none; stroke: #fde68a; stroke-width: 2; stroke-opacity: .6; }
+.lec-zona-ok { fill: #34d399; fill-opacity: .18; }
+.lec-flecha path { stroke: #fbbf24; stroke-width: 5; fill: #fbbf24; stroke-linecap: round; }
+.lec-cota { fill: none; stroke-width: 2.5; } .lec-cota.azul { stroke: #38bdf8; } .lec-cota.verde { stroke: #34d399; } .lec-cota.ambar { stroke: #fbbf24; } .lec-cota.rojo { stroke: #fb7185; }
+.lec-valvula { fill: none; stroke: #fb7185; stroke-width: 4; stroke-linecap: round; } .lec-valvula.ok { stroke: #34d399; }
+.lec-bucle { fill: #fb7185; fill-opacity: .18; stroke: #fb7185; stroke-width: 2.5; stroke-linejoin: round; }
+.lec-bomba { transform-origin: 332px 118px; animation: lec-bomba 1.6s ease-in-out infinite; animation-delay: var(--t0, 0s); }
+.lec-cuerpo-p { stroke: none; } .lec-cuerpo-p.tibia { fill: #c98d6b; } .lec-cuerpo-p.fria { fill: #7d93b8; }
+.lec-cuerpo-p .brazo { fill: none; stroke-width: 13; stroke-linecap: round; } .tibia .brazo { stroke: #c98d6b; } .fria .brazo { stroke: #7d93b8; }
+.lec-aire { fill: #1e293b; } .lec-agua { fill: #38bdf8; fill-opacity: .8; } .lec-yugular { stroke: #1d4ed8; stroke-width: 5; stroke-linecap: round; }
+.lec-celda { fill: #0b1c2c; stroke: #334155; } .lec-celda.sube { fill: #4c1025; stroke: #fb7185; } .lec-celda.baja { fill: #0c3350; stroke: #38bdf8; }
+.lec-coro { fill: none; stroke: #fbbf24; stroke-width: 4; stroke-linecap: round; } .lec-coro.tapada { stroke: #fff; stroke-dasharray: 5 6; animation: lec-parpadeo 1s ease-in-out infinite; animation-delay: var(--t0, 0s); }
+.lec-pared { fill: #be123c; } .lec-muerta { fill: #475569; }
+@keyframes lec-activa { 0% { opacity: 0; } 12%, 35% { opacity: .9; } 60%, 100% { opacity: 0; } }
+@keyframes lec-bomba { 0%, 100% { transform: scale(var(--a)); } 45%, 60% { transform: scale(var(--b)); } }
+@keyframes lec-parpadeo { 50% { stroke-opacity: .25; } }
