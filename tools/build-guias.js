@@ -2,7 +2,7 @@
 /*
  * build-guias.js
  * Genera la biblioteca estática de guías clínicas de Adroosis a partir de
- * los datos publicados en js/data.js (tríadas, vademécum y semiología).
+ * js/data.js (tríadas y semiología) y del vademécum ya verificado de la app.
  *
  * Uso:  node tools/build-guias.js
  *
@@ -20,7 +20,9 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://adroosis.github.io/ADROOSIS';
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = new Date().toLocaleDateString('sv-SE');
+const FECHA = '%%FECHA%%'; // write() pone la fecha: hoy si la página cambió, la anterior si no
+const AUTOR = 'Equipo Adroosis';
 const OUT = path.join(ROOT, 'guias');
 
 /* ---------------------------------------------------------------- datos */
@@ -39,12 +41,7 @@ function read(name) {
 }
 
 const triadsRaw = read('triadsDatabase');
-const drugsRaw = [
-  ...read('vademecumData'),
-  ...read('vademecumTanda2'),
-  ...read('vademecumTanda3'),
-  ...read('vademecumTanda4'),
-];
+const drugsRaw = require('./vademecum')();
 const semioRaw = read('semiologiaData');
 
 /* ------------------------------------------------------------- utilidades */
@@ -181,7 +178,7 @@ function layout(opts) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="author" content="Adroosis">
+<meta name="author" content="${AUTOR}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#123B32">
 <link rel="canonical" href="${opts.canonical}">
@@ -220,6 +217,7 @@ ${opts.body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <p>Elaborado por ${AUTOR}${opts.fechada ? ` · Actualizado el <time datetime="${FECHA}">${FECHA}</time>` : ''}</p>
     <p><strong>Aviso:</strong> material educativo de repaso para estudiantes y profesionales de la salud. No sustituye las guías clínicas vigentes, el juicio clínico ni la valoración individual del paciente.</p>
     <div class="links">
       <a href="${opts.rel}/index.html">Adroosis</a>
@@ -254,14 +252,24 @@ const semioPages = assignSlugs(semios, (item) => item.cleanTitle);
 
 /* --------------------------------------------------------------- escritura */
 
+const previas = new Map();
+const fechas = new Map();
+
 function cleanDir(dir) {
+  if (fs.existsSync(dir)) {
+    for (const f of fs.readdirSync(dir)) previas.set(path.join(dir, f), fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n'));
+  }
   if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
 }
 
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content, 'utf8');
+  const antes = previas.get(file) || '';
+  const fecha = (antes.match(/"dateModified":"([\d-]+)"/) || [])[1];
+  const final = fecha && content.split(FECHA).join(fecha) === antes ? fecha : TODAY;
+  fechas.set(file, final);
+  fs.writeFileSync(file, content.split(FECHA).join(final), 'utf8');
 }
 
 /* ------------------------------------------------------------- tríadas */
@@ -334,6 +342,7 @@ ${related}
     canonical,
     rel: '../..',
     cssHref: '../guia.css',
+    fechada: true,
     crumbs: crumbs('../..', 'triadas', 'Tríadas clínicas', item.name),
     body,
     jsonld: {
@@ -348,8 +357,9 @@ ${related}
           inLanguage: 'es',
           about: { '@type': 'MedicalCondition', name: item.entity },
           isPartOf: { '@type': 'WebSite', name: 'Adroosis', url: SITE + '/' },
+          author: { '@type': 'Organization', name: AUTOR, url: SITE + '/' },
           publisher: { '@type': 'Organization', name: 'Adroosis', url: SITE + '/' },
-          dateModified: TODAY,
+          dateModified: FECHA,
         },
         breadcrumbLd([
           { name: 'Tríadas clínicas', url: SITE + '/guias/triadas/' },
@@ -359,7 +369,7 @@ ${related}
     },
   });
 
-  return { slug, canonical, page };
+  return { slug, canonical, page, file: path.join(OUT, new URL(canonical).pathname.split('/guias/')[1]) };
 }
 
 cleanDir(path.join(OUT, 'triadas'));
@@ -380,6 +390,14 @@ function listBlock(value) {
   }
   if (!value) return '<p class="nota">Sin datos registrados.</p>';
   return `<p>${txt(value)}</p>`;
+}
+
+function fuenteHtml(item) {
+  const nota = item.nota ? ` ${txt(item.nota)}` : '';
+  if (!item.verificado) {
+    return `<div class="callout warn"><strong>Pendiente de verificar:</strong> confirma la dosis con la ficha técnica antes de usarla.${nota}</div>`;
+  }
+  return `<p class="nota">Fuente: <a href="${esc(item.fuente.url)}" rel="noopener">${txt(item.fuente.t)}</a> · revisado ${txt(item.revisado)}. Alcance de la revisión: ${txt(item.alcance)}${nota}</p>`;
 }
 
 function drugPage(item, slug) {
@@ -424,6 +442,8 @@ function drugPage(item, slug) {
     </tbody>
   </table>
 
+  ${fuenteHtml(item)}
+
   <h2>Interacciones</h2>
   ${listBlock(item.interacciones)}
 
@@ -457,6 +477,7 @@ ${related}
     canonical,
     rel: '../..',
     cssHref: '../guia.css',
+    fechada: true,
     crumbs: crumbs('../..', 'vademecum', 'Vademécum', item.name),
     body,
     jsonld: {
@@ -471,8 +492,9 @@ ${related}
           inLanguage: 'es',
           about: { '@type': 'Drug', name: item.name },
           isPartOf: { '@type': 'WebSite', name: 'Adroosis', url: SITE + '/' },
+          author: { '@type': 'Organization', name: AUTOR, url: SITE + '/' },
           publisher: { '@type': 'Organization', name: 'Adroosis', url: SITE + '/' },
-          dateModified: TODAY,
+          dateModified: FECHA,
         },
         breadcrumbLd([
           { name: 'Vademécum', url: SITE + '/guias/vademecum/' },
@@ -482,7 +504,7 @@ ${related}
     },
   });
 
-  return { slug, canonical, page };
+  return { slug, canonical, page, file: path.join(OUT, new URL(canonical).pathname.split('/guias/')[1]) };
 }
 
 cleanDir(path.join(OUT, 'vademecum'));
@@ -562,6 +584,7 @@ ${related}
     canonical,
     rel: '../..',
     cssHref: '../guia.css',
+    fechada: true,
     crumbs: crumbs('../..', 'semiologia', 'Semiología', item.cleanTitle),
     body,
     jsonld: {
@@ -576,8 +599,9 @@ ${related}
           inLanguage: 'es',
           about: { '@type': 'MedicalCondition', name: item.cleanTitle },
           isPartOf: { '@type': 'WebSite', name: 'Adroosis', url: SITE + '/' },
+          author: { '@type': 'Organization', name: AUTOR, url: SITE + '/' },
           publisher: { '@type': 'Organization', name: 'Adroosis', url: SITE + '/' },
-          dateModified: TODAY,
+          dateModified: FECHA,
         },
         breadcrumbLd([
           { name: 'Semiología', url: SITE + '/guias/semiologia/' },
@@ -587,7 +611,7 @@ ${related}
     },
   });
 
-  return { slug, canonical, page };
+  return { slug, canonical, page, file: path.join(OUT, new URL(canonical).pathname.split('/guias/')[1]) };
 }
 
 cleanDir(path.join(OUT, 'semiologia'));
@@ -750,7 +774,7 @@ const hubBody = `
     <li><a href="../index.html?abrir=estudio"><strong>Biblioteca de estudio</strong><span>Hojas de repaso de Medicina Interna</span></a></li>
   </ul>
 
-  <p class="nota">Contenido revisado en diciembre de 2026. Material educativo; no sustituye el juicio clínico.</p>
+  <p class="nota">Las fichas de medicamentos indican su fuente o avisan si la dosis está pendiente de verificar. Material educativo; no sustituye el juicio clínico.</p>
 </article>`;
 
 const hub = layout({
@@ -785,17 +809,19 @@ const urls = [
   { loc: `${SITE}/guias/triadas/`, priority: '0.8' },
   { loc: `${SITE}/guias/vademecum/`, priority: '0.8' },
   { loc: `${SITE}/guias/semiologia/`, priority: '0.8' },
-  ...triadFiles.map((row) => ({ loc: row.canonical, priority: '0.6' })),
-  ...drugFiles.map((row) => ({ loc: row.canonical, priority: '0.6' })),
-  ...semioFiles.map((row) => ({ loc: row.canonical, priority: '0.6' })),
+  ...triadFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
+  ...drugFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
+  ...semioFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
 ];
+
+const ultima = [...fechas].filter(([f]) => path.basename(f) !== 'index.html').map(([, d]) => d).sort().pop();
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
   .map(
     (entry) =>
-      `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`
+      `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${entry.fecha || ultima}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`
   )
   .join('\n')}
 </urlset>
