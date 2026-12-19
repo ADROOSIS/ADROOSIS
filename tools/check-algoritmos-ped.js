@@ -32,4 +32,16 @@ empieza(dosis('cetoacidosis', 'reanimar', 'Bolo', 10), '100 - 200 mL');
 empieza(dosis('cetoacidosis', 'insulina', 'Insulina', 10), 'Infusión: 0.5 - 1 UI/h');
 assert.ok(dosis('cetoacidosis', 'insulina', 'Insulina', 10).includes('SIN bolo'));
 
+for (const nodo of ['grave', 'vital']) {
+    empieza(dosis('asma', nodo, 'Adrenalina IM', 15), '0.15 mg');
+    empieza(dosis('asma', nodo, 'Adrenalina IM', 80), '0.3 mg');
+    empieza(dosis('asma', nodo, 'Adrenalina IM', NaN), 'Ingresa el peso');
+    assert.strictEqual(dosis('asma', nodo, 'Adrenalina IM', 70, 'adulto'), '0.3-0.5 mg');
+}
+
+// Un id repetido deja un algoritmo que no se puede abrir
+const ids = [...src.matchAll(/^    id: '(\w+)', titulo:/gm)].map(m => m[1]);
+assert.ok(ids.length > 20);
+assert.deepStrictEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'algoritmos con id repetido');
+
 console.log('OK: dosis pediátricas de paro, asma y cetoacidosis');
