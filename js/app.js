@@ -6084,7 +6084,7 @@ const VAD_VERIF2 = {
         alcance: 'Dosis del adulto (VTE, SCA y profilaxis). La dosis pediátrica no se verificó porque las fuentes difieren.',
         adult: 'TVP/TEP: bolo 80 UI/kg IV (máx 5 000 - 10 000 UI según el protocolo de tu hospital) y luego 18 UI/kg/h; ajusta por nomograma de TTPa o anti-Xa. SCA / IAMCEST: bolo 60 UI/kg (máx 4 000 UI) y luego 12 UI/kg/h (máx 1 000 UI/h). Profilaxis: 5 000 UI SC c/8-12h',
         renal: 'Sin ajuste de dosis; opción preferida en falla renal grave',
-        warning: 'ALTO RIESGO: sangrado y trombocitopenia inducida por heparina (suspender si las plaquetas bajan de 100 000). Verifica la concentración y la velocidad de la bomba. Antídoto: sulfato de protamina.'
+        warning: 'ALTO RIESGO: sangrado y trombocitopenia inducida por heparina (suspender si las plaquetas bajan de 100 000). Verifica la concentración y la velocidad de la bomba. Antídoto: sulfato de protamina 1 mg por cada 100 UI de heparina activa (máx 50 mg).'
     }
 };
 Object.assign(VAD_VERIF, VAD_VERIF2);
@@ -6242,7 +6242,7 @@ const VAD_VERIF5 = {
         alcance: 'Dosis de agitación y delirium, máximos diarios, precauciones cardíacas y contraindicaciones. La vía IV y la dosis pediátrica no están respaldadas por la ficha.',
         adult: 'Agitación psicomotriz: 5 mg IM; ajusta en incrementos a intervalos de 2 - 4 h (algunas fichas permiten repetir cada hora) hasta un máximo de 10 mg/día con la inyección. Ancianos: la mitad de la dosis mínima del adulto, máx 5 mg/día. Delirium: 1 - 10 mg IM según la gravedad',
         ped: 'La seguridad de la inyección en niños no está establecida: uso solo por especialista',
-        warning: 'Prolonga el QT: obtén un ECG basal, corrige K⁺ y Mg²⁺ y suspende si el QTc supera 500 ms. Contraindicado en coma, depresión del SNC, Parkinson, demencia con cuerpos de Lewy, QTc prolongado conocido, IAM reciente, falla cardíaca descompensada y antecedente de arritmia ventricular o torsades. La vía IV no está aprobada: si se usa, con monitoreo continuo del ECG. No está indicado para los trastornos de conducta de la demencia. Riesgo de distonía aguda y síndrome neuroléptico maligno.'
+        warning: 'Prolonga el QT: obtén un ECG basal, corrige K⁺ y Mg²⁺ y suspende si el QTc supera 500 ms. Contraindicado en coma, depresión del SNC, Parkinson, demencia con cuerpos de Lewy, QTc prolongado conocido, IAM reciente, falla cardíaca descompensada y antecedente de arritmia ventricular o torsades. La vía IV no está aprobada: si se usa, con monitoreo continuo del ECG. Aumenta la mortalidad en ancianos con demencia: no está indicado para sus trastornos de conducta. Riesgo de distonía aguda y síndrome neuroléptico maligno.'
     },
     'Amiodarona': {
         fuente: { t: 'Ficha de Nexterone (FDA), Epocrates y StatPearls', url: 'https://www.epocrates.com/online/drugs/6076/Nexterone' },
@@ -6369,7 +6369,7 @@ const VAD_VERIF7 = {
         adult: 'Dolor leve a moderado: 400 mg VO c/4-6h. Artritis: 1200 - 3200 mg/día repartidos c/6-8h. En venta libre el máximo es 1200 mg/día; con prescripción hasta 3200 mg/día',
         ped: '5 - 10 mg/kg/dosis VO c/6-8h; máx 40 mg/kg/día. No usar en < 6 meses',
         renal: 'Evitar si eTFG < 30 mL/min. Suspender ante deshidratación o lesión renal aguda',
-        warning: 'Sangrado digestivo, lesión renal y eventos cardiovasculares. Evitar en dengue, úlcera activa, falla cardíaca descompensada y tercer trimestre del embarazo.'
+        warning: 'Sangrado digestivo, lesión renal (mayor riesgo en deshidratación) y eventos cardiovasculares. Evitar en dengue, úlcera activa, deshidratación, falla cardíaca descompensada y tercer trimestre del embarazo.'
     },
     'Diclofenaco': {
         verificado: true, nota: '',
@@ -6378,7 +6378,7 @@ const VAD_VERIF7 = {
         adult: '50 mg VO c/8h o 75 mg c/12h. Artrosis: 100 - 150 mg/día; artritis reumatoide: 150 - 200 mg/día; espondilitis: 100 - 125 mg/día. Máx 200 mg/día',
         ped: 'No recomendado en < 14 años; uso pediátrico solo por especialista',
         renal: 'Evitar si eTFG < 30 mL/min; no usar en insuficiencia renal avanzada',
-        warning: 'Riesgo cardiovascular y gastrointestinal. Contraindicado en úlcera o sangrado activo, dengue, tercer trimestre del embarazo y perioperatorio de revascularización.'
+        warning: 'Riesgo cardiovascular y gastrointestinal mayor que con otros AINE. Contraindicado en úlcera o sangrado activo, dengue, tercer trimestre del embarazo y perioperatorio de revascularización. Evitar en cardiopatía isquémica o IAM reciente y en falla cardíaca.'
     },
     'Dipirona (Metamizol)': {
         verificado: true, parcial: true, nota: '',
@@ -6406,7 +6406,7 @@ const VAD_VERIF7 = {
         adult: 'Antiinflamatorio: 0.75 - 9 mg/día VO según la enfermedad (0.02 - 0.3 mg/kg/día). Crisis asmática: 40 - 60 mg/día VO/IV x 3 - 5 días. Crup: 0.15 - 0.6 mg/kg dosis única. Náuseas por quimioterapia: 10 - 20 mg IV antes',
         ped: 'Crup: 0.15 - 0.6 mg/kg dosis única (máx 10 mg). Crisis asmática: 0.6 mg/kg (máx 16 mg) dosis única o c/24h',
         renal: 'Sin ajuste renal',
-        warning: 'Hiperglucemia, retención de líquidos, úlcera e infecciones. Suprime el eje suprarrenal con uso prolongado: retirar en forma gradual si dura > 2 semanas.'
+        warning: 'Hiperglucemia, retención de líquidos, úlcera e infecciones. Ante sospecha de linfoma puede enmascarar el diagnóstico antes de la biopsia. Suprime el eje suprarrenal con uso prolongado: retirar en forma gradual si dura > 2 semanas.'
     },
     'Gluconato de calcio': {
         verificado: true, nota: 'Discrepancia documentada: la dosis de paro de las guías de reanimación es 30 mg/kg, mientras que la ficha FDA para hipocalcemia da 29 - 60 mg/kg en niños y 1000 - 2000 mg en el adulto. Confirma según la indicación.',
@@ -6415,7 +6415,7 @@ const VAD_VERIF7 = {
         adult: 'Hipocalcemia: 1000 - 2000 mg de gluconato IV (10 - 20 mL al 10 %), repetible c/6h; infusión 5.4 - 21.5 mg/kg/h. Velocidad máx 200 mg/min',
         ped: '> 1 mes y < 17 años: 29 - 60 mg/kg IV, repetible c/6h; infusión 8 - 13 mg/kg/h. Neonatos: 100 - 200 mg/kg, repetible c/6h. Velocidad máx 100 mg/min',
         renal: 'Precaución en falla renal (riesgo de hipercalcemia); monitoriza el calcio sérico c/4-6h',
-        warning: 'La extravasación causa necrosis: usa una vía segura. Incompatible con bicarbonato y fosfato. En paro cardíaco la dosis de las guías difiere (30 mg/kg).'
+        warning: 'Infundir lento con monitoreo ECG: bradicardia, hipotensión o asistolia con la infusión rápida; precaución en pacientes digitalizados. La extravasación causa necrosis: usa una vía segura. Incompatible con ceftriaxona, bicarbonato y fosfato. En paro cardíaco la dosis de las guías difiere (30 mg/kg).'
     },
     'Carbón activado': {
         verificado: true, parcial: true, nota: '',
@@ -6424,7 +6424,7 @@ const VAD_VERIF7 = {
         adult: '20 - 30 g VO o por sonda en al menos 240 mL de agua, lo antes posible y dentro de la primera hora de la ingesta. Repetir 10 - 20 g c/4-6h en intoxicaciones con circulación enterohepática (carbamazepina, teofilina)',
         ped: '1 g/kg (máx 50 g) VO o por sonda, dosis única; repetir 0.5 g/kg c/4-6h si está indicado',
         renal: 'Sin ajuste renal',
-        warning: 'Contraindicado en ingestión de cáusticos, hidrocarburos, metales (hierro, litio) y alcohol, y en paciente con riesgo de aspiración o sin protección de la vía aérea. No mezclar con leche ni helado.'
+        warning: 'Contraindicado en ingestión de cáusticos, hidrocarburos, metales (hierro, litio) y alcohol,, en íleo u obstrucción intestinal, y en paciente con riesgo de aspiración o sin protección de la vía aérea. No mezclar con leche ni helado.'
     },
     // ---------------- Antibióticos ----------------
     'Amoxicilina': {
@@ -6434,7 +6434,7 @@ const VAD_VERIF7 = {
         adult: 'Leve a moderada (ORL, piel, ITU): 500 mg VO c/12h o 250 mg c/8h. Grave: 875 mg c/12h o 500 mg c/8h. Neumonía comunitaria: 1 g c/8h. Faringitis: 1 g c/24h o 500 mg c/12h x 10 días',
         ped: '25 mg/kg/día c/12h o 20 mg/kg/día c/8h; grave: 45 mg/kg/día c/12h o 40 mg/kg/día c/8h. Otitis y neumonía: 80 - 90 mg/kg/día c/12h',
         renal: 'ClCr 10 - 30: 250 - 500 mg c/12h; ClCr < 10: 250 - 500 mg c/24h',
-        warning: 'Anafilaxia y reacciones cutáneas graves. Ajustar en falla renal. Se puede dar con o sin alimentos.'
+        warning: 'Contraindicada en alergia a penicilinas (anafilaxia y reacciones cutáneas graves). Evitar en mononucleosis infecciosa: erupción frecuente. Ajustar en falla renal. Se puede dar con o sin alimentos.'
     },
     'Amoxicilina / Ácido clavulánico': {
         verificado: true, nota: '',
@@ -6442,8 +6442,8 @@ const VAD_VERIF7 = {
         alcance: 'Dosis del adulto y pediátrica (incluida la dosis alta de 90 mg/kg/día) según la ficha FDA.',
         adult: '875/125 mg VO c/12h o 500/125 mg c/8h; infección respiratoria baja o grave: 875/125 mg c/12h. IV: 1.2 g c/8h (grave c/6h)',
         ped: 'Dosis alta (otitis, neumonía, sinusitis): 90 mg/kg/día del componente amoxicilina c/12h, suspensión 600/42.9 mg/5 mL. Dosis estándar: 25 - 45 mg/kg/día c/12h (presentación 7:1). Tomar al inicio de la comida',
-        renal: 'ClCr 10 - 30: no usar la presentación de 875 mg y espaciar a c/12h; en diálisis: dosis adicional tras la sesión',
-        warning: 'Diarrea y colestasis (más frecuente por el clavulanato). Hepatotoxicidad rara. Ajustar en falla renal.'
+        renal: 'ClCr < 30: no usar la presentación de 875 mg. ClCr 10 - 30: 250 - 500 mg c/12h; ClCr < 10 o diálisis: 250 - 500 mg c/24h (en diálisis, dosis adicional tras la sesión)',
+        warning: 'Contraindicada en alergia a penicilinas y en antecedente de ictericia o daño hepático por este medicamento. Hepatotoxicidad colestásica, rara (más frecuente en ancianos y cursos prolongados). Diarrea frecuente. Ajustar en falla renal.'
     },
     'Cefalexina': {
         verificado: true, nota: '',
@@ -6488,7 +6488,7 @@ const VAD_VERIF7 = {
         adult: 'ITU: 250 - 500 mg VO c/12h x 7 - 14 días; cistitis no complicada: 250 mg c/12h x 3 días. Pielonefritis: 500 mg c/12h x 7 días. Prostatitis: 500 mg c/12h x 28 días. Diarrea infecciosa: 500 mg c/12h x 5 - 7 días. Neumonía: 500 - 750 mg c/12h x 7 - 14 días',
         ped: 'Reservado a indicaciones específicas (ITU complicada, pielonefritis) por riesgo de artropatía: 10 - 20 mg/kg/dosis c/12h (máx 750 mg/dosis)',
         renal: 'ClCr 30 - 50: 250 - 500 mg c/12h; ClCr 5 - 29: 250 - 500 mg c/18h; diálisis: según la ficha',
-        warning: 'Tendinopatía y ruptura de tendón, neuropatía periférica, prolongación del QT y aneurisma aórtico. No combinar con tizanidina. Separar 2 h de antiácidos, hierro y calcio.'
+        warning: 'Reservar cuando no hay alternativas. Evitar en miastenia gravis. Tendinopatía y ruptura de tendón, neuropatía periférica, efectos neuropsiquiátricos, disglucemia, prolongación del QT y aneurisma aórtico. No combinar con tizanidina. Separar 2 h de antiácidos, hierro y calcio.'
     },
     'Trimetoprim / Sulfametoxazol (TMP/SMX)': {
         verificado: true, parcial: true, nota: '',
@@ -6515,7 +6515,7 @@ const VAD_VERIF7 = {
         adult: 'Anaerobios: 500 mg VO/IV c/8h. Vaginosis bacteriana: 500 mg c/12h x 7 días. Tricomoniasis: 500 mg c/12h x 7 días (o 2 g dosis única). Amebiasis intestinal: 750 mg c/8h x 5 - 10 días; absceso hepático: 500 - 750 mg c/8h x 10 días',
         ped: 'Amebiasis: 35 - 50 mg/kg/día c/8h x 10 días. Anaerobios: 30 mg/kg/día c/8h (máx 4 g/día)',
         renal: 'Sin ajuste en falla renal; reducir en insuficiencia hepática grave',
-        warning: 'Efecto disulfiram con alcohol (evitar hasta 72 h después). Neuropatía periférica con uso prolongado. Sabor metálico y náuseas.'
+        warning: 'Efecto disulfiram con alcohol (evitar hasta 72 h después). Neuropatía periférica y encefalopatía con uso prolongado. Sabor metálico y náuseas.'
     },
     // ---------------- Cardiovascular ----------------
     'Metoprolol': {
@@ -6525,7 +6525,7 @@ const VAD_VERIF7 = {
         adult: 'HTA: 100 mg/día en 1 - 2 dosis; rango 100 - 450 mg/día. Angina: 100 mg/día en 2 dosis; rango 100 - 400 mg/día. Post-IAM y falla cardíaca: titular según tolerancia',
         ped: 'No establecida en la ficha; uso pediátrico por especialista',
         renal: 'Sin ajuste renal; en hepatopatía grave reducir la dosis',
-        warning: 'No suspender bruscamente (angina de rebote). Bradicardia, bloqueo AV, broncoespasmo e hipoglucemia enmascarada. Cuidado con verapamilo o diltiazem IV.'
+        warning: 'Contraindicado en bloqueo AV de 2º o 3er grado, bradicardia grave, choque cardiogénico y falla cardíaca descompensada. Evitar en asma o broncoespasmo activo. No suspender bruscamente (angina de rebote). Enmascara la hipoglucemia. Cuidado con verapamilo o diltiazem IV.'
     },
     'Enalapril': {
         verificado: true, nota: '',
@@ -6570,7 +6570,7 @@ const VAD_VERIF7 = {
         adult: 'HTA: 80 - 120 mg VO c/8h (o 240 - 480 mg/día en liberación sostenida). Angina: 80 - 120 mg c/8h. Arritmias: 240 - 320 mg/día; profilaxis de TSVP: 240 - 480 mg/día. IV: 5 - 10 mg en 2 min, repetible a los 30 min',
         ped: 'No establecida en la ficha; uso pediátrico por especialista',
         renal: 'Sin ajuste renal; reducir en hepatopatía grave',
-        warning: 'No administrar IV con betabloqueadores (bloqueo AV y asistolia). Estreñimiento, hipotensión y edema. Contraindicado en disfunción sistólica grave y en WPW con fibrilación auricular.'
+        warning: 'Contraindicado en bloqueo AV de 2º o 3er grado, hipotensión o choque cardiogénico, disfunción sistólica grave o falla cardíaca descompensada, y en WPW con fibrilación auricular. No administrar IV con betabloqueadores (bloqueo AV y asistolia). Estreñimiento, hipotensión y edema.'
     },
     'Digoxina': {
         verificado: true, nota: '',
@@ -6588,7 +6588,7 @@ const VAD_VERIF7 = {
         adult: 'HTA y angina: 5 mg VO c/24h; máx 10 mg/día. Ancianos, frágiles o hepatopatía: iniciar 2.5 mg. Esperar 7 - 14 días entre ajustes',
         ped: '6 - 17 años: 2.5 - 5 mg c/24h (no se han estudiado dosis > 5 mg)',
         renal: 'Sin ajuste renal',
-        warning: 'Edema periférico, cefalea y rubor. Hipotensión en estenosis aórtica grave. No suspender bruscamente.'
+        warning: 'Edema periférico dosis-dependiente, cefalea y rubor. Hipotensión con otros antihipertensivos y en estenosis aórtica grave. No suspender bruscamente.'
     },
     'Hidroclorotiazida': {
         verificado: true, nota: '',
@@ -6597,7 +6597,7 @@ const VAD_VERIF7 = {
         adult: 'HTA: 25 mg VO c/24h de inicio; puede subir a 50 mg/día (dosis > 50 mg no aportan más y causan hipokalemia). Edema: 25 - 100 mg/día en 1 - 2 dosis',
         ped: '1 - 2 mg/kg/día en 1 - 2 dosis; máx 37.5 mg/día (< 2 años) o 100 mg/día (2 - 12 años)',
         renal: 'Poco eficaz si eTFG < 30; monitoriza Na⁺, K⁺ y ácido úrico',
-        warning: 'Hiponatremia, hipokalemia, hiperuricemia y fotosensibilidad. Aumenta la calcemia. Cuidado en alérgicos a sulfonamidas.'
+        warning: 'Contraindicada en anuria. Hiponatremia, hipokalemia, hiperuricemia o gota, hiperglucemia e hipercalcemia. Fotosensibilidad y mayor riesgo de cáncer de piel no melanoma con uso prolongado (fotoprotección). Cuidado en alérgicos a sulfonamidas.'
     },
     'Captopril': {
         verificado: true, nota: '',
@@ -6606,7 +6606,7 @@ const VAD_VERIF7 = {
         adult: 'HTA: 25 mg VO c/12h de inicio; si no responde en 1 - 2 semanas, 50 mg c/12h; rango 25 - 150 mg c/12h; máx 450 mg/día. Falla cardíaca: 6.25 - 12.5 mg c/8h',
         ped: '0.3 mg/kg/dosis c/8h (uso por especialista); iniciar bajo por riesgo de hipotensión',
         renal: 'ClCr 10 - 50: 75 % de la dosis; ClCr < 10: 50 %',
-        warning: 'Angioedema, tos, hiperkalemia y neutropenia (rara). Contraindicado en embarazo. Tomar 1 h antes de las comidas.'
+        warning: 'Contraindicado en embarazo y antecedente de angioedema. Evitar en estenosis bilateral de arteria renal y suspender en depleción de volumen (falla renal aguda). Tos, hiperkalemia y neutropenia (rara). Tomar 1 h antes de las comidas.'
     },
     'Carvedilol': {
         verificado: true, nota: '',
@@ -6615,7 +6615,7 @@ const VAD_VERIF7 = {
         adult: 'Falla cardíaca: 3.125 mg VO c/12h x 2 semanas, luego 6.25, 12.5 y 25 mg c/12h cada ≥ 2 semanas (máx 25 mg c/12h si < 85 kg; 50 mg c/12h si > 85 kg). Post-IAM con disfunción VI: 6.25 mg c/12h, subir a 12.5 y 25 mg c/12h. HTA: 6.25 mg c/12h, subir a 12.5 y 25 mg c/12h',
         ped: 'No establecida',
         renal: 'Sin ajuste renal; contraindicado en hepatopatía grave',
-        warning: 'Tomar con alimentos. Bradicardia, hipotensión ortostática y broncoespasmo. No suspender bruscamente.'
+        warning: 'Contraindicado en asma o broncoespasmo, bloqueo AV de 2º o 3er grado, bradicardia grave, choque cardiogénico, falla cardíaca descompensada y hepatopatía grave. Hipotensión ortostática: tomar con alimentos. Enmascara la hipoglucemia. No suspender bruscamente.'
     },
     'Atorvastatina': {
         verificado: true, nota: '',
@@ -6624,7 +6624,7 @@ const VAD_VERIF7 = {
         adult: '10 - 20 mg VO c/24h de inicio; rango 10 - 80 mg/día. Si se requiere reducir el LDL > 45 %: iniciar 40 mg. A cualquier hora, con o sin comida',
         ped: '≥ 10 años con hipercolesterolemia familiar: 10 mg c/24h (rango 10 - 20 mg en heterocigota; 10 - 80 mg en homocigota)',
         renal: 'Sin ajuste renal',
-        warning: 'Mialgia y rabdomiólisis (rara): mide CK si hay dolor muscular. Hepatotoxicidad: controla transaminasas. Contraindicada en embarazo y lactancia.'
+        warning: 'Mialgia y rabdomiólisis (rara): mide CK si hay dolor muscular. Hepatotoxicidad: controla transaminasas. Contraindicada en falla hepática aguda o cirrosis descompensada, embarazo y lactancia.'
     },
     'Tenecteplasa': {
         verificado: true, nota: '',
@@ -6633,7 +6633,7 @@ const VAD_VERIF7 = {
         adult: 'IAMCEST: bolo IV único de 0.5 mg/kg: < 60 kg 30 mg; 60 - 69 kg 35 mg; 70 - 79 kg 40 mg; 80 - 89 kg 45 mg; ≥ 90 kg 50 mg. Administrar en 5 - 10 segundos, con aspirina y heparina o enoxaparina',
         ped: 'No establecida',
         renal: 'Sin ajuste renal; precaución en > 75 años (mayor riesgo de hemorragia intracraneal)',
-        warning: 'Hemorragia grave, incluida intracraneal. Contraindicada en ACV reciente, sangrado activo, disección aórtica, HTA no controlada (> 180/110) y cirugía mayor reciente.'
+        warning: 'Hemorragia grave, incluida intracraneal. Contraindicada en ACV reciente, sangrado activo, disección aórtica, HTA no controlada (> 180/110) y cirugía mayor reciente. Arritmias de reperfusión. Después de administrarla, trasladar a un centro con ICP.'
     },
     // ---------------- Endocrino / Metabolismo ----------------
     'Metformina': {
@@ -6643,7 +6643,7 @@ const VAD_VERIF7 = {
         adult: 'Inicio: 500 mg VO c/12h o 850 mg c/24h con las comidas; subir 500 mg/semana (o 850 mg c/2 semanas) hasta máx 2550 mg/día. Dosis > 2000 mg se toleran mejor c/8h',
         ped: '≥ 10 años: 500 mg c/12h con las comidas; subir 500 mg/semana hasta máx 2000 mg/día c/12h',
         renal: 'No iniciar si eTFG 30 - 45; contraindicada si eTFG < 30. Suspender antes de medios de contraste y cirugía',
-        warning: 'Acidosis láctica (rara y grave): suspender ante vómito, diarrea, deshidratación, sepsis o hipoxia. Déficit de B12 con uso prolongado. No causa hipoglucemia en monoterapia.'
+        warning: 'Acidosis láctica (rara y grave): suspender ante vómito, diarrea, deshidratación, sepsis, hipoxia o falla renal aguda, y alrededor del contraste yodado según la función renal. Déficit de B12 con uso prolongado. No causa hipoglucemia en monoterapia.'
     },
     'Insulina NPH': {
         verificado: true, parcial: true, nota: '',
@@ -6652,7 +6652,7 @@ const VAD_VERIF7 = {
         adult: 'Individualizar. Diabetes tipo 2: iniciar 10 UI o 0.1 - 0.2 UI/kg/día SC al acostarse; subir 2 UI cada 3 días hasta la meta de glucemia en ayunas. Tipo 1: 0.5 - 1 UI/kg/día, 2/3 en la mañana y 1/3 en la noche, con insulina rápida prandial',
         ped: 'Individualizar; suele requerir 0.5 - 1 UI/kg/día en 2 dosis (2/3 y 1/3)',
         renal: 'Reducir la dosis en falla renal (menor requerimiento); monitorear más',
-        warning: 'Hipoglucemia (la principal). Agitar o rodar el vial antes de usar (suspensión turbia). No mezclar con insulina glargina. Rotar los sitios de inyección.'
+        warning: 'Hipoglucemia (la principal). Verificar siempre el tipo de insulina: no confundir con la cristalina ni administrar por vía IV. Agitar o rodar el vial antes de usar (suspensión turbia). No mezclar con insulina glargina. Rotar los sitios de inyección.'
     },
     'Insulina glargina': {
         verificado: true, nota: '',
@@ -6661,7 +6661,7 @@ const VAD_VERIF7 = {
         adult: 'Diabetes tipo 2: iniciar 0.2 UI/kg o 10 UI SC c/24h a la misma hora. Tipo 1: ~1/3 de la dosis total diaria como basal. Ajustar 2 - 4 UI cada 3 - 7 días según la glucemia en ayunas',
         ped: '≥ 6 años con tipo 1: individualizar; misma dosis que otras insulinas glargina 100 UI/mL',
         renal: 'Reducir en falla renal',
-        warning: 'Hipoglucemia. Solución transparente: no agitar. No mezclar en la misma jeringa. No cambiar de marca sin ajustar la dosis.'
+        warning: 'Hipoglucemia. Nunca administrar por vía IV. Verificar la concentración (100 vs 300 UI/mL). Solución transparente: no agitar. No mezclar en la misma jeringa. No cambiar de marca sin ajustar la dosis.'
     },
     'Glibenclamida': {
         verificado: true, nota: '',
@@ -6679,7 +6679,7 @@ const VAD_VERIF7 = {
         adult: 'Diabetes tipo 2: 10 mg VO c/24h por la mañana; subir a 25 mg si se tolera. Falla cardíaca o enfermedad renal crónica: 10 mg c/24h',
         ped: 'No establecida',
         renal: 'No recomendada para control glucémico si eTFG < 30; en falla cardíaca se puede usar hasta eTFG 20; iniciar con precaución si eTFG < 45',
-        warning: 'Cetoacidosis euglucémica (suspender 3 días antes de cirugía o ayuno), infecciones genitourinarias, hipotensión y depleción de volumen. No usar en diabetes tipo 1.'
+        warning: 'Cetoacidosis euglucémica (suspender 3 días antes de cirugía o ayuno, y en enfermedad aguda con poca ingesta), infecciones genitourinarias, gangrena de Fournier (rara), hipotensión y depleción de volumen. No usar en diabetes tipo 1.'
     },
     'Levotiroxina': {
         verificado: true, parcial: true, nota: '',
@@ -6716,7 +6716,7 @@ const VAD_VERIF7 = {
         adult: 'Gastroparesia diabética: 10 mg VO 30 min antes de cada comida y al acostarse; máx 40 mg/día x 2 - 8 semanas. ERGE: 10 - 15 mg 30 min antes de las comidas y al acostarse; máx 60 mg/día. IV/IM: 10 mg c/6-8h',
         ped: '0.1 - 0.15 mg/kg/dosis c/6-8h (máx 0.5 mg/kg/día); solo por especialista y por ≤ 5 días',
         renal: 'ClCr < 40: reducir la dosis 50 %; en diálisis reducir 75 %',
-        warning: 'Reacciones extrapiramidales y discinesia tardía (aumentan con más de 12 semanas). Máximo 5 días en pediatría. Contraindicada en obstrucción intestinal y feocromocitoma.'
+        warning: 'Contraindicada en obstrucción, hemorragia o perforación digestiva, epilepsia, feocromocitoma y antecedente de discinesia tardía. Reacciones extrapiramidales (más frecuentes en jóvenes) y discinesia tardía (aumenta con más de 12 semanas). Máximo 5 días en pediatría.'
     },
     'Ondansetrón': {
         verificado: true, parcial: true, nota: '',
@@ -6734,7 +6734,7 @@ const VAD_VERIF7 = {
         adult: 'Cólico abdominal: 10 - 20 mg VO (1 - 2 tabletas de 10 mg) 3 - 5 veces/día; máx 100 mg/día',
         ped: 'No indicada en < 6 años; de 6 a 12 años solo con supervisión médica',
         renal: 'Sin ajuste renal ni hepático',
-        warning: 'Anticolinérgico: sequedad de boca, taquicardia y retención urinaria. Contraindicada en glaucoma de ángulo cerrado, miastenia gravis, megacolon e íleo. No usar más de 3 días sin evaluar la causa del dolor.'
+        warning: 'Anticolinérgico: sequedad de boca, taquicardia y retención urinaria. Contraindicada en glaucoma de ángulo cerrado, miastenia gravis, megacolon, íleo y taquicardia. No usar más de 3 días sin evaluar la causa del dolor.'
     },
     'Loperamida': {
         verificado: true, nota: '',
@@ -6743,7 +6743,7 @@ const VAD_VERIF7 = {
         adult: 'Diarrea aguda: 4 mg VO inicial, luego 2 mg después de cada deposición líquida; máx 8 mg/día en venta libre (16 mg/día con prescripción). Suspender a las 48 h sin mejoría',
         ped: 'No usar en < 2 años. 2 - 5 años: solo con indicación médica; 6 - 8 años: 2 mg tras la primera deposición, máx 6 mg/día; 9 - 11 años: 2 mg, máx 8 mg/día',
         renal: 'Sin ajuste renal',
-        warning: 'No usar en diarrea sanguinolenta, fiebre alta ni sospecha de infección invasiva (Shigella, Salmonella, C. difficile). Riesgo de íleo y megacolon.'
+        warning: 'Contraindicada en < 2 años. No usar en diarrea sanguinolenta, fiebre alta ni sospecha de infección invasiva (Shigella, Salmonella, C. difficile). Riesgo de íleo y megacolon. Dosis altas: arritmias graves (QT).'
     },
     'Lactulosa': {
         verificado: true, nota: '',
@@ -6781,7 +6781,7 @@ const VAD_VERIF7 = {
         adult: 'Asma: 180 - 360 mcg c/12h; máx 720 mcg c/12h. Ajustar a la dosis mínima eficaz',
         ped: '6 - 17 años: 180 mcg c/12h; máx 360 mcg c/12h',
         renal: 'Sin ajuste renal',
-        warning: 'Enjuagar la boca después de cada inhalación (candidiasis oral y disfonía). No sirve para la crisis asmática. No suspender bruscamente si se usa en dosis altas.'
+        warning: 'Enjuagar la boca después de cada inhalación (candidiasis oral y disfonía). Controlar el crecimiento en niños. No sirve para la crisis asmática. No suspender bruscamente si se usa en dosis altas.'
     },
     'Montelukast': {
         verificado: true, nota: '',
@@ -6889,7 +6889,7 @@ const VAD_VERIF9 = {
         adult: 'Neumonía comunitaria: 500 mg VO c/24h por al menos 2 días y luego 500 mg VO c/24h hasta completar 7 - 10 días. Ambulatorio: 500 mg el día 1 y 250 mg los días 2 - 5. Clamidia: 1 g VO dosis única. EPI: 500 mg IV c/24h x 1 - 2 días, luego 250 mg VO c/24h hasta 7 días. Sinusitis: 500 mg c/24h x 3 días. Uretritis/cervicitis gonocócica: 2 g dosis única',
         ped: 'Otitis media (≥ 6 meses): 30 mg/kg dosis única o 10 mg/kg c/24h x 3 días o 10 mg/kg día 1 y 5 mg/kg días 2 - 5. Sinusitis (≥ 6 meses): 10 mg/kg c/24h x 3 días. Neumonía (≥ 6 meses): 10 mg/kg día 1 y 5 mg/kg c/24h días 2 - 5. Faringitis (≥ 2 años): 12 mg/kg c/24h x 5 días. Máx 500 mg/día',
         renal: 'Sin ajuste renal',
-        warning: 'Prolonga el QT: evitar con otros fármacos que lo prolongan. Hepatotoxicidad rara. No usar en neumonía con alto riesgo de neumococo resistente.'
+        warning: 'Prolonga el QT: evitar con otros fármacos que lo prolongan o con hipopotasemia. Hepatotoxicidad rara. No usar en neumonía con alto riesgo de neumococo resistente.'
     },
     'Levotiroxina': {
         verificado: true, parcial: false, nota: '',
@@ -6954,7 +6954,7 @@ const VAD_VERIF10 = {
         adult: 'ITU y shigelosis: 160/800 mg (1 tableta DS) VO c/12h x 10 - 14 días; cistitis: 3 días. P. jirovecii: 75 - 100 mg/kg/día de SMX + 15 - 20 mg/kg/día de TMP c/6h x 14 - 21 días',
         ped: 'ITU y otitis: 40 mg/kg/día de SMX + 8 mg/kg/día de TMP c/12h x 10 días. P. jirovecii: 75 - 100 mg/kg/día de SMX + 15 - 20 mg/kg/día de TMP c/6h x 14 - 21 días',
         renal: 'ClCr 15 - 30: reducir 50 %; ClCr < 15: no recomendado',
-        warning: 'Reacciones cutáneas graves (SJS/TEN), hiperkalemia, cristaluria (hidratar) y hemólisis en déficit de G6PD. Contraindicado en < 2 meses y al término del embarazo.'
+        warning: 'Contraindicado en < 2 meses, al término del embarazo y en anemia megaloblástica por déficit de folato. Reacciones cutáneas graves (SJS/TEN), hiperkalemia (sobre todo con IECA, ARA II o espironolactona), mielosupresión, cristaluria (hidratar) y hemólisis en déficit de G6PD.'
     },
     'Carbón activado': {
         verificado: true, parcial: true,
@@ -13844,8 +13844,8 @@ window.onload = function() {
             if (document.readyState === 'complete') {
                 setTimeout(aplicarEnlace, 0);
             } else {
-                // Se ejecuta después del init de la app (defer + DOMContentLoaded).
-                document.addEventListener('DOMContentLoaded', function () { setTimeout(aplicarEnlace, 0); });
+                // Después de window.onload, que abre Inicio.
+                window.addEventListener('load', function () { setTimeout(aplicarEnlace, 0); });
             }
         })();
 
