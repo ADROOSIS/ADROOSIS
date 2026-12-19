@@ -1,0 +1,35 @@
+// Dosis pediátricas de paro, asma y cetoacidosis. Uso: node tools/check-algoritmos-ped.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+
+const lee = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/\r\n/g, '\n');
+const src = lee('app.js');
+const ini = src.indexOf('const algPick'), fin = src.indexOf('\n];\n', src.indexOf('const ALG_DATA = ['));
+const ALG_DATA = vm.runInNewContext(lee('data.js') + '\n' + src.slice(ini, fin) + '\n]; ALG_DATA;');
+
+const dosis = (alg, nodo, nombre, kg, pob = 'pediatrico') =>
+    ALG_DATA.find(a => a.id === alg).nodos[nodo].dosis.find(d => d.n.startsWith(nombre)).f(kg, pob);
+const empieza = (texto, esperado) => assert.ok(texto.startsWith(esperado), `"${texto}" no empieza por "${esperado}"`);
+
+for (const nodo of ['desfib', 'asistolia', 'aesps']) {
+    empieza(dosis('paro', nodo, 'Adrenalina', 3), '0.03 mg = 0.3 mL');
+    empieza(dosis('paro', nodo, 'Adrenalina', 10), '0.1 mg = 1 mL');
+    empieza(dosis('paro', nodo, 'Adrenalina', 120), '1 mg = 10 mL');
+    empieza(dosis('paro', nodo, 'Adrenalina', NaN), 'Ingresa el peso');
+    assert.strictEqual(dosis('paro', nodo, 'Adrenalina', 70, 'adulto'), '1 mg IV/IO');
+}
+empieza(dosis('paro', 'desfib', 'Amiodarona', 10), '50 mg');
+empieza(dosis('paro', 'desfib', 'Amiodarona', 80), '300 mg');
+assert.ok(dosis('paro', 'desfib', 'Amiodarona', 40).includes('las siguientes, 150 mg'));
+assert.strictEqual(dosis('paro', 'desfib', 'Amiodarona', 70, 'adulto'), '300 mg IV/IO después del 3.er choque; 150 mg después del 5.º');
+empieza(dosis('paro', 'desfib', 'Desfibrilación', 10), '1.er choque 20 J (2 J/kg) · 2.º choque 40 J');
+
+empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 10), '500 mg');
+empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 60), '2000 mg');
+assert.strictEqual(dosis('asma', 'grave', 'Sulfato de magnesio', 70, 'adulto'), '2 g IV');
+
+empieza(dosis('cetoacidosis', 'reanimar', 'Potasio', 10), 'K⁺ < 3.0: máximo 5 mEq/h');
+empieza(dosis('cetoacidosis', 'reanimar', 'Bolo', 10), '100 - 200 mL');
+empieza(dosis('cetoacidosis', 'insulina', 'Insulina', 10), 'Infusión: 0.5 - 1 UI/h');
+assert.ok(dosis('cetoacidosis', 'insulina', 'Insulina', 10).includes('SIN bolo'));
+
+console.log('OK: dosis pediátricas de paro, asma y cetoacidosis');

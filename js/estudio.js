@@ -257,7 +257,7 @@
     var scroller = document.getElementById('estudio-lb-scroll');
     var sx = 0, sy = 0, st = 0;
     scroller.addEventListener('touchstart', function (e) {
-      if (state.zoom > 1 || e.touches.length !== 1) return;
+      if (state.zoom > 1 || e.touches.length !== 1) { st = 0; return; }
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
     }, { passive: true });
     scroller.addEventListener('touchend', function (e) {

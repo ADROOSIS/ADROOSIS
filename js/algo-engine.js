@@ -37,6 +37,7 @@ function algVisualRender(alg) {
     // View toggle
     html += `<div class="alg-view-toggle">
         <button class="alg-view-btn ${ALGO.view === 'diagram' ? 'active' : ''}" onclick="ALGO.view='diagram';algVisualRender(ALG.cur)">Diagrama completo</button>
+        <button class="alg-view-btn ${ALGO.view === 'conceptual' ? 'active' : ''}" onclick="ALGO.view='conceptual';algVisualRender(ALG.cur)">Conceptual</button>
         <button class="alg-view-btn ${ALGO.view === 'step' ? 'active' : ''}" onclick="ALGO.view='step';algVisualRender(ALG.cur)">Paso a paso</button>
     </div>`;
 
@@ -53,6 +54,8 @@ function algVisualRender(alg) {
     // Content
     if (ALGO.view === 'diagram') {
         html += algVisualDiagram(alg, curPob);
+    } else if (ALGO.view === 'conceptual') {
+        html += algVisualConceptual(alg, curPob);
     } else {
         html += algVisualStep(alg, curPob);
     }
@@ -64,14 +67,23 @@ function algVisualRender(alg) {
     html += algVisualFooter(alg);
 
     // Back button
-    html += `<div class="flex gap-2 mt-2">
+    const autoplayBtnLabel = ALG.autoPlay ? '⏸️ Pausar' : '▶️ Auto-progreso';
+    const autoplayBtnClass = ALG.autoPlay ? 'bg-red-600 hover:bg-red-700' : 'bg-teal-600 hover:bg-teal-500';
+    html += `<div class="flex gap-2 mt-2 flex-wrap">
         <button onclick="algBackVisual()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Todos los algoritmos</button>
         <button onclick="algRestartVisual()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold"><i class="fa-solid fa-rotate-left mr-1"></i>Reiniciar</button>
+        <button id="alg-autoplay-btn" onclick="autoPlayToggle()" class="px-3 py-1.5 rounded-xl ${autoplayBtnClass} text-white text-xs font-bold"><i class="fa-solid ${ALG.autoPlay ? 'fa-pause' : 'fa-play'} mr-1"></i>${autoplayBtnLabel}</button>
+        <select id="alg-autoplay-delay" onchange="algSetAutoPlayDelay(parseInt(this.value))" class="px-2 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+            <option value="1000">1s</option>
+            <option value="2000" ${ALG.autoPlayDelay === 2000 ? 'selected' : ''}>2s</option>
+            <option value="3000" ${ALG.autoPlayDelay === 3000 ? 'selected' : ''}>3s</option>
+            <option value="5000" ${ALG.autoPlayDelay === 5000 ? 'selected' : ''}>5s</option>
+        </select>
     </div>`;
 
     container.innerHTML = html;
     if (ALGO.view === 'step') {
-        setTimeout(() => algVisualRenderCurrentNode(), 0);
+        algRenderNode();
     }
 }
 
@@ -136,13 +148,6 @@ function algVisualDiagram(alg, pob) {
             html += '</div>';
         } else if (type === 'q') {
             html += `<div class="alg-decision" style="margin-bottom:0.25rem;">${n.t || n.corto || nid}</div>`;
-            if (n.opts) {
-                html += '<div style="display:flex;gap:0.5rem;margin:0.25rem 0 0.5rem 1rem;flex-wrap:wrap;">';
-                n.opts.forEach(o => {
-                    html += `<span class="alg-time-badge" style="background:var(--alg-node-border);cursor:pointer;" onclick="algVisualChoose('${o.to}','${o.t.replace(/'/g, "\\'")}')">${o.t} &rarr;</span>`;
-                });
-                html += '</div>';
-            }
         } else {
             // act node
             html += `<div class="alg-node" style="margin-bottom:0.25rem;">`;
@@ -151,10 +156,15 @@ function algVisualDiagram(alg, pob) {
                 const items = Array.isArray(n.det) ? n.det : (n.det[pob] || n.det.adulto || []);
                 html += '<ul>' + items.map(d => '<li>' + algoFmtText(d) + '</li>').join('') + '</ul>';
             }
-            if (n.links) {
-                html += '<div class="mt-1 text-[10px]">' + n.links.map(l => `<a href="#" onclick="algOpenDrug('${l.drug}');return false;" class="text-teal-600 dark:text-teal-400 underline">${l.l}</a>`).join(' · ') + '</div>';
+            const drugs = (n.links || []).filter(l => l.drug);
+            if (drugs.length) {
+                html += '<div class="mt-1 text-[10px]">' + drugs.map(l => `<a href="#" onclick="algOpenDrug('${l.drug}');return false;" class="text-teal-600 dark:text-teal-400 underline">${l.l}</a>`).join(' · ') + '</div>';
             }
             html += '</div>';
+        }
+        if (n.opts) {
+            html += '<div style="display:flex;gap:0.5rem;margin:0.25rem 0 0.5rem 1rem;flex-wrap:wrap;">' +
+                n.opts.map(o => `<span class="alg-time-badge" style="background:var(--alg-node-border);">${o.t} &rarr; ${nodes[o.to].corto}</span>`).join('') + '</div>';
         }
         html += '<div style="text-align:center;margin:0.25rem 0;"><svg width="20" height="24" viewBox="0 0 20 24" style="display:inline-block;"><line x1="10" y1="0" x2="10" y2="16" stroke="var(--alg-arrow)" stroke-width="2"/><polygon points="4,16 10,24 16,16" fill="var(--alg-arrow)"/></svg></div>';
     });
@@ -179,84 +189,48 @@ function algVisualStep(alg, pob) {
     return '<div id="alg-trail" class="text-[10px] text-slate-500 mb-2"></div><div id="alg-node"></div>';
 }
 
-function algVisualRenderCurrentNode() {
-    const alg = ALG.cur;
-    if (!alg) return;
-    const pob = ALG.pob;
-    const nodes = alg.nodos;
-    const trail = document.getElementById('alg-trail');
-    const nodeEl = document.getElementById('alg-node');
-    if (!nodeEl) return;
-
-    if (trail) {
-        trail.innerHTML = ALG.path.map((p, i) => {
-            const n = nodes[p.id];
-            return `<span>${i > 0 ? ' → ' : ''}${n ? (n.corto || n.t || p.id) : p.id}</span>`;
-        }).join('');
-    }
-
-    const nid = ALG.path.length ? ALG.path[ALG.path.length - 1].id : (nodes['inicio'] ? 'inicio' : Object.keys(nodes)[0]);
-    const n = nodes[nid];
-    if (!n) { nodeEl.innerHTML = '<div class="alg-node">Nodo no encontrado</div>'; return; }
-
-    if (n.tipo === 'fin') {
-        const tone = n.tono === 'crit' ? 'crit' : n.tono === 'warn' ? 'warn' : 'ok';
-        const bg = tone === 'crit' ? 'var(--alg-phase-crit-bg)' : tone === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
-        const border = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-border)';
-        const color = tone === 'crit' ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-text)';
-        let html = `<div class="alg-step-card" style="background:${bg};border-color:${border};">
-            <div style="font-weight:700;color:${color};">${n.t || n.corto || nid}</div>`;
-        if (n.det) {
-            const items = Array.isArray(n.det) ? n.det : (n.det[pob] || n.det.adulto || []);
-            html += '<ul class="mt-2 space-y-1 text-xs list-disc ml-4" style="color:' + color + ';">' + items.map(d => '<li>' + algoFmtText(d) + '</li>').join('') + '</ul>';
-        }
-        html += '</div>';
-        html += `<button onclick="algRestartVisual()" class="w-full py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs mt-2">Reiniciar</button>`;
-        nodeEl.innerHTML = html;
-        return;
-    }
-
-    if (n.tipo === 'q') {
-        nodeEl.innerHTML = `<div class="alg-step-card">
-            <div style="font-weight:600;">${n.t || n.corto || nid}</div>
-            <div class="flex gap-2 mt-3">
-                ${(n.opts || []).map(o => `<button onclick="algVisualChoose('${o.to}','${o.t.replace(/'/g, "\\'")}'')" class="flex-1 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-xs">${o.t}</button>`).join('')}
-            </div>
+/* Solo la ruta recorrida; el paso actual lleva los botones para avanzar. */
+function algVisualConceptual(alg, pob) {
+    const last = ALG.path.length - 1;
+    return '<div class="alg-conceptual-container">' + ALG.path.map((p, i) => {
+        const n = alg.nodos[p.id];
+        const crit = n.tipo === 'fin' && n.tono === 'crit';
+        const bg = crit ? 'var(--alg-phase-crit-bg)' : n.tono === 'warn' ? 'var(--alg-phase-bg)' : 'var(--alg-node-bg)';
+        const color = crit ? 'var(--alg-phase-crit-text)' : 'var(--alg-node-text)';
+        const det = (algPick(n.det, pob) || []).slice(0, 2).map(d => '<li>' + algoFmtText(d) + '</li>').join('');
+        const btn = (k, label) => `<button type="button" onclick="algVisualChoose(${k})" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">${label}</button>`;
+        const next = i < last ? '' : n.opts ? n.opts.map((o, k) => btn(k, o.t)).join('') : n.sig ? btn(-1, 'Siguiente →') : '';
+        return `<div class="alg-conceptual-node${i === last ? ' alg-conceptual-current' : ''}" style="background:${bg};border:${i === last ? 2 : 1}px solid ${crit ? color : 'var(--alg-node-border)'};color:${color};margin:.5rem 0;padding:.75rem 1rem;font-size:.7rem;border-radius:.5rem;">
+            <div style="font-weight:700;font-size:.8rem;">${algPick(n.t, pob)}</div>
+            ${det ? `<ul class="mt-1 space-y-1 list-disc ml-4">${det}</ul>` : ''}
+            ${p.choice ? `<div class="mt-1 font-bold">→ ${p.choice}</div>` : ''}
+            ${next ? `<div class="flex flex-wrap gap-2 mt-2">${next}</div>` : ''}
         </div>`;
-        return;
-    }
-
-    // act node
-    const det = n.det;
-    const detItems = Array.isArray(det) ? det : (det && (det[pob] || det.adulto) ? (det[pob] || det.adulto) : []);
-    let html = `<div class="alg-step-card">
-        <div style="font-weight:600;">${n.t || n.corto || nid}</div>`;
-    if (detItems.length) {
-        html += '<ul class="mt-2 space-y-1 text-xs list-disc ml-4">' + detItems.map(d => '<li>' + algoFmtText(d) + '</li>').join('') + '</ul>';
-    }
-    if (n.links) {
-        html += '<div class="mt-2 text-[10px]">' + n.links.map(l => `<a href="#" onclick="algOpenDrug('${l.drug}');return false;" class="text-teal-600 dark:text-teal-400 underline">${l.l}</a>`).join(' · ') + '</div>';
-    }
-    const next = n.sig || (n.opts && n.opts[0] ? n.opts[0].to : null);
-    if (next) {
-        html += `<button onclick="algVisualGoStep('${next}')" class="w-full mt-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-xs">Siguiente →</button>`;
-    }
-    html += '</div>';
-    nodeEl.innerHTML = html;
+    }).join('') + '</div>';
 }
 
-function algVisualChoose(to, label) {
-    ALG.path.push({ id: to, choice: label });
-    algVisualRenderCurrentNode();
+/* El paso a paso usa el renderizador de app.js: dosis por peso, alternativas y enlaces. */
+function algVisualRefresh() {
+    if (ALGO.view === 'step' && document.getElementById('alg-node')) algRenderNode();
+    else algVisualRender(ALG.cur);
+}
+
+/* i: índice de la opción elegida; -1 para seguir al único paso siguiente. */
+function algVisualChoose(i) {
+    const last = ALG.path[ALG.path.length - 1];
+    const n = ALG.cur.nodos[last.id];
+    last.choice = i >= 0 ? n.opts[i].t : '';
+    algVisualGoStep(i >= 0 ? n.opts[i].to : n.sig);
 }
 
 function algVisualGoStep(to) {
     if (!to) return;
     ALG.path.push({ id: to, choice: '' });
-    algVisualRenderCurrentNode();
+    algVisualRefresh();
 }
 
 function algRestartVisual() {
+    autoPlayStop();
     const alg = ALG.cur;
     if (!alg) return;
     const start = alg.nodos['inicio'] ? 'inicio' : (alg.nodos['estab'] ? 'estab' : Object.keys(alg.nodos)[0]);
@@ -265,6 +239,7 @@ function algRestartVisual() {
 }
 
 function algBackVisual() {
+    autoPlayStop();
     ALG.cur = null;
     const container = document.getElementById('algo-container');
     if (container) container.classList.add('hidden');
@@ -285,7 +260,6 @@ function algVisualFooter(alg) {
     html += '<div><strong>Abreviaturas:</strong> IV = intravenoso, IM = intramuscular, IO = intraóseo, PA = presión arterial, UCI = unidad de cuidados intensivos</div>';
     html += `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
         <strong>Fuente:</strong> ${alg.fuente.t} · revisado ${alg.revisado}
-        · <span class="text-emerald-600 dark:text-emerald-400">✓ Verificado</span>
     </div>`;
     html += '<div class="mt-1 italic">Herramienta de apoyo: no sustituye el juicio clínico ni la guía institucional.</div>';
     html += '</div>';
@@ -298,7 +272,6 @@ function algoFmtText(txt) {
         .replace(/\n/g, '<br>');
 }
 
-function algEsc(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ---- Override algOpen to use visual renderer ----
 const _origAlgOpen = (typeof algOpen === 'function') ? algOpen : null;
@@ -310,6 +283,8 @@ window.algOpen = function(id) { console.log('algOpen called with', id);
     ALG.path = [{ id: start, choice: '' }];
     ALG.pob = a.pob && a.pob.includes(ALG.pob) ? ALG.pob : (a.pob ? a.pob[0] : 'adulto');
     ALGO.view = ALGO.view || 'step';
+    autoPlayStop();
+    ALG.autoPlayDelay = 2000;
     // Show container, hide list
     const container = document.getElementById('algo-container');
     const listEl = document.getElementById('alg-list-view');
@@ -319,6 +294,58 @@ window.algOpen = function(id) { console.log('algOpen called with', id);
     if (runEl) runEl.classList.add('hidden');
     algVisualRender(a);
 };
+
+/* ===== Auto-progreso con pausas (Opción 3) ===== */
+function autoPlayStart(delayMs) {
+    if (ALG.autoPlayTimer) clearTimeout(ALG.autoPlayTimer);
+    ALG.autoPlayDelay = delayMs || ALG.autoPlayDelay || 2000;
+    ALG.autoPlay = true;
+    algVisualRender(ALG.cur);
+    autoPlayTick();
+}
+
+function autoPlayStop() {
+    ALG.autoPlay = false;
+    if (ALG.autoPlayTimer) { clearTimeout(ALG.autoPlayTimer); ALG.autoPlayTimer = null; }
+    const btn = document.getElementById('alg-autoplay-btn');
+    if (btn) { btn.textContent = '▶️ Auto-progreso'; btn.classList.remove('bg-red-600'); btn.classList.add('bg-teal-600'); }
+}
+
+function autoPlayToggle() {
+    if (ALG.autoPlay) autoPlayStop();
+    else autoPlayStart();
+}
+
+function autoPlayTick() {
+    if (!ALG.autoPlay || !ALG.cur) return;
+    const alg = ALG.cur;
+    const paso = ALG.path[ALG.path.length - 1];
+    const n = alg.nodos[paso?.id];
+    if (!n) return;
+    // Las decisiones las toma el usuario: espera su elección y sigue desde ahí
+    const decide = n.opts?.length > 1;
+    const next = n.sig || n.opts?.[0]?.to;
+    if (!next || (!decide && ALG.path.some(p => p.id === next))) {
+        autoPlayStop();
+        return;
+    }
+    const btn = document.getElementById('alg-autoplay-btn');
+    if (btn) btn.textContent = decide ? '⏸️ Elige una opción para seguir' : '⏸️ Pausar';
+    ALG.autoPlayTimer = setTimeout(() => {
+        if (ALG.cur !== alg) { autoPlayStop(); return; }
+        // Si se avanzó a mano durante la espera, sigue desde el paso nuevo
+        if (ALG.path[ALG.path.length - 1] === paso && !decide) algVisualChoose(n.opts ? 0 : -1);
+        autoPlayTick();
+    }, ALG.autoPlayDelay);
+}
+
+function algSetAutoPlayDelay(ms) {
+    ALG.autoPlayDelay = ms;
+    if (ALG.autoPlay) {
+        autoPlayStop();
+        autoPlayStart(ms);
+    }
+}
 
 // ---- Override algInit ----
 const _origAlgInit = (typeof algInit === 'function') ? algInit : null;
@@ -343,6 +370,7 @@ window.algInit = function() {
 
 // ---- Override algBack ----
 window.algBack = function() {
+    autoPlayStop();
     ALG.cur = null;
     const container = document.getElementById('algo-container');
     if (container) container.classList.add('hidden');
@@ -366,6 +394,8 @@ window.algSetPob = function(p) {
 // ---- Override algPeso ----
 window.algPeso = function(v) {
     ALG.peso = v;
+    // Solo el paso a paso muestra dosis; redibujar las otras vistas quitaría el foco del campo
+    if (ALG.cur && ALGO.view === 'step') algVisualRefresh();
 };
 
 window.ALG = ALG;
@@ -374,11 +404,21 @@ window.ALGO = ALGO;
 // ---- Override algShowList to hide algo-container ----
 const _origAlgShowList = (typeof algShowList === 'function') ? algShowList : null;
 window.algShowList = function() {
+    autoPlayStop();
     const container = document.getElementById('algo-container');
     if (container) container.classList.add('hidden');
     if (_origAlgShowList) _origAlgShowList();
 };
 
+
+// ---- Missing function referenced by bottom-action note circles ----
+function algoToggleNote(noteId) {
+	const panel = document.getElementById('alg-note-panel');
+	if (panel) {
+		panel.hidden = false;
+		panel.innerHTML = '<p class="text-xs text-slate-500 mt-2">Nota ' + noteId + ': ' + (ALG.cur?.notes?.[noteId]?.title || 'Información adicional') + '</p>';
+	}
+}
 
 // ---- Enhance sepsis algorithm with visual metadata (FASE 1) ----
 (function() {
