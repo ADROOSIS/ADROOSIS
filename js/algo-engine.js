@@ -394,7 +394,8 @@ window.algSetPob = function(p) {
 // ---- Override algPeso ----
 window.algPeso = function(v) {
     ALG.peso = v;
-    if (ALG.cur) algVisualRefresh();
+    // Solo el paso a paso muestra dosis; redibujar las otras vistas quitaría el foco del campo
+    if (ALG.cur && ALGO.view === 'step') algVisualRefresh();
 };
 
 window.ALG = ALG;
