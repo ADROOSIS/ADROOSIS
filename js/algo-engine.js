@@ -300,10 +300,8 @@ function autoPlayStart(delayMs) {
     if (ALG.autoPlayTimer) clearTimeout(ALG.autoPlayTimer);
     ALG.autoPlayDelay = delayMs || ALG.autoPlayDelay || 2000;
     ALG.autoPlay = true;
-    autoPlayTick();
-    const btn = document.getElementById('alg-autoplay-btn');
-    if (btn) { btn.textContent = '⏸️ Pausar'; btn.classList.add('bg-red-600'); btn.classList.remove('bg-teal-600'); }
     algVisualRender(ALG.cur);
+    autoPlayTick();
 }
 
 function autoPlayStop() {
@@ -324,15 +322,19 @@ function autoPlayTick() {
     const paso = ALG.path[ALG.path.length - 1];
     const n = alg.nodos[paso?.id];
     if (!n) return;
-    const next = n.sig || (n.opts && n.opts[0] ? n.opts[0].to : null);
-    if (!next || ALG.path.some(p => p.id === next)) {
+    // Las decisiones las toma el usuario: espera su elección y sigue desde ahí
+    const decide = n.opts?.length > 1;
+    const next = n.sig || n.opts?.[0]?.to;
+    if (!next || (!decide && ALG.path.some(p => p.id === next))) {
         autoPlayStop();
         return;
     }
+    const btn = document.getElementById('alg-autoplay-btn');
+    if (btn) btn.textContent = decide ? '⏸️ Elige una opción para seguir' : '⏸️ Pausar';
     ALG.autoPlayTimer = setTimeout(() => {
         if (ALG.cur !== alg) { autoPlayStop(); return; }
         // Si se avanzó a mano durante la espera, sigue desde el paso nuevo
-        if (ALG.path[ALG.path.length - 1] === paso) algVisualGoStep(next);
+        if (ALG.path[ALG.path.length - 1] === paso && !decide) algVisualChoose(n.opts ? 0 : -1);
         autoPlayTick();
     }, ALG.autoPlayDelay);
 }
