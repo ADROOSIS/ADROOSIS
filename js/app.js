@@ -4871,9 +4871,9 @@ function calcIMC() {
     let p = 0;
 
     if (sexo === 'h') {
-        p = perimetro < 94 ? 0 : perimetro < 102 ? 3 : 4;
+        p = perimetro < 94 ? 0 : perimetro <= 102 ? 3 : 4;
     } else {
-        p = perimetro < 80 ? 0 : perimetro < 88 ? 3 : 4;
+        p = perimetro < 80 ? 0 : perimetro <= 88 ? 3 : 4;
     }
 
     const total = e + i + p + a + g + f + fr + ht;
@@ -13826,6 +13826,7 @@ window.onload = function() {
                 try {
                     if (typeof switchTab === 'function') switchTab(tab);
                     if (!q) return;
+                    if (tab === 'algoritmos') { algOpen(q); return; }
                     var destinos = {
                         triadas: ['triad-search', function () { renderTriads(); }],
                         farmaco: ['vademecum-search', function () { renderVademecum(); }],
