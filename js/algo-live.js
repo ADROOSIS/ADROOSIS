@@ -782,10 +782,6 @@
 
       liveCardHTML(alg, cur, stepKicker, ph) +
       liveMobileHTML(alg, cur);
-
-      // Trigger reflow to enable transition
-      var liveCard = document.getElementById('alv-live-current');
-      if (liveCard) { void liveCard.offsetWidth; liveCard.style.opacity = '1'; }
   }
 
   function liveCardHTML(alg, n, kicker, ph) {
@@ -810,12 +806,11 @@
       ? '<div class="alv-countdown" id="alv-countdown"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> <span>Repetir en ' + fmtClock(n.repeat.min * 60000) + '</span></div>' +
         '<p class="alv-countdown-src">Cuenta regresiva ' + esc(n.repeat.label) + '.</p>'
       : '';
-    cardStyle = 'style="opacity:0;"';
 
     var flag = n.flag ? '<span class="alv-flag alv-flag--card">Pendiente de verificar</span>' : '';
 
     var cardCls = 'alv-livecard alv-livecard--' + esc(n.tipo) + (n.crit ? ' alv-livecard--crit' : '') + (done ? ' is-done' : '') + ' alv-livecard--step';
-    return '<div class="' + cardCls + '" id="alv-live-current" data-node="' + esc(n.id) + '" style="opacity:0;">' +
+    return '<div class="' + cardCls + '" id="alv-live-current" data-node="' + esc(n.id) + '">' +
       '<div class="alv-livecard-h">' +
         '<span class="alv-livecard-step">' + esc(kicker) + '</span>' +
         (ph ? '<span class="alv-livecard-phase">' + esc(ph.name) + (ph.time ? ' · ' + esc(ph.time) : '') + '</span>' : '') +
@@ -1077,19 +1072,24 @@
   /* --- Wake Lock (con respaldo silencioso) --- */
 
   var wakeLock = null;
+  var wakePending = false;
 
   function acquireWake() {
     if (!state.live || !state.live.running) return;
+    if (wakeLock || wakePending) return;
     if (document.visibilityState !== 'visible') return;
     if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
     try {
+      wakePending = true;
       navigator.wakeLock.request('screen').then(function (lock) {
+        wakePending = false;
         wakeLock = lock;
         try {
           lock.addEventListener('release', function () { if (wakeLock === lock) wakeLock = null; });
         } catch (e) {}
-      }).catch(function () { /* sin wake lock: el modo en vivo sigue funcionando */ });
-    } catch (e) { /* navegador sin soporte */ }
+        if (!state.live || !state.live.running) releaseWake();
+      }).catch(function () { wakePending = false; /* sin wake lock: el modo en vivo sigue funcionando */ });
+    } catch (e) { wakePending = false; /* navegador sin soporte */ }
   }
 
   function releaseWake() {

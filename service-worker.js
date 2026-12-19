@@ -1,11 +1,11 @@
-﻿/* =========================================================
+/* =========================================================
    ADROOSIS - Service Worker
    Estrategia:
-   - NavegaciÃ³n (index.html): network-first con timeout.
-     Si hay red se sirve la versiÃ³n nueva; si no, la copia local.
-   - EstÃ¡ticos (CSS, fuentes, imÃ¡genes): stale-while-revalidate.
+   - Navegación (index.html): network-first con timeout.
+     Si hay red se sirve la versión nueva; si no, la copia local.
+   - Estáticos (CSS, fuentes, imágenes): stale-while-revalidate.
    - Solo peticiones GET del mismo origen.
-   - Rutas relativas: funciona en /ADROOSIS/ o en la raÃ­z.
+   - Rutas relativas: funciona en /ADROOSIS/ o en la raíz.
    ========================================================= */
 
 const VERSION = "3.3.8";
@@ -70,10 +70,10 @@ const PRECACHE_STATIC = [
 const OFFLINE_HTML = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADROOSIS - Sin conexiÃ³n</title>
+<title>ADROOSIS - Sin conexión</title>
 <style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f8fafc;color:#0f172a;text-align:center;padding:24px}div{max-width:420px}h1{font-size:1.25rem}p{color:#475569;font-size:.95rem;line-height:1.6}</style>
-</head><body><div><h1>Sin conexiÃ³n</h1>
-<p>ADROOSIS no pudo cargar la aplicaciÃ³n. Abre la app al menos una vez con internet para que quede guardada en el dispositivo.</p></div></body></html>`;
+</head><body><div><h1>Sin conexión</h1>
+<p>ADROOSIS no pudo cargar la aplicación. Abre la app al menos una vez con internet para que quede guardada en el dispositivo.</p></div></body></html>`;
 
 /* ---------- Utilidades ---------- */
 
@@ -205,7 +205,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(staleWhileRevalidate(request));
 });
 
-/* ---------- Mensajes desde la pÃ¡gina ---------- */
+/* ---------- Mensajes desde la página ---------- */
 
 self.addEventListener("message", (event) => {
   if (!event.data) return;

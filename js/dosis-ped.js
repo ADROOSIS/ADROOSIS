@@ -88,7 +88,17 @@ const PED_MEDS = [
         id: 'metronidazol', nombre: 'Metronidazol', grupo: 'Antiparasitario / antibiótico',
         mgkg: 7.5, mgkgMin: 5, mgkgMax: 10, dosisDia: 3, intervalo: 'c/8 h',
         maxDosis: 500, maxDiaMgKg: 30, maxDia: 1500,
-        nota: 'Amebiasis: 10-15 mg/kg/dosis c/8 h (máx 750 mg/dosis); ajusta los mg/kg.',
+        nota: 'Infecciones por anaerobios y giardiasis. Para amebiasis usa la opción específica.',
+        presentaciones: [
+            { label: 'Suspensión 125 mg / 5 mL', mgPorMl: 25 },
+            { label: 'Suspensión 250 mg / 5 mL', mgPorMl: 50 }
+        ]
+    },
+    {
+        id: 'metronidazol_ameb', nombre: 'Metronidazol (amebiasis)', grupo: 'Antiparasitario / antibiótico',
+        mgkg: 12.5, mgkgMin: 10, mgkgMax: 15, dosisDia: 3, intervalo: 'c/8 h',
+        maxDosis: 750, maxDiaMgKg: 45, maxDia: 2250,
+        nota: 'Tope de 750 mg por dosis pendiente de verificación: confírmalo con tu guía antes de usar.',
         presentaciones: [
             { label: 'Suspensión 125 mg / 5 mL', mgPorMl: 25 },
             { label: 'Suspensión 250 mg / 5 mL', mgPorMl: 50 }
@@ -130,9 +140,11 @@ function pedDose(med, pesoKg, mgkg, mgPorMl) {
     const topeDia = Math.min(med.maxDiaMgKg * pesoKg, med.maxDia);
     const topeDosis = Math.min(med.maxDosis, topeDia / med.dosisDia);
     const mgDosis = Math.min(porPeso, topeDosis);
+    const ml = mgDosis / mgPorMl;
+    const pasos = ml < 1 ? 100 : 10; // por debajo de 1 mL, precisión de jeringa de 1 mL (0,01)
     return {
         mgDosis: mgDosis,
-        ml: Math.round((mgDosis / mgPorMl) * 10) / 10,
+        ml: Math.round(ml * pasos) / pasos,
         mgDia: mgDosis * med.dosisDia,
         topado: porPeso > topeDosis,
         motivoTope: porPeso <= topeDosis ? '' : (med.maxDosis <= topeDia / med.dosisDia ? 'dosis' : 'dia')

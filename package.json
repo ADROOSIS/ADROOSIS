@@ -1,8 +1,8 @@
-﻿{
+{
   "name": "adroosis",
   "version": "3.3.8",
   "private": true,
-  "description": "Herramientas clÃ­nicas para internos y mÃ©dicos rurales.",
+  "description": "Herramientas clínicas para internos y médicos rurales.",
   "scripts": {
     "build:css": "tailwindcss -i ./src/tailwind.css -o ./tailwind.min.css --minify",
     "watch:css": "tailwindcss -i ./src/tailwind.css -o ./tailwind.min.css --watch",
