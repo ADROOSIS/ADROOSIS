@@ -7513,7 +7513,8 @@ function renderVademecum() {
         }
 
         function switchCardioSubTab(subTab) {
-            const views = ['ecg', 'ic', 'sca'];
+            const views = ['ecg', 'arritmias', 'valvulas', 'ic', 'sca'];
+            if (window.estudioLecTarjetas) window.estudioLecTarjetas();
             views.forEach(v => {
                 const viewEl = document.getElementById(`cardio-view-${v}`);
                 if (viewEl) viewEl.classList.add('hidden');
