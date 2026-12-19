@@ -4,6 +4,17 @@ window.ESTUDIO_META = {
   "fuente": "Apuntes de estudio del usuario",
   "nota": "Material de repaso. No sustituye guías vigentes ni el juicio clínico."
 };
+/* Áreas de la biblioteca. Para sumar contenido, crea la carpeta del área,
+   agrega sus hojas a ESTUDIO_DATA con el id del área y aparecerá sola. */
+window.ESTUDIO_AREAS = [
+  { "id": "interna", "label": "Medicina Interna", "icon": "fa-stethoscope", "color": "#0d9488", "folder": "Interna", "desc": "Adulto hospitalizado y urgencias" },
+  { "id": "pediatria", "label": "Pediatría", "icon": "fa-baby", "color": "#0284c7", "folder": "Pediatria", "desc": "Niños y adolescentes" },
+  { "id": "cirugia", "label": "Cirugía", "icon": "fa-scissors", "color": "#d97706", "folder": "Cirugia", "desc": "Técnicas y preoperatorio" },
+  { "id": "gineco", "label": "Ginecología y Obstetricia", "icon": "fa-person-pregnant", "color": "#e11d48", "folder": "Ginecologia", "desc": "Salud femenina y embarazo" },
+  { "id": "fisiologia", "label": "Fisiología", "icon": "fa-dna", "color": "#7c3aed", "folder": "Fisiologia", "desc": "Bases fisiológicas" },
+  { "id": "farmaco", "label": "Farmacología", "icon": "fa-pills", "color": "#059669", "folder": "Farmacologia", "desc": "Fármacos y dosis" },
+  { "id": "semiologia", "label": "Semiología", "icon": "fa-notes-medical", "color": "#4f46e5", "folder": "Semiologia", "desc": "Signos y síndromes" }
+];
 window.ESTUDIO_CATS = [
   {
     "id": "todas",
@@ -69,6 +80,7 @@ window.ESTUDIO_CATS = [
 window.ESTUDIO_DATA = [
   {
     "slug": "abordaje-del-equilibrio-acido-base-y-los-gases-arteriales",
+    "area": "interna",
     "title": "Equilibrio ácido-base y gases arteriales",
     "cat": "renal",
     "tags": "gasometria acidosis alcalosis compensacion anion gap oxygenacion",
@@ -78,6 +90,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "abordaje-diagnotico-de-las-anemias",
+    "area": "interna",
     "title": "Abordaje diagnóstico de las anemias",
     "cat": "hema",
     "tags": "anemia ferropenia hemolisis vitamina b12 folato microcítica macrocítica",
@@ -87,6 +100,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "acv",
+    "area": "interna",
     "title": "ACV — evento cerebrovascular",
     "cat": "neuro",
     "tags": "ictus stroke trombolisis trombectomia nihss déficit focal",
@@ -96,6 +110,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "alteraciones-del-sodio",
+    "area": "interna",
     "title": "Alteraciones del sodio",
     "cat": "renal",
     "tags": "hiponatremia hipernatremia sodio natremia",
@@ -105,6 +120,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "asma",
+    "area": "interna",
     "title": "Asma",
     "cat": "resp",
     "tags": "broncoespasmo salbutamol crisis asmática sibilancias",
@@ -114,6 +130,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "cirrosis-hepatica",
+    "area": "interna",
     "title": "Cirrosis hepática",
     "cat": "gastro",
     "tags": "cirrosis ascitis encefalopatía varices child pugh meld",
@@ -123,6 +140,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "diabetes-mellitus-2",
+    "area": "interna",
     "title": "Diabetes Mellitus tipo 2",
     "cat": "endo",
     "tags": "dm2 hiperglucemia metformina insulinoterapia hba1c",
@@ -132,6 +150,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "disfuncion-tiroidea",
+    "area": "interna",
     "title": "Disfunción tiroidea",
     "cat": "endo",
     "tags": "hipotiroidismo hipertiroidismo tsh t4 tiroides",
@@ -141,6 +160,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "dm2",
+    "area": "interna",
     "title": "DM2 — hoja vertical",
     "cat": "endo",
     "tags": "dm2 diabetes mellitus tipo 2 vertical",
@@ -150,6 +170,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "endocarditis",
+    "area": "interna",
     "title": "Endocarditis infecciosa",
     "cat": "infec",
     "tags": "endocarditis válvula hemocultivos eco sopló",
@@ -159,6 +180,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "enfermedad-inflamatoria-intestinal",
+    "area": "interna",
     "title": "Enfermedad inflamatoria intestinal",
     "cat": "gastro",
     "tags": "crohn colitis ulcerosa eii diarrea",
@@ -168,6 +190,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "enfermedad-renal-cronica",
+    "area": "interna",
     "title": "Enfermedad renal crónica",
     "cat": "renal",
     "tags": "erc tfg dialisis creatinina albuminuria",
@@ -177,6 +200,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "epoc",
+    "area": "interna",
     "title": "EPOC",
     "cat": "resp",
     "tags": "epoc exacerbación broncodilatador oxígeno",
@@ -186,6 +210,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "fibrilacion-auricular",
+    "area": "interna",
     "title": "Fibrilación auricular",
     "cat": "cardio",
     "tags": "fa anticoagulación chadsvasc hasbled arritmia",
@@ -195,6 +220,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "hemorragia-digestiva-alta-y-baja",
+    "area": "interna",
     "title": "Hemorragia digestiva alta y baja",
     "cat": "gastro",
     "tags": "hda hdb melena hematemesis rectorragia",
@@ -204,6 +230,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "hipertension-arterial",
+    "area": "interna",
     "title": "Hipertensión arterial",
     "cat": "cardio",
     "tags": "hta crisis hipertensiva presión arterial",
@@ -213,6 +240,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "insuficiencia-cardiaca-aguda",
+    "area": "interna",
     "title": "Insuficiencia cardiaca aguda",
     "cat": "cardio",
     "tags": "ic edema agudo de pulmón disnea congestión",
@@ -222,6 +250,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "lesion-renal-aguda",
+    "area": "interna",
     "title": "Lesión renal aguda",
     "cat": "renal",
     "tags": "lra aki creatinina oliguria diuresis",
@@ -231,6 +260,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "neumonia",
+    "area": "interna",
     "title": "Neumonía",
     "cat": "resp",
     "tags": "nac neumonía psi curb65 antibiótico",
@@ -240,6 +270,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "rias",
+    "area": "interna",
     "title": "RIAS — Rutas integrales de atención",
     "cat": "salud",
     "tags": "rias salud pública rutas atención primaria",
@@ -249,6 +280,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "sepsis-y-choque-septico",
+    "area": "interna",
     "title": "Sepsis y choque séptico",
     "cat": "urgencias",
     "tags": "sepsis qsofa lactato shock séptico antibiótico",
@@ -258,6 +290,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "sincope",
+    "area": "interna",
     "title": "Síncope",
     "cat": "cardio",
     "tags": "síncope desmayo lipotimia ortostatismo",
@@ -267,6 +300,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "sindrome-coronario-agudo",
+    "area": "interna",
     "title": "Síndrome coronario agudo",
     "cat": "cardio",
     "tags": "sca iam infarto troponina ecg",
@@ -276,6 +310,7 @@ window.ESTUDIO_DATA = [
   },
   {
     "slug": "tromboembolismo-pulmonar",
+    "area": "interna",
     "title": "Tromboembolismo pulmonar",
     "cat": "resp",
     "tags": "tep wells dímero d anticoagulación",

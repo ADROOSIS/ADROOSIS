@@ -1,15 +1,24 @@
 /* =========================================================
-   ADROOSIS | Módulo Estudio (Medicina Interna)
-   Galería offline de hojas de repaso con buscador, filtros y visor.
-   Depende de js/estudio-data.js (generado desde Estudio/Interna).
+   ADROOSIS | Módulo Estudio (Biblioteca médica por áreas)
+   Galería offline de hojas de repaso con áreas, buscador,
+   filtros por especialidad y visor con zoom.
+   Depende de js/estudio-data.js
    ========================================================= */
 (function () {
   'use strict';
 
+  var AREAS = window.ESTUDIO_AREAS || [];
   var DATA = window.ESTUDIO_DATA || [];
   var CATS = window.ESTUDIO_CATS || [];
   var META = window.ESTUDIO_META || {};
-  var state = { cat: 'todas', q: '', list: [], idx: -1, zoom: 1 };
+  var state = {
+    area: (AREAS[0] && AREAS[0].id) || 'interna',
+    cat: 'todas',
+    q: '',
+    list: [],
+    idx: -1,
+    zoom: 1
+  };
   var lb = null;
 
   function norm(s) {
@@ -24,25 +33,68 @@
     });
   }
 
+  function areaInfo(id) {
+    for (var i = 0; i < AREAS.length; i++) if (AREAS[i].id === id) return AREAS[i];
+    return { id: id || 'otros', label: 'Otra área', icon: 'fa-folder-open', color: '#0d9488', folder: '', desc: '' };
+  }
+
   function catInfo(id) {
     for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i];
     return { id: id || 'otros', label: 'Otros', icon: 'fa-folder-open' };
   }
 
+  function areaItems(id) {
+    return DATA.filter(function (d) { return d.area === id; });
+  }
+
+  function areaCount(id) {
+    return areaItems(id).length;
+  }
+
+  function activeAreas() {
+    return AREAS.filter(function (a) { return areaCount(a.id) > 0; }).length;
+  }
+
   function filtered() {
     var q = norm(state.q);
     return DATA.filter(function (d) {
+      if (d.area !== state.area) return false;
       if (state.cat !== 'todas' && d.cat !== state.cat) return false;
       if (!q) return true;
-      return norm([d.title, d.tags, catInfo(d.cat).label].join(' ')).indexOf(q) !== -1;
+      return norm([d.title, d.tags, catInfo(d.cat).label, areaInfo(d.area).label].join(' ')).indexOf(q) !== -1;
     });
+  }
+
+  function setCount(n) {
+    var count = document.getElementById('estudio-count');
+    if (count) count.textContent = n + (n === 1 ? ' tema' : ' temas');
+  }
+
+  function renderAreas() {
+    var box = document.getElementById('estudio-areas');
+    if (!box) return;
+    box.innerHTML = AREAS.map(function (a) {
+      var n = areaCount(a.id);
+      var active = state.area === a.id;
+      var soon = n === 0;
+      return '<button type="button" onclick="estudioSetArea(\'' + a.id + '\')" class="estudio-area' +
+          (active ? ' is-active' : '') + (soon ? ' is-soon' : '') + '" style="--area:' + esc(a.color || '#0d9488') + '" aria-pressed="' + active + '">' +
+          '<span class="estudio-area-ico"><i class="fa-solid ' + (a.icon || 'fa-folder-open') + '"></i></span>' +
+          '<span class="estudio-area-txt">' +
+            '<span class="estudio-area-name">' + esc(a.label) + '</span>' +
+            '<span class="estudio-area-desc">' + esc(a.desc || '') + '</span>' +
+          '</span>' +
+          '<span class="estudio-area-n">' + (soon ? 'Pronto' : n) + '</span>' +
+        '</button>';
+    }).join('');
   }
 
   function renderCats() {
     var box = document.getElementById('estudio-cats');
     if (!box) return;
+    var items = areaItems(state.area);
     box.innerHTML = CATS.map(function (c) {
-      var n = c.id === 'todas' ? DATA.length : DATA.filter(function (d) { return d.cat === c.id; }).length;
+      var n = c.id === 'todas' ? items.length : items.filter(function (d) { return d.cat === c.id; }).length;
       if (!n && c.id !== 'todas') return '';
       var active = state.cat === c.id;
       return '<button type="button" onclick="estudioSetCat(\'' + c.id + '\')" class="estudio-cat' + (active ? ' is-active' : '') + '" aria-pressed="' + active + '">' +
@@ -50,12 +102,44 @@
     }).join('');
   }
 
+  function showAreaSoon() {
+    var a = areaInfo(state.area);
+    var box = document.getElementById('estudio-area-empty');
+    if (box) box.classList.remove('hidden');
+    var ico = document.getElementById('estudio-area-empty-ico');
+    if (ico) ico.className = 'fa-solid ' + (a.icon || 'fa-folder-open') + ' text-xl';
+    var name = document.getElementById('estudio-area-empty-name');
+    if (name) name.textContent = a.label + ' · Próximamente';
+    var desc = document.getElementById('estudio-area-empty-desc');
+    if (desc) desc.textContent = (a.desc ? a.desc + '. ' : '') + 'Aún no hay hojas disponibles en esta área.';
+    var path = document.getElementById('estudio-area-empty-path');
+    if (path) path.textContent = 'Estudio/' + (a.folder || a.label);
+    var tools = document.getElementById('estudio-tools');
+    if (tools) tools.classList.add('hidden');
+  }
+
   function renderGrid() {
     var grid = document.getElementById('estudio-grid');
     if (!grid) return;
+    var items = areaItems(state.area);
+
+    if (!items.length) {
+      state.list = [];
+      grid.innerHTML = '';
+      setCount(0);
+      var maybeEmpty = document.getElementById('estudio-empty');
+      if (maybeEmpty) maybeEmpty.classList.add('hidden');
+      showAreaSoon();
+      return;
+    }
+
+    var tools = document.getElementById('estudio-tools');
+    if (tools) tools.classList.remove('hidden');
+    var soonBox = document.getElementById('estudio-area-empty');
+    if (soonBox) soonBox.classList.add('hidden');
+
     state.list = filtered();
-    var count = document.getElementById('estudio-count');
-    if (count) count.textContent = state.list.length + (state.list.length === 1 ? ' tema' : ' temas');
+    setCount(state.list.length);
 
     if (!state.list.length) {
       grid.innerHTML = '';
@@ -66,7 +150,7 @@
     var emptyEl = document.getElementById('estudio-empty');
     if (emptyEl) emptyEl.classList.add('hidden');
 
-    grid.innerHTML = state.list.map(function (d, i) {
+    grid.innerHTML = state.list.map(function (d) {
       var c = catInfo(d.cat);
       return '<button type="button" class="estudio-card group" onclick="estudioOpen(\'' + d.slug + '\')" aria-label="Abrir ' + esc(d.title) + '">' +
         '<span class="estudio-thumb">' +
@@ -86,6 +170,10 @@
   function renderStats() {
     var temas = document.getElementById('estudio-stat-temas');
     if (temas) temas.textContent = DATA.length;
+    var areas = document.getElementById('estudio-stat-areas');
+    if (areas) areas.textContent = activeAreas();
+    var totalAreas = document.getElementById('estudio-stat-areas-total');
+    if (totalAreas) totalAreas.textContent = AREAS.length;
     var esp = document.getElementById('estudio-stat-especialidades');
     if (esp) esp.textContent = DATA.reduce(function (acc, d) {
       if (d.cat && d.cat !== 'todas' && acc.indexOf(d.cat) === -1) acc.push(d.cat);
@@ -96,13 +184,24 @@
   function render() {
     if (!DATA.length) {
       var grid = document.getElementById('estudio-grid');
-      if (grid) grid.innerHTML = '<p class="text-sm text-slate-500 col-span-full">No se encontraron hojas de estudio. Revisa la carpeta <code>Estudio/Interna</code>.</p>';
+      if (grid) grid.innerHTML = '<p class="text-sm text-slate-500 col-span-full">No se encontraron hojas de estudio. Revisa la carpeta <code>Estudio/</code>.</p>';
       return;
     }
     renderStats();
+    renderAreas();
     renderCats();
     renderGrid();
   }
+
+  window.estudioSetArea = function (id) {
+    if (!id || id === state.area) return;
+    state.area = id;
+    state.cat = 'todas';
+    state.q = '';
+    var search = document.getElementById('estudio-search');
+    if (search) search.value = '';
+    render();
+  };
 
   window.estudioSetCat = function (id) {
     state.cat = id || 'todas';
@@ -186,13 +285,14 @@
   function paint() {
     var d = current();
     if (!d) return;
+    var a = areaInfo(d.area);
     var c = catInfo(d.cat);
     var img = document.getElementById('estudio-lb-img');
     var cat = document.getElementById('estudio-lb-cat');
     var title = document.getElementById('estudio-lb-title');
     var open = document.getElementById('estudio-lb-open');
     var counter = document.getElementById('estudio-lb-counter');
-    if (cat) cat.innerHTML = '<i class="fa-solid ' + c.icon + '"></i> ' + esc(c.label);
+    if (cat) cat.innerHTML = '<i class="fa-solid ' + a.icon + '"></i> ' + esc(a.label) + ' · <i class="fa-solid ' + c.icon + '"></i> ' + esc(c.label);
     if (title) title.textContent = d.title;
     if (open) open.href = d.view;
     if (counter) counter.textContent = (state.idx + 1) + ' / ' + state.list.length;
@@ -212,12 +312,22 @@
 
   window.estudioOpen = function (slug) {
     ensureLightbox();
-    var i = -1;
-    for (var k = 0; k < state.list.length; k++) if (state.list[k].slug === slug) { i = k; break; }
+    var i = -1, k;
+    for (k = 0; k < state.list.length; k++) if (state.list[k].slug === slug) { i = k; break; }
     if (i < 0) {
-      for (var j = 0; j < DATA.length; j++) if (DATA[j].slug === slug) { i = j; break; }
+      var item = null;
+      for (k = 0; k < DATA.length; k++) if (DATA[k].slug === slug) { item = DATA[k]; break; }
+      if (!item) return;
+      state.area = item.area;
+      state.cat = 'todas';
+      state.q = '';
+      var search = document.getElementById('estudio-search');
+      if (search) search.value = '';
+      renderAreas();
+      renderCats();
+      renderGrid();
       state.list = filtered();
-      for (var m = 0; m < state.list.length; m++) if (state.list[m].slug === slug) { i = m; break; }
+      for (k = 0; k < state.list.length; k++) if (state.list[k].slug === slug) { i = k; break; }
     }
     if (i < 0) return;
     state.idx = i;

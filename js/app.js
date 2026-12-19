@@ -11236,37 +11236,13 @@ function algSuggest(term) {
 }
 
 function algMatchesSearch(algo, term) {
-    const t = algo.titulo.toLowerCase();
-    const i = algo.id.toLowerCase();
-    const a = algo.area.toLowerCase();
-    if (t.includes(term) || i === term || a.includes(term)) return true;
-    const nodos = algo.nodos;
-    if (nodos) {
-        const inicio = nodos.inicio;
-        if (inicio) {
-            if (inicio.t.toLowerCase().includes(term) || inicio.corto.toLowerCase().includes(term)) return true;
-            for (const d of inicio.det || []) {
-                if (d.toLowerCase().includes(term)) return true;
-            }
-        }
-        for (const [key, node] of Object.entries(nodos)) {
-            if (key === 'inicio') continue;
-            if (node.t && node.t.toLowerCase().includes(term)) return true;
-            if (node.corto && node.corto.toLowerCase().includes(term)) return true;
-            if (node.det) {
-                for (const d of node.det) {
-                    if (d.toLowerCase().includes(term)) return true;
-                }
-            }
-            if (node.opts) {
-                for (const o of node.opts) {
-                    if ((o.t || '').toLowerCase().includes(term)) return true;
-                    if ((o.to || '').toString().toLowerCase().includes(term)) return true;
-                }
-            }
-        }
-    }
-    return false;
+    const has = v => String(v || '').toLowerCase().includes(term);
+    if (has(algo.titulo) || algo.id.toLowerCase() === term || has(algo.area)) return true;
+    return Object.values(algo.nodos || {}).some(n => {
+        // det es una lista o un objeto de listas por población ({ adulto: [...], pediatrico: [...] })
+        const det = Object.values(n.det || {}).flat();
+        return has(n.t) || has(n.corto) || det.some(has) || (n.opts || []).some(o => has(o.t) || has(o.to));
+    });
 }
 function algOpen(id) {
     const a = ALG_DATA.find(x => x.id === id); if (!a) return;
@@ -13914,7 +13890,41 @@ window.onload = function() {
             let interp = '';
             if (score <= 1) interp = 'Bajo riesgo';
             else interp = 'Alto riesgo — mortalidad aumentada, UCI';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">AIMS65: ${score} pts — ${interp}</div>`;
+            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">AIMS65: ${score} pts - ${interp}</div>`;
             res.classList.remove('hidden');
         }
+
+        /* Enlaces directos desde la biblioteca estática (/guias/) */
+        (function initGuiasDeepLinks() {
+            function aplicarEnlace() {
+                var params;
+                try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+                var tab = params.get('abrir');
+                if (!tab) return;
+                var q = (params.get('q') || '').trim();
+                try {
+                    if (typeof switchTab === 'function') switchTab(tab);
+                    if (!q) return;
+                    var destinos = {
+                        triadas: ['triad-search', function () { renderTriads(); }],
+                        farmaco: ['vademecum-search', function () { renderVademecum(); }],
+                        semiologia: ['semiologia-search', function () { renderSemiologia(); }],
+                        calculadoras: ['calc-search-input', function () { renderCalculators(); }]
+                    };
+                    var destino = destinos[tab];
+                    if (!destino) return;
+                    var input = document.getElementById(destino[0]);
+                    if (!input) return;
+                    input.value = q;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    destino[1]();
+                } catch (e) { /* búsqueda no disponible en esta versión */ }
+            }
+            if (document.readyState === 'complete') {
+                setTimeout(aplicarEnlace, 0);
+            } else {
+                // Se ejecuta después del init de la app (defer + DOMContentLoaded).
+                document.addEventListener('DOMContentLoaded', function () { setTimeout(aplicarEnlace, 0); });
+            }
+        })();
 

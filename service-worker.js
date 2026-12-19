@@ -8,9 +8,10 @@
    - Rutas relativas: funciona en /ADROOSIS/ o en la raÃ­z.
    ========================================================= */
 
-const VERSION = "3.3.7";
+const VERSION = "3.3.8";
 const STATIC_CACHE = `adroosis-static-${VERSION}`;
 const HTML_CACHE = `adroosis-html-${VERSION}`;
+const PAGES_CACHE = `adroosis-pages-${VERSION}`;
 const INDEX_KEY = "./index.html";
 const NAV_TIMEOUT_MS = 4000;
 
@@ -24,12 +25,16 @@ const PRECACHE_STATIC = [
   "./js/pwa.js",
   "./js/nihss.js",
   "./js/algo-live.js",
+  "./js/algo-engine.js",
   "./js/estudio-data.js",
   "./js/estudio.js",
   "./vendor/fontawesome/css/all.min.css",
   "./logo-192.webp",
   "./icon-192.png",
   "./icon-512.png",
+  "./favicon.ico",
+  "./favicon-48.png",
+  "./favicon-96.png",
   "./vendor/fontawesome/webfonts/fa-brands-400.woff2",
   "./vendor/fontawesome/webfonts/fa-regular-400.woff2",
   "./vendor/fontawesome/webfonts/fa-solid-900.woff2",
@@ -108,7 +113,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([STATIC_CACHE, HTML_CACHE]);
+      const keep = new Set([STATIC_CACHE, HTML_CACHE, PAGES_CACHE]);
       const keys = await caches.keys();
       await Promise.all(keys.map((key) => (keep.has(key) ? null : caches.delete(key))));
       await self.clients.claim();
@@ -119,6 +124,28 @@ self.addEventListener("activate", (event) => {
 /* ---------- Estrategias ---------- */
 
 async function handleNavigate(request) {
+  const url = new URL(request.url);
+  const scopePath = new URL(self.registration.scope).pathname;
+  const isAppShell = url.pathname === scopePath || url.pathname === scopePath + "index.html";
+
+  // Las guías estáticas y otras páginas no deben sobrescribir la copia
+  // offline de la app: se guardan en su propia caché.
+  if (!isAppShell) {
+    const pages = await caches.open(PAGES_CACHE);
+    try {
+      const response = await withTimeout(fetch(request), NAV_TIMEOUT_MS);
+      if (response && response.ok) pages.put(request, response.clone());
+      return response;
+    } catch (error) {
+      const cached = await pages.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      return new Response(OFFLINE_HTML, {
+        status: 503,
+        headers: { "Content-Type": "text/html; charset=utf-8" }
+      });
+    }
+  }
+
   const cache = await caches.open(HTML_CACHE);
   try {
     const response = await withTimeout(fetch(request), NAV_TIMEOUT_MS);
