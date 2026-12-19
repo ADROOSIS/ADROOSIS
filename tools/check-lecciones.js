@@ -44,13 +44,20 @@ const h = (p) => lec('choque-hemorragico').lee({ p, kg: 70 }).t.split(' ·')[0];
 assert.deepStrictEqual([14, 15, 30, 31, 40, 41].map(h), ['Clase I', 'Clase II', 'Clase II', 'Clase III', 'Clase III', 'Clase IV']);
 // Los enlaces del módulo de Cardiología apuntan a lecciones que existen
 const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
-for (const m of html.matchAll(/data-lecciones="([^"]+)"/g)) for (const id of m[1].split(' ')) assert(lec(id), 'lección inexistente: ' + id);
-for (const l of L.filter((x) => x.area === 'cardio')) assert(html.includes(l.id), 'sin enlace en Cardiología: ' + l.id);
+const enlaces = [...html.matchAll(/data-lecciones="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
+for (const id of enlaces) assert(lec(id), 'lección inexistente: ' + id);
+for (const l of L.filter((x) => x.area === 'cardio')) assert(enlaces.includes(l.id), 'sin enlace en Cardiología: ' + l.id);
 
 const pv = (o) => lec('bucle-pv').lee({ vtd: 120, con: 2.8, post: 1.7, rig: 'normal', ...o });
 assert.strictEqual(pv({}).t, 'Bomba eficiente');
 assert(/reducida \(≤ 40/.test(pv({ vtd: 200, con: 0.7, post: 1.9, rig: 'dilatado' }).t));
 assert(/preservada/.test(pv({ vtd: 110, con: 3, post: 2.1, rig: 'rigido' }).t));
+// La categoría coincide siempre con la FE que se muestra
+for (let vtd = 60; vtd <= 230; vtd += 5) for (let con = 5; con <= 40; con++) for (let post = 8; post <= 35; post++) {
+  const r = pv({ vtd, con: con / 10, post: post / 10 }), fe = parseInt(val(r, 'FE'), 10);
+  assert.strictEqual(/^FE reducida/.test(r.t), fe <= 40, 'FE ' + fe);
+  assert.strictEqual(/^FE levemente/.test(r.t), fe > 40 && fe < 50, 'FE ' + fe);
+}
 const iv = (o) => lec('ecg-intervalos').lee({ pr: 160, qrs: 90, qt: 400, fc: 60, ...o });
 assert.strictEqual(val(iv({}), 'QTc Bazett'), '400 ms');
 assert(/torsades/.test(iv({ qt: 500 }).n));

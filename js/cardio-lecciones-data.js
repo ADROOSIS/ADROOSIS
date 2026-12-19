@@ -115,7 +115,7 @@
   const bucle = (s) => {
     const V0 = 10, vtd = s.vtd, vts = (s.post * vtd + s.con * V0) / (s.con + s.post), vs = vtd - vts;
     const ptd = Math.exp(RIG[s.rig][0] * (vtd - V0)) - 1;
-    return { vtd, vts, vs, pes: s.post * vs, ptd, fe: 100 * vs / vtd, ini: Math.exp(RIG[s.rig][0] * (vts - V0)) - 1 };
+    return { vtd, vts, vs, pes: s.post * vs, ptd, fe: Math.round(100 * vs / vtd), ini: Math.exp(RIG[s.rig][0] * (vts - V0)) - 1 };
   };
 
   /* ---------- Perfiles de falla cardíaca aguda ---------- */
@@ -157,7 +157,7 @@
     return latido({ st, ta: h < 1 ? 13 + 26 * clamp(h / .5) : h < 10 ? 34 - 1.4 * h : clamp(20 - (h - 10) * 1.6, -14, 20), q: -5 - 20 * clamp((h - 3) / 9), r: 52 - 32 * clamp((h - 2) / 12), sT: .05 });
   };
   const muerto = (h) => 100 * (1 - Math.exp(-Math.max(0, h - .4) / 4.5));
-  const tropo = (h) => h < 1 ? 0 : (1 / (1 + Math.exp(-(h - 8) / 2)) - .03) * (h > 20 ? Math.exp(-(h - 20) / 90) : 1);
+  const tropo = (h) => Math.max(0, 1 / (1 + Math.exp(-(h - 8) / 2)) - .03) * (h > 20 ? Math.exp(-(h - 20) / 90) : 1);
 
   window.ESTUDIO_LECCIONES.push(
     {
@@ -238,7 +238,7 @@
           cota(30, a, 148, 'PR ' + s.pr, 'azul', s.pr > 200 || s.pr < 120) + cota(a, b, 148, 'QRS ' + s.qrs, 'verde', s.qrs >= 120, -9) + cota(a, c, 192, 'QT ' + s.qt, 'ambar', s.qt / Math.sqrt(60 / s.fc) >= 460);
       },
       lee: s => {
-        const rr = 60 / s.fc, b = s.qt / Math.sqrt(rr), f = s.qt / Math.cbrt(rr), h = [];
+        const rr = 60 / s.fc, b = Math.round(s.qt / Math.sqrt(rr)), f = s.qt / Math.cbrt(rr), h = [];
         if (s.pr > 200) h.push('<b>PR largo:</b> bloqueo AV de 1.er grado.');
         if (s.pr < 120) h.push('<b>PR corto:</b> busca onda delta (WPW) o ritmo de la unión.');
         if (s.qrs >= 120) h.push('<b>QRS ancho:</b> bloqueo de rama, origen ventricular, potasio alto o tricíclicos. También alarga el QT sin que falle la repolarización.');
