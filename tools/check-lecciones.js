@@ -1,0 +1,44 @@
+// Autocomprobación de las lecciones animadas: node tools/check-lecciones.js
+const assert = require('assert');
+global.window = {};
+require('../js/estudio-data.js');
+require('../js/estudio-lecciones-data.js');
+const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
+const val = (r, k) => r.f.find((f) => f[0] === k)[1];
+const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
+
+for (const a of window.ESTUDIO_AREAS) assert(L.some((l) => l.area === a.id), 'área sin lecciones: ' + a.id);
+assert.strictEqual(new Set(L.map((l) => l.id)).size, L.length, 'id repetido');
+
+// Todos los estados alcanzables dibujan y explican algo válido
+for (const l of L) {
+  let estados = [base(l)];
+  for (const c of l.controles) {
+    const vs = c.ops ? c.ops.map((o) => o[0]) : Array.from({ length: Math.round((c.max - c.min) / c.step) + 1 }, (_, i) => c.min + i * c.step);
+    const pocos = vs.length > 30 ? vs.filter((v, i) => i % 3 === 0 || i === vs.length - 1) : vs;
+    estados = estados.flatMap((s) => pocos.map((v) => ({ ...s, [c.k]: v })));
+  }
+  if (estados.length > 300) estados = estados.filter((s, i) => i % Math.ceil(estados.length / 300) === 0);
+  for (const s of [...estados, ...(l.presets || []).map((p) => ({ ...base(l), ...p[1] }))]) {
+    const r = l.lee(s), todo = l.dibuja(s) + JSON.stringify(r);
+    assert(r.t && r.n && r.f.length, l.id);
+    assert(!/NaN|undefined|Infinity/.test(todo), l.id + ' ' + JSON.stringify(s));
+  }
+  for (const [q, o, e] of l.quiz) assert(q && e && o.length === 4 && new Set(o).size === 4, l.id + ': ' + q);
+}
+
+const gas = (co2, hco3) => lec('acido-base').lee({ co2, hco3 });
+assert.strictEqual(val(gas(40, 24), 'pH'), '7,40');
+assert(/Equilibrio/.test(gas(40, 24).t));
+assert(/Compensa bien/.test(gas(20, 8).n));
+assert(/agota/.test(gas(38, 10).n));
+assert(/mixta/.test(gas(70, 14).t));
+assert(/respiratoria/.test(gas(25, 22).t));
+
+const hb = (o) => lec('curva-hemoglobina').lee({ ph: 7.4, temp: 37, dpg: 'normal', ...o });
+assert.strictEqual(val(hb({}), 'SatO₂ con PO₂ 40'), '75 %');
+assert(/derecha/.test(hb({ ph: 7.2 }).t) && /derecha/.test(hb({ temp: 40 }).t) && /izquierda/.test(hb({ dpg: 'bajo' }).t));
+
+const h = (p) => lec('choque-hemorragico').lee({ p, kg: 70 }).t.split(' ·')[0];
+assert.deepStrictEqual([14, 15, 30, 31, 40, 41].map(h), ['Clase I', 'Clase II', 'Clase II', 'Clase III', 'Clase III', 'Clase IV']);
+console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);

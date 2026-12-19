@@ -528,10 +528,10 @@
                                     <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Medicina Interna
-                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">24 hojas</span>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Biblioteca médica
+                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">11 lecciones · 24 hojas</span>
                                     </h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Galería de hojas de repaso con buscador, filtros por especialidad y visor con zoom. Disponible sin conexión.</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Lecciones animadas para entender lo difícil, preguntas con repaso espaciado y hojas de repaso. Disponible sin conexión.</p>
                                 </div>
                             </div>
                         </div>
@@ -2046,13 +2046,13 @@
                                     <i class="fa-solid fa-book-open-reader text-xl text-teal-200"></i>
                                 </div>
                                 <div>
-                                    <h2 class="text-2xl font-black leading-tight">Estudio · Medicina Interna</h2>
-                                    <p class="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-2xl">Hojas de repaso para guardia y estudio. Busca por tema, filtra por especialidad y abre cada hoja en el visor con zoom.</p>
+                                    <h2 class="text-2xl font-black leading-tight">Estudio · Biblioteca médica</h2>
+                                    <p class="text-xs sm:text-sm text-teal-100/80 mt-1 max-w-2xl">Mueve los controles y mira cómo responde el cuerpo: lecciones animadas en siete áreas, preguntas con repaso espaciado y hojas de repaso de Medicina Interna.</p>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl">
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Temas</p>
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Hojas</p>
                                     <p id="estudio-stat-temas" class="text-lg font-black leading-tight">24</p>
                                 </div>
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
@@ -2060,8 +2060,8 @@
                                     <p id="estudio-stat-especialidades" class="text-lg font-black leading-tight">10</p>
                                 </div>
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Fuente</p>
-                                    <p class="text-sm font-black leading-tight">Apuntes</p>
+                                    <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Lecciones</p>
+                                    <p id="estudio-stat-lecciones" class="text-lg font-black leading-tight">11</p>
                                 </div>
                                 <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
                                     <p class="text-[10px] text-teal-200/70 font-bold uppercase tracking-wide">Revisión</p>
@@ -2074,6 +2074,31 @@
                         </div>
                     </div>
 
+                    <button type="button" onclick="estudioRepaso()" class="w-full flex items-center gap-4 rounded-2xl bg-teal-700 hover:bg-teal-600 text-white p-4 text-left shadow-md transition-colors">
+                        <i class="fa-solid fa-graduation-cap text-2xl text-teal-200"></i>
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-base font-black">Repaso del día · 10 preguntas</span>
+                            <span id="estudio-repaso-txt" class="block text-xs text-teal-100 mt-0.5"></span>
+                            <span class="block h-1.5 mt-2 rounded-full bg-teal-900/60 overflow-hidden"><span id="estudio-repaso-barra" class="block h-full rounded-full bg-emerald-300" style="width:0"></span></span>
+                        </span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-teal-500"></i> Áreas de estudio
+                        </h3>
+                        <div id="estudio-areas" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-play text-teal-500"></i> Lecciones animadas
+                        </h3>
+                        <div id="estudio-lecciones" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <div id="estudio-tools" class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                         <div class="relative flex-1 max-w-xl">
                             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -2093,9 +2118,10 @@
                         <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">No hay hojas que coincidan</p>
                         <p class="text-xs text-slate-400 mt-1">Prueba con otro término o selecciona “Todas”.</p>
                     </div>
+                    </div>
 
                     <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
-                        Fuente: apuntes de estudio del usuario. Revisión: 4 dic 2026. Las hojas se guardan en caché al abrirlas para consulta sin conexión.
+                        Fuente de las hojas: apuntes de estudio del usuario. Revisión: 4 dic 2026. Cada lección indica su propia fuente. Las hojas se guardan en caché al abrirlas para consulta sin conexión.
                     </p>
                 </section>
 
@@ -3031,6 +3057,8 @@
     <script defer src="./js/algo-engine.js"></script>
     <script defer src="./js/algo-live.js"></script>
     <script defer src="./js/estudio-data.js"></script>
+    <script defer src="./js/estudio-lecciones-data.js"></script>
+    <script defer src="./js/estudio-lecciones.js"></script>
     <script defer src="./js/estudio.js"></script>
 
 <!-- Aviso de nueva versión (lo muestra el service worker) -->

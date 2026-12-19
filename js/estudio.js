@@ -10,7 +10,7 @@
   var AREAS = window.ESTUDIO_AREAS || [];
   var DATA = window.ESTUDIO_DATA || [];
   var CATS = window.ESTUDIO_CATS || [];
-  var META = window.ESTUDIO_META || {};
+  var LECCIONES = window.ESTUDIO_LECCIONES || [];
   var state = {
     area: (AREAS[0] && AREAS[0].id) || 'interna',
     cat: 'todas',
@@ -48,11 +48,7 @@
   }
 
   function areaCount(id) {
-    return areaItems(id).length;
-  }
-
-  function activeAreas() {
-    return AREAS.filter(function (a) { return areaCount(a.id) > 0; }).length;
+    return areaItems(id).length + LECCIONES.filter(function (l) { return l.area === id; }).length;
   }
 
   function filtered() {
@@ -102,41 +98,18 @@
     }).join('');
   }
 
-  function showAreaSoon() {
-    var a = areaInfo(state.area);
-    var box = document.getElementById('estudio-area-empty');
-    if (box) box.classList.remove('hidden');
-    var ico = document.getElementById('estudio-area-empty-ico');
-    if (ico) ico.className = 'fa-solid ' + (a.icon || 'fa-folder-open') + ' text-xl';
-    var name = document.getElementById('estudio-area-empty-name');
-    if (name) name.textContent = a.label + ' · Próximamente';
-    var desc = document.getElementById('estudio-area-empty-desc');
-    if (desc) desc.textContent = (a.desc ? a.desc + '. ' : '') + 'Aún no hay hojas disponibles en esta área.';
-    var path = document.getElementById('estudio-area-empty-path');
-    if (path) path.textContent = 'Estudio/' + (a.folder || a.label);
-    var tools = document.getElementById('estudio-tools');
-    if (tools) tools.classList.add('hidden');
-  }
-
   function renderGrid() {
     var grid = document.getElementById('estudio-grid');
     if (!grid) return;
     var items = areaItems(state.area);
+    var tools = document.getElementById('estudio-tools');
+    if (tools) tools.classList.toggle('hidden', !items.length);
 
     if (!items.length) {
       state.list = [];
       grid.innerHTML = '';
-      setCount(0);
-      var maybeEmpty = document.getElementById('estudio-empty');
-      if (maybeEmpty) maybeEmpty.classList.add('hidden');
-      showAreaSoon();
       return;
     }
-
-    var tools = document.getElementById('estudio-tools');
-    if (tools) tools.classList.remove('hidden');
-    var soonBox = document.getElementById('estudio-area-empty');
-    if (soonBox) soonBox.classList.add('hidden');
 
     state.list = filtered();
     setCount(state.list.length);
@@ -170,10 +143,8 @@
   function renderStats() {
     var temas = document.getElementById('estudio-stat-temas');
     if (temas) temas.textContent = DATA.length;
-    var areas = document.getElementById('estudio-stat-areas');
-    if (areas) areas.textContent = activeAreas();
-    var totalAreas = document.getElementById('estudio-stat-areas-total');
-    if (totalAreas) totalAreas.textContent = AREAS.length;
+    var lecciones = document.getElementById('estudio-stat-lecciones');
+    if (lecciones) lecciones.textContent = LECCIONES.length;
     var esp = document.getElementById('estudio-stat-especialidades');
     if (esp) esp.textContent = DATA.reduce(function (acc, d) {
       if (d.cat && d.cat !== 'todas' && acc.indexOf(d.cat) === -1) acc.push(d.cat);
@@ -189,6 +160,7 @@
     }
     renderStats();
     renderAreas();
+    if (window.estudioLeccionesPintar) window.estudioLeccionesPintar(state.area);
     renderCats();
     renderGrid();
   }
