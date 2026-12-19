@@ -9681,7 +9681,8 @@ const ALG_DATA = [
             dosis: [{ n: 'Adrenalina', nota: '1 mg IV/IO cada 3-5 min.',
                       f: (kg, pob) => `1 mg IV/IO` }],
             opts: [{ t: 'ROSC', to: 'rosc' },
-                   { t: 'Persiste', to: 'asistolia' }] },
+                   { t: 'Persiste', to: 'asistolia' },
+                   { t: 'Revisar causas reversibles (4H 4T)', to: 'causas' }] },
         aesps: { tipo: 'act', corto: 'AESP',
             t: 'AESP: RCP continua y buscar causa',
             det: ['RCP de alta calidad continua',
@@ -9691,7 +9692,8 @@ const ALG_DATA = [
             dosis: [{ n: 'Adrenalina', nota: '1 mg IV/IO cada 3-5 min.',
                       f: (kg, pob) => `1 mg IV/IO` }],
             opts: [{ t: 'ROSC', to: 'rosc' },
-                   { t: 'Persiste', to: 'aesps' }] },
+                   { t: 'Persiste', to: 'aesps' },
+                   { t: 'Revisar causas reversibles (4H 4T)', to: 'causas' }] },
         rosc: { tipo: 'fin', tono: 'ok', corto: 'ROSC',
             t: 'Retorno de circulación espontánea (ROSC)',
             det: ['Asegura vía aérea y ventilación',
@@ -9700,11 +9702,13 @@ const ALG_DATA = [
                   'Causa del paro: evalúa y trata',
                   'Hipotermia dirigida: 32-36°C por 24 h si el paciente no responde',
                   'Monitoreo en UCI'] },
-        causas: { tipo: 'fin', tono: 'warn', corto: '4H 4T',
+        causas: { tipo: 'act', corto: '4H 4T',
             t: 'Causas reversibles del paro (4H 4T)',
             det: ['4H: Hipovolemia, Hipoxia, Hidrógeno (acidosis), Hiper/hipokalemia e hipotermia',
                   '4T: Tensión neumotórax, Taponamiento cardíaco, Tóxicos, Trombosis (coronaria o pulmonar)',
-                  'Busca y trata la causa durante la RCP'] }
+                  'Busca y trata la causa durante la RCP'],
+            opts: [{ t: 'Verificar el ritmo de nuevo', to: 'ritmo' },
+                   { t: 'ROSC', to: 'rosc' }] }
     }
 },
 {
