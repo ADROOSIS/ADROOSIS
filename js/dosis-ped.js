@@ -2,8 +2,8 @@
    ADROOSIS - Dosis pediátrica en mL
    Datos y cálculo puro (sin DOM) para poder probarlo con Node:
    node tools/check-dosis-ped.js
-   Rangos pediátricos habituales de referencia. PENDIENTE DE VERIFICACIÓN
-   contra la guía institucional y la etiqueta del producto antes de usar.
+   Rangos pediátricos habituales de referencia. Revisados por el autor el 19 dic 2026;
+   confirma con la guía institucional y la etiqueta del producto antes de usar.
    ========================================================= */
 
 const PED_MEDS = [
@@ -98,7 +98,7 @@ const PED_MEDS = [
         id: 'metronidazol_ameb', nombre: 'Metronidazol (amebiasis)', grupo: 'Antiparasitario / antibiótico',
         mgkg: 12.5, mgkgMin: 10, mgkgMax: 15, dosisDia: 3, intervalo: 'c/8 h',
         maxDosis: 750, maxDiaMgKg: 45, maxDia: 2250,
-        nota: 'Tope de 750 mg por dosis pendiente de verificación: confírmalo con tu guía antes de usar.',
+        nota: 'Solo para amebiasis; para otras infecciones usa la opción general (tope de 500 mg por dosis).',
         presentaciones: [
             { label: 'Suspensión 125 mg / 5 mL', mgPorMl: 25 },
             { label: 'Suspensión 250 mg / 5 mL', mgPorMl: 50 }

@@ -1405,7 +1405,7 @@ function analyzeGases() {
     <div id="dped-res" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-900 space-y-1.5" aria-live="polite"></div>
 
     <p class="text-[10px] leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 rounded-lg p-2">
-        Pendiente de verificación: confirma dosis y concentración con la etiqueta del frasco y la guía institucional. Mide con jeringa dosificadora, no con cuchara.
+        Antes de administrar, confirma dosis y concentración con la etiqueta del frasco y la guía institucional. Mide con jeringa dosificadora, no con cuchara.
     </p>
 
 </div>
