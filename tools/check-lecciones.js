@@ -54,7 +54,7 @@ assert.deepStrictEqual([14, 15, 30, 31, 40, 41].map(h), ['Clase I', 'Clase II', 
 const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
 const enlaces = [...html.matchAll(/data-lecciones="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
 for (const id of enlaces) assert(lec(id), 'lección inexistente: ' + id);
-for (const l of L.filter((x) => x.area === 'cardio' || x.area === 'respiratorio')) assert(enlaces.includes(l.id), 'sin enlace en su módulo: ' + l.id);
+for (const l of L.filter((x) => x.area === 'cardio')) assert(enlaces.includes(l.id), 'sin enlace en Cardiología: ' + l.id);
 
 const pv = (o) => lec('bucle-pv').lee({ vtd: 120, con: 2.8, post: 1.7, rig: 'normal', ...o });
 assert.strictEqual(pv({}).t, 'Bomba eficiente');

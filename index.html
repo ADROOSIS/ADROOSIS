@@ -2047,26 +2047,6 @@
                     </div>
                 </section>
 
-                <section id="tab-respiratorio" class="tab-content space-y-6 hidden">
-                    <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4">
-                        <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-lungs text-teal-500"></i> Respiratorio Básico
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Escucha, percute y mueve el ventilador. Abre cualquier lección y toca «Modo ronda» para explicarla al grupo en un minuto.</p>
-                    </div>
-
-                    <button type="button" onclick="estudioRepaso([...document.querySelectorAll('#tab-respiratorio [data-lecciones]')].flatMap(b =&gt; b.dataset.lecciones.split(' ')), 'Repaso respiratorio')" class="w-full flex items-center gap-4 rounded-2xl bg-teal-700 hover:bg-teal-600 text-white p-4 text-left shadow-md transition-colors">
-                        <i class="fa-solid fa-graduation-cap text-2xl text-teal-200"></i>
-                        <span class="flex-1 min-w-0">
-                            <span class="block text-base font-black">Ponte a prueba en respiratorio</span>
-                            <span class="block text-xs text-teal-100 mt-0.5">10 preguntas; las que fallas vuelven primero</span>
-                        </span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-
-                    <div data-lecciones="ruidos-resp patrones-resp torax-sindromes ventilador" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                </section>
-
                 <!-- SECTION 3: TRIADAS CLÍNICAS -->
                 <section id="tab-triadas" class="tab-content space-y-6 hidden">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700/60 pb-4">
