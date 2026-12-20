@@ -7,6 +7,7 @@ let moduleList = [
             { id: 'obstetricia', label: 'Obstetricia & Ginecología', icon: 'fa-person-pregnant', kw: 'obstetricia ginecologia embarazo parto preeclampsia hemorragia prenatal gestante' },
             { id: 'gases', label: 'Gases Arteriales', icon: 'fa-vial-circle-check' },
             { id: 'cardiologia', label: 'Cardiología', icon: 'fa-heart-pulse', kw: 'cardiologia ecg electrocardiograma insuficiencia cardiaca sca sindrome coronario infarto' },
+            { id: 'respiratorio', label: 'Respiratorio', icon: 'fa-lungs', kw: 'respiratorio pulmon neumologia sibilancias crepitos estridor kussmaul neumotorax derrame neumonia ventilador ronda' },
             { id: 'semiologia', label: 'Síndromes Clínicos', icon: 'fa-notes-medical' },
             { id: 'neurologico', label: 'Examen neurológico', icon: 'fa-brain', kw: 'neurología examen neurológico pares craneales fuerza sensibilidad reflejos coordinación marcha meninges estado mental' },
             { id: 'calculadoras', label: 'Calculadoras', icon: 'fa-calculator' },

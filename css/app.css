@@ -1853,3 +1853,32 @@ button.alv-branch:focus-visible {
 @keyframes lec-activa { 0% { opacity: 0; } 12%, 35% { opacity: .9; } 60%, 100% { opacity: 0; } }
 @keyframes lec-bomba { 0%, 100% { transform: scale(var(--a)); } 45%, 60% { transform: scale(var(--b)); } }
 @keyframes lec-parpadeo { 50% { stroke-opacity: .25; } }
+
+/* Escenarios de js/resp-lecciones-data.js */
+.lec-pulmon { fill: #f9a8d4; fill-opacity: .55; stroke: #fbcfe8; stroke-width: 1.5; } .lec-pulmon.mal { fill: #c084fc; stroke: #e9d5ff; }
+.lec-traquea { fill: none; stroke: #94a3b8; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.lec-diafragma { fill: none; stroke: #fb7185; stroke-width: 3.5; stroke-linecap: round; }
+.lec-foco { fill: #fbbf24; } .lec-onda { fill: none; stroke: #fbbf24; stroke-width: 2.5; } .lec-onda.mal { stroke: #fb7185; }
+.lec-lupa { fill: #0b1c2c; stroke: #5eead4; stroke-width: 2.5; }
+.lec-bronquio { fill: none; stroke: #f9a8d4; stroke-width: 7; stroke-linecap: round; } .lec-moco { fill: #a3e635; fill-opacity: .85; }
+.lec-alveolo { fill: #f9a8d4; fill-opacity: .35; stroke: #f9a8d4; stroke-width: 2; } .lec-burbuja { fill: #e0f2fe; fill-opacity: .9; }
+.lec-pleura { fill: none; stroke: #fb7185; stroke-width: 5; stroke-linejoin: round; } .lec-pleura.b { stroke: #fbbf24; }
+.lec-torax { fill: #1e293b; fill-opacity: .5; stroke: #64748b; stroke-width: 2; } .lec-corazon { fill: #be123c; }
+.lec-cavidad { fill: #0b1c2c; } .lec-cavidad.aire { fill: #7dd3fc; fill-opacity: .22; stroke: #7dd3fc; stroke-dasharray: 3 4; } .lec-consolida { fill: #fde68a; fill-opacity: .85; }
+.lec-peligro { fill: #e11d48; fill-opacity: .16; }
+
+/* Modo ronda: para verse a dos metros */
+.lec-dlg.is-ronda { width: 100vw; }
+.is-ronda .lec-top h3 { font-size: clamp(1.05rem, 2vw, 1.6rem); }
+.is-ronda .lec-barra button, .is-ronda .lec-cta { font-size: clamp(.8rem, 1.3vw, 1.1rem); }
+.is-ronda .lec-meta { font-size: clamp(.9rem, 1.6vw, 1.3rem); font-weight: 700; }
+.lec-ronda { display: grid; gap: .9rem; align-items: center; }
+.is-ronda .lec-lee h4, .is-ronda .lec-preg { font-size: clamp(1.35rem, 3vw, 2.4rem); }
+.is-ronda .lec-lee p { font-size: clamp(1rem, 1.7vw, 1.4rem); line-height: 1.5; }
+.is-ronda .lec-lee dt { font-size: clamp(.8rem, 1.2vw, 1rem); } .is-ronda .lec-lee dd { font-size: clamp(1rem, 1.7vw, 1.4rem); }
+.lec-ronda-ops { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: upper-alpha inside; font-size: clamp(1.05rem, 2vw, 1.6rem); font-weight: 700; }
+.lec-ronda-ops li { padding: .8rem 1rem; border: 1px solid #cbd5e1; border-radius: .9rem; background: #fff; }
+.dark .lec-ronda-ops li { background: #1e293b; border-color: #475569; }
+.lec-ronda-ops li.ok, .dark .lec-ronda-ops li.ok { background: #d1fae5; border-color: #059669; color: #064e3b; }
+#lec-explica[hidden] { display: none; }
+@media (min-width: 820px) { .lec-ronda { grid-template-columns: 3fr 2fr; } .is-ronda .lec-escena svg { max-height: 72dvh; } }

@@ -18,6 +18,7 @@
 
   let dlg, lec, st, pausa = false, anim = 0, auto = 0, audio = null, espera = 0;
   let cola = [], pos = 0, aciertos = 0;
+  let ronda = null, reloj = 0, pantalla = null;
 
   const $ = (id) => document.getElementById(id);
   const num = (c, v) => Number(v).toFixed(c.d || 0).replace('.', ',') + (c.u ? ' ' + c.u : '');
@@ -61,8 +62,13 @@
     dlg.setAttribute('aria-labelledby', 'lec-titulo');
     dlg.innerHTML = '<header class="lec-top"><h3 id="lec-titulo"></h3><button type="button" class="lec-x" onclick="estudioLeccionCerrar()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></header><div id="lec-cuerpo" class="lec-cuerpo"></div>';
     document.body.appendChild(dlg);
+    dlg.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; // sirve con un control de diapositivas
+      if (ronda && !ronda.fin && d) { e.preventDefault(); window.estudioRondaPaso(d); }
+    });
     dlg.addEventListener('close', () => {
       detener();
+      ronda = null;
       document.body.style.overflow = '';
       if (window.renderEstudio) window.renderEstudio();
       window.estudioLecTarjetas();
@@ -72,6 +78,8 @@
   function abrir(titulo) {
     ventana();
     detener();
+    ronda = null;
+    dlg.classList.remove('is-ronda');
     $('lec-titulo').textContent = titulo;
     if (!dlg.open) { dlg.showModal(); document.body.style.overflow = 'hidden'; }
     $('lec-cuerpo').scrollTop = 0;
@@ -80,17 +88,21 @@
   function detener() {
     pararAuto();
     callar();
+    clearInterval(reloj);
+    if (pantalla) { pantalla.release(); pantalla = null; }
   }
 
   window.estudioLeccionCerrar = () => dlg && dlg.close();
 
   /* ---------- Simulador ---------- */
 
+  const botonAudio = () => lec.sonido || lec.onda ? '<button type="button" id="lec-audio" onclick="estudioLecAudio()"><i class="fa-solid fa-volume-high"></i> Escuchar</button>' : '';
+  const inicial = () => Object.fromEntries(lec.controles.map((c) => [c.k, c.val]));
+
   window.estudioLeccion = function (id) {
     lec = L.find((l) => l.id === id);
     if (!lec) return;
-    st = {};
-    lec.controles.forEach((c) => { st[c.k] = c.val; });
+    st = inicial();
     pausa = quieto();
     abrir(lec.titulo);
     $('lec-cuerpo').innerHTML = `
@@ -98,7 +110,8 @@
       <div class="lec-barra">
         <button type="button" id="lec-pausa" onclick="estudioLecPausa()"></button>
         ${lec.auto ? '<button type="button" id="lec-auto" onclick="estudioLecAuto()"><i class="fa-solid fa-forward"></i> Recorrer</button>' : ''}
-        ${lec.sonido ? '<button type="button" id="lec-audio" onclick="estudioLecAudio()"><i class="fa-solid fa-volume-high"></i> Escuchar</button>' : ''}
+        ${botonAudio()}
+        <button type="button" onclick="estudioRonda()"><i class="fa-solid fa-users"></i> Modo ronda</button>
       </div>
       ${lec.presets ? `<div class="lec-chips" role="group" aria-label="Escenarios">${lec.presets.map((p, i) => `<button type="button" onclick="estudioLecPreset(${i})">${p[0]}</button>`).join('')}</div>` : ''}
       <div class="lec-controles">${lec.controles.map((c, i) => c.ops
@@ -117,7 +130,7 @@
     // Retraso negativo: al redibujar, la animación sigue donde iba en vez de reiniciarse
     svg.style.setProperty('--t0', -(performance.now() / 1000).toFixed(2) + 's');
     svg.innerHTML = lec.dibuja(st);
-    lec.controles.forEach((c, i) => {
+    if (!ronda) lec.controles.forEach((c, i) => {
       if (c.ops) c.ops.forEach((o, j) => $(`lec-o${i}-${j}`).setAttribute('aria-pressed', o[0] === st[c.k]));
       else {
         $('lec-c' + i).value = st[c.k];
@@ -189,6 +202,77 @@
     }, 9000 / ((c.max - c.min) / c.step));
   };
 
+  /* ---------- Modo ronda: recorre los escenarios solo y cierra con una pregunta para el grupo ---------- */
+
+  function escenarios() {
+    if (lec.presets) return lec.presets;
+    const c = lec.controles.find((x) => x.ops) || lec.controles.find((x) => x.k === lec.auto) || lec.controles[0];
+    if (c.ops) return c.ops.map((o) => [o[1], { [c.k]: o[0] }]);
+    return [0, .25, .5, .75, 1].map((p) => { const v = c.min + Math.round((c.max - c.min) * p / c.step) * c.step; return [num(c, v), { [c.k]: v }]; });
+  }
+
+  window.estudioRonda = function () {
+    const pasos = escenarios();
+    abrir(lec.titulo + ' · ronda');
+    dlg.classList.add('is-ronda');
+    ronda = { pasos, i: 0, t: 0, seg: Math.min(12, Math.max(6, 60 / pasos.length)) };
+    pausa = quieto();
+    // La pantalla del celular se apagaría a mitad de la explicación
+    if (navigator.wakeLock) { const r = ronda; navigator.wakeLock.request('screen').then((w) => { if (ronda === r && !r.fin && dlg.open) pantalla = w; else w.release(); }).catch(() => {}); }
+    $('lec-cuerpo').innerHTML = `
+      <div class="lec-avance"><i id="lec-reloj"></i></div>
+      <p class="lec-meta" id="lec-paso"></p>
+      <div class="lec-ronda"><div class="lec-escena"><svg id="lec-svg" viewBox="0 0 400 230" role="img"></svg></div><div id="lec-lee" class="lec-lee"></div></div>
+      <div class="lec-barra">
+        <button type="button" onclick="estudioRondaPaso(-1)" aria-label="Anterior"><i class="fa-solid fa-backward-step"></i></button>
+        <button type="button" id="lec-pausa" onclick="estudioLecPausa()"></button>
+        <button type="button" onclick="estudioRondaPaso(1)"><i class="fa-solid fa-forward-step"></i> Siguiente</button>
+        ${botonAudio()}
+      </div>`;
+    pintarPausa();
+    pintarRonda();
+    // Cuenta ticks y no la hora: con la app en segundo plano casi se detiene, en vez de saltarse escenarios sin que nadie los vea
+    reloj = setInterval(() => {
+      if (pausa) return;
+      ronda.t += .1;
+      $('lec-reloj').style.width = Math.min(100, 100 * (ronda.i + ronda.t / ronda.seg) / pasos.length) + '%';
+      if (ronda.t >= ronda.seg) window.estudioRondaPaso(1);
+    }, 100);
+  };
+
+  function pintarRonda() {
+    const p = ronda.pasos[ronda.i];
+    st = Object.assign(inicial(), p[1]);
+    $('lec-paso').textContent = `${ronda.i + 1} de ${ronda.pasos.length} · ${p[0]}`;
+    $('lec-reloj').style.width = 100 * ronda.i / ronda.pasos.length + '%';
+    pintar();
+    resonar();
+  }
+
+  window.estudioRondaPaso = function (d) {
+    if (!ronda || ronda.fin) return;
+    ronda.i = Math.max(0, ronda.i + d);
+    ronda.t = 0;
+    if (ronda.i < ronda.pasos.length) return pintarRonda();
+    ronda.fin = true;
+    detener();
+    const q = lec.quiz[Math.floor(Math.random() * lec.quiz.length)], orden = barajar(q[1].map((o, i) => i));
+    $('lec-cuerpo').innerHTML = `
+      <p class="lec-meta">Pregunta para el grupo</p>
+      <h4 class="lec-preg" id="lec-preg" tabindex="-1">${q[0]}</h4>
+      <ol class="lec-ronda-ops">${orden.map((i) => `<li data-i="${i}">${q[1][i]}</li>`).join('')}</ol>
+      <button type="button" class="lec-cta" onclick="estudioRondaRespuesta(this)">Ver la respuesta</button>
+      <div id="lec-explica" aria-live="polite" hidden><div class="lec-lee"><h4>${q[1][0]}</h4><p>${q[2]}</p></div>
+        <div class="lec-barra"><button type="button" onclick="estudioRonda()"><i class="fa-solid fa-rotate-left"></i> Repetir</button><button type="button" onclick="estudioLeccion('${lec.id}')"><i class="fa-solid fa-sliders"></i> Abrir la lección</button></div></div>`;
+    $('lec-preg').focus({ preventScroll: true });
+  };
+
+  window.estudioRondaRespuesta = function (btn) {
+    btn.remove();
+    document.querySelector('.lec-ronda-ops [data-i="0"]').classList.add('ok');
+    $('lec-explica').hidden = false;
+  };
+
   /* ---------- Sonido: un ciclo sintetizado con la misma envolvente del dibujo ---------- */
 
   /* Si ya suena, rehace el ciclo con el nuevo estado cuando el control se queda quieto */
@@ -218,7 +302,9 @@
       max = Math.max(max, Math.abs(y));
     }
     for (let i = 0; i < n; i++) {
-      const t = i / sr, e = lec.sonido(st, t);
+      const t = i / sr;
+      if (lec.onda) { d[i] = Math.max(-1, Math.min(1, lec.onda(st, t, ruido[i] / max))); continue; }
+      const e = lec.sonido(st, t);
       d[i] = Math.max(-1, Math.min(1, (e.s1 * Math.sin(2 * Math.PI * 62 * t) + e.s2 * Math.sin(2 * Math.PI * 88 * t) + e.clic * Math.sin(2 * Math.PI * 320 * t)) * .9 + (hz ? e.soplo * ruido[i] / max : 0)));
     }
     const src = audio.createBufferSource();
@@ -226,6 +312,7 @@
     src.loop = true;
     src.connect(audio.destination);
     src.start();
+    if (lec.onda) $('lec-svg').setCurrentTime(0); // el dibujo usa el mismo ciclo: arrancan juntos
     $('lec-audio').innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Silenciar';
   }
 
@@ -241,9 +328,9 @@
   window.estudioLecQuiz = () => empezar(preguntas().filter((p) => p.l === lec), lec.titulo + ' · prueba');
 
   /* Primero lo vencido, después lo nuevo y al final lo más próximo a vencer. Con ids, solo esas lecciones. */
-  window.estudioRepaso = function (ids) {
+  window.estudioRepaso = function (ids, titulo) {
     const ahora = Date.now(), peso = (p) => prog[p.id] ? prog[p.id].vence : ahora;
-    empezar(barajar(preguntas().filter((p) => !ids || ids.includes(p.l.id))).sort((x, y) => peso(x) - peso(y)).slice(0, 10), ids ? 'Repaso de cardiología' : 'Repaso del día');
+    empezar(barajar(preguntas().filter((p) => !ids || ids.includes(p.l.id))).sort((x, y) => peso(x) - peso(y)).slice(0, 10), titulo || 'Repaso del día');
   };
 
   function empezar(lista, titulo) {

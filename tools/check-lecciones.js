@@ -4,6 +4,7 @@ global.window = {};
 require('../js/estudio-data.js');
 require('../js/estudio-lecciones-data.js');
 require('../js/cardio-lecciones-data.js');
+require('../js/resp-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -24,6 +25,12 @@ for (const l of L) {
     const r = l.lee(s), todo = l.dibuja(s) + JSON.stringify(r);
     assert(r.t && r.n && r.f.length, l.id);
     assert(!/NaN|undefined|Infinity/.test(todo), l.id + ' ' + JSON.stringify(s));
+  }
+  // Un ciclo de audio: sin NaN ni saturación, y empieza y termina en silencio para repetirse sin chasquidos
+  if (l.onda) for (const [v] of l.controles[0].ops) {
+    const s = { ...base(l), [l.controles[0].k]: v }, T = l.ciclo(s), m = Array.from({ length: 48000 * T }, (_, i) => Math.abs(l.onda(s, i / 48000, i % 2 ? 1 : -1)));
+    assert(m.every((y) => y <= 1.3), l.id + ' audio ' + v);
+    assert(m[0] < .01 && m[m.length - 1] < .01, l.id + ' chasquido ' + v);
   }
   for (const [q, o, e] of l.quiz) assert(q && e && o.length === 4 && new Set(o).size === 4, l.id + ': ' + q);
 }
@@ -46,7 +53,7 @@ assert.deepStrictEqual([14, 15, 30, 31, 40, 41].map(h), ['Clase I', 'Clase II', 
 const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
 const enlaces = [...html.matchAll(/data-lecciones="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
 for (const id of enlaces) assert(lec(id), 'lección inexistente: ' + id);
-for (const l of L.filter((x) => x.area === 'cardio')) assert(enlaces.includes(l.id), 'sin enlace en Cardiología: ' + l.id);
+for (const l of L.filter((x) => x.area === 'cardio' || x.area === 'respiratorio')) assert(enlaces.includes(l.id), 'sin enlace en su módulo: ' + l.id);
 
 const pv = (o) => lec('bucle-pv').lee({ vtd: 120, con: 2.8, post: 1.7, rig: 'normal', ...o });
 assert.strictEqual(pv({}).t, 'Bomba eficiente');
@@ -63,6 +70,10 @@ assert.strictEqual(val(iv({}), 'QTc Bazett'), '400 ms');
 assert(/torsades/.test(iv({ qt: 500 }).n));
 const eje = (a) => lec('ecg-eje').lee({ a }).t;
 assert.deepStrictEqual([-30, 90, -35, 95, -95].map(eje), ['Eje normal', 'Eje normal', 'Desviación a la izquierda', 'Desviación a la derecha', 'Eje extremo']);
+const vm = (o) => lec('ventilador').lee({ ...base(lec('ventilador')), ...o });
+assert.strictEqual(vm({}).t, 'Presiones seguras');
+assert.strictEqual(val(vm({}), 'Meseta'), '13 cmH₂O');
+assert.deepStrictEqual(lec('ventilador').presets.map((p) => vm(p[1]).t), ['Presiones seguras', 'Pulmón sobredistendido', 'Presiones seguras', 'Atrapa aire', 'Resistencia alta']);
 const iam = (h, icp) => lec('sca-tiempo').lee({ h, icp }).t;
 assert.deepStrictEqual([iam(2, 120), iam(2, 130), iam(13, 60)], ['Lleva a ICP primaria', 'Fibrinólisis y traslado', 'Más de 12 horas']);
 
