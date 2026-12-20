@@ -7,12 +7,8 @@
 (function () {
   'use strict';
 
-  const { clamp, txt, coma, curva, rejilla } = window.ESTUDIO_LEC_UTIL;
+  const { clamp, txt, coma, curva, rejilla, correr, anima, transforma } = window.ESTUDIO_LEC_UTIL;
   const TAU = 2 * Math.PI;
-  /* SMIL en todo: el trazado y el tórax comparten reloj y no se desfasan */
-  const correr = (contenido, ancho, seg) => `<g><animateTransform attributeName="transform" type="translate" from="0 0" to="-${ancho} 0" dur="${seg}s" repeatCount="indefinite"/>${contenido}</g>`;
-  const anima = (atr, vals, seg) => `<animate attributeName="${atr}" values="${vals}" dur="${seg}s" repeatCount="indefinite"/>`;
-  const transforma = (tipo, vals, seg) => `<animateTransform attributeName="transform" type="${tipo}" values="${vals}" dur="${seg}s" repeatCount="indefinite"/>`;
   const en = (x, y, c, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${c}</g>`;
 
   /* Pulmón con el hilio en (0,0); el izquierdo del paciente es el espejo */

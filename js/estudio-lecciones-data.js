@@ -44,7 +44,11 @@
     return s;
   };
 
-  window.ESTUDIO_LEC_UTIL = { clamp, gauss, txt, coma, curva, monitor, rejilla };
+  /* SMIL en todo: el trazado y el tórax comparten reloj y no se desfasan */
+  const correr = (contenido, ancho, seg) => `<g><animateTransform attributeName="transform" type="translate" from="0 0" to="-${ancho} 0" dur="${seg}s" repeatCount="indefinite"/>${contenido}</g>`;
+  const anima = (atr, vals, seg) => `<animate attributeName="${atr}" values="${vals}" dur="${seg}s" repeatCount="indefinite"/>`;
+  const transforma = (tipo, vals, seg) => `<animateTransform attributeName="transform" type="${tipo}" values="${vals}" dur="${seg}s" repeatCount="indefinite"/>`;
+  window.ESTUDIO_LEC_UTIL = { clamp, gauss, txt, coma, curva, monitor, rejilla, correr, anima, transforma };
 
   /* ---------- Potasio y ECG ---------- */
   const ecgK = (k, t) => {
