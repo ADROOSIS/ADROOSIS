@@ -7901,6 +7901,7 @@ function switchTab(tabId) {
             if (tabId === 'hc') hcOpen();
             if (tabId === 'infectologia') switchInfectoSubTab('sindrome');
             if (tabId === 'cardiologia') switchCardioSubTab('ecg');
+            if (tabId === 'respiratorio') window.estudioLecTarjetas();
             if (tabId === 'dengue') switchDengueSubTab('dengue');
             if (tabId === 'pediatria') {
                 switchPedSubTab('crecimiento');

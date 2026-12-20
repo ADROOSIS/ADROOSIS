@@ -9,6 +9,7 @@ window.ESTUDIO_META = {
 window.ESTUDIO_AREAS = [
   { "id": "interna", "label": "Medicina Interna", "icon": "fa-stethoscope", "color": "#0d9488", "folder": "Interna", "desc": "Adulto hospitalizado y urgencias" },
   { "id": "cardio", "label": "Cardiología", "icon": "fa-heart-pulse", "color": "#dc2626", "folder": "Cardiologia", "desc": "ECG, arritmias, falla e infarto" },
+  { "id": "respiratorio", "label": "Respiratorio", "icon": "fa-lungs", "color": "#0891b2", "folder": "Respiratorio", "desc": "Ruidos, patrones y ventilador" },
   { "id": "pediatria", "label": "Pediatría", "icon": "fa-baby", "color": "#0284c7", "folder": "Pediatria", "desc": "Niños y adolescentes" },
   { "id": "cirugia", "label": "Cirugía", "icon": "fa-scissors", "color": "#d97706", "folder": "Cirugia", "desc": "Técnicas y preoperatorio" },
   { "id": "gineco", "label": "Ginecología y Obstetricia", "icon": "fa-person-pregnant", "color": "#e11d48", "folder": "Ginecologia", "desc": "Salud femenina y embarazo" },
