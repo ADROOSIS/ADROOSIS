@@ -70,7 +70,7 @@ assert.strictEqual(val(iv({}), 'QTc Bazett'), '400 ms');
 assert(/torsades/.test(iv({ qt: 500 }).n));
 const eje = (a) => lec('ecg-eje').lee({ a }).t;
 assert.deepStrictEqual([-30, 90, -35, 95, -95].map(eje), ['Eje normal', 'Eje normal', 'Desviación a la izquierda', 'Desviación a la derecha', 'Eje extremo']);
-const vm = (o) => lec('ventilador').lee({ p: 'normal', vt: 420, peep: 5, fr: 14, ...o });
+const vm = (o) => lec('ventilador').lee({ ...base(lec('ventilador')), ...o });
 assert.strictEqual(vm({}).t, 'Presiones seguras');
 assert.strictEqual(val(vm({}), 'Meseta'), '13 cmH₂O');
 assert.deepStrictEqual(lec('ventilador').presets.map((p) => vm(p[1]).t), ['Presiones seguras', 'Pulmón sobredistendido', 'Presiones seguras', 'Atrapa aire', 'Resistencia alta']);

@@ -135,6 +135,7 @@
     const k = Math.exp(-te / tau), dist = s.vt / C, auto = dist * k / (1 - k), meseta = s.peep + auto + dist;
     return { C, R, ciclo, ti, te, tau, auto, dist, meseta, pico: meseta + R * FLUJO, kg: s.vt / PESO };
   };
+  // Presión en la vía aérea, no en el alvéolo: al abrir la válvula cae a PEEP enseguida. Por eso la auto-PEEP no se ve aquí, sino en el flujo
   const presion = (v, s, t) => t < v.ti ? s.peep + v.auto + v.R * FLUJO + 1000 * FLUJO * t / v.C : t < v.ti + PAUSA ? v.meseta : s.peep + (v.meseta - s.peep) * Math.exp(-(t - v.ti - PAUSA) / .09);
   const flujo = (v, s, t) => t < v.ti ? FLUJO : t < v.ti + PAUSA ? 0 : -(v.meseta - s.peep) / v.R * Math.exp(-(t - v.ti - PAUSA) / v.tau);
 

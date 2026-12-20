@@ -218,7 +218,7 @@
     ronda = { pasos, i: 0, t: 0, seg: Math.min(12, Math.max(6, 60 / pasos.length)) };
     pausa = quieto();
     // La pantalla del celular se apagaría a mitad de la explicación
-    if (navigator.wakeLock) { const r = ronda; navigator.wakeLock.request('screen').then((w) => { if (ronda === r && dlg.open) pantalla = w; else w.release(); }).catch(() => {}); }
+    if (navigator.wakeLock) { const r = ronda; navigator.wakeLock.request('screen').then((w) => { if (ronda === r && !r.fin && dlg.open) pantalla = w; else w.release(); }).catch(() => {}); }
     $('lec-cuerpo').innerHTML = `
       <div class="lec-avance"><i id="lec-reloj"></i></div>
       <p class="lec-meta" id="lec-paso"></p>
@@ -231,6 +231,7 @@
       </div>`;
     pintarPausa();
     pintarRonda();
+    // Cuenta ticks y no la hora: con la app en segundo plano casi se detiene, en vez de saltarse escenarios sin que nadie los vea
     reloj = setInterval(() => {
       if (pausa) return;
       ronda.t += .1;
