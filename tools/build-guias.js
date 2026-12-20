@@ -11,6 +11,7 @@
  *   guias/triadas/index.html + una página por tríada
  *   guias/vademecum/index.html + una página por medicamento
  *   guias/semiologia/index.html + una página por síndrome
+ *   guias/algoritmos/ y guias/calculadoras/ (lista en tools/guias-publicas.js)
  *   sitemap.xml
  */
 
@@ -43,6 +44,8 @@ function read(name) {
 const triadsRaw = read('triadsDatabase');
 const drugsRaw = require('./vademecum')();
 const semioRaw = read('semiologiaData');
+const app = require('./app-datos');
+const PUBLICOS = require('./guias-publicas');
 
 /* ------------------------------------------------------------- utilidades */
 
@@ -207,6 +210,8 @@ function layout(opts) {
       <a href="${opts.rel}/guias/triadas/">Tríadas</a>
       <a href="${opts.rel}/guias/vademecum/">Vademécum</a>
       <a href="${opts.rel}/guias/semiologia/">Semiología</a>
+      <a href="${opts.rel}/guias/algoritmos/">Algoritmos</a>
+      <a href="${opts.rel}/guias/calculadoras/">Calculadoras</a>
       <a class="app" href="${opts.rel}/index.html">Abrir app</a>
     </nav>
   </div>
@@ -225,6 +230,8 @@ ${opts.body}
       <a href="${opts.rel}/guias/triadas/">Tríadas clínicas</a>
       <a href="${opts.rel}/guias/vademecum/">Vademécum</a>
       <a href="${opts.rel}/guias/semiologia/">Semiología</a>
+      <a href="${opts.rel}/guias/algoritmos/">Algoritmos</a>
+      <a href="${opts.rel}/guias/calculadoras/">Calculadoras</a>
     </div>
   </div>
 </footer>
@@ -263,11 +270,14 @@ function cleanDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+// El menú y el pie cambian en todas las páginas a la vez: solo cuenta el contenido.
+const contenido = (h) => h.slice(h.indexOf('<main'), h.indexOf('</main>'));
+
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const antes = previas.get(file) || '';
   const fecha = (antes.match(/"dateModified":"([\d-]+)"/) || [])[1];
-  const final = fecha && content.split(FECHA).join(fecha) === antes ? fecha : TODAY;
+  const final = fecha && contenido(content) === contenido(antes) ? fecha : TODAY;
   fechas.set(file, final);
   fs.writeFileSync(file, content.split(FECHA).join(final), 'utf8');
 }
@@ -728,13 +738,218 @@ const semioIndex = indexPage({
 });
 write(path.join(OUT, 'semiologia', 'index.html'), semioIndex);
 
+/* ------------------------------------------------------------ algoritmos */
+
+const POB = { adulto: 'Adulto', pediatrico: 'Niño', gestante: 'Gestante' };
+const EJEMPLO_KG = { adulto: 70, pediatrico: 20, gestante: 70 };
+
+// Sepsis y preeclampsia usan en la app el motor en vivo, con otra estructura.
+function desdeVivo(v) {
+  const nodos = {};
+  for (const n of v.nodes) {
+    nodos[n.id] = {
+      tipo: n.tipo, tono: n.crit ? 'crit' : n.tono, corto: n.title, t: '', det: n.bullets,
+      opts: n.opts && n.opts.map((o) => ({ t: o.label, to: o.to })),
+      dosis: n.dose && [{ n: n.dose.label, f: () => n.dose.text }],
+    };
+  }
+  return { ...v, nodos, notas: Object.values(v.notes || {}) };
+}
+
+const algoPages = assignSlugs(
+  PUBLICOS.ALGORITMOS.map((id) => {
+    if (app.vivos[id]) return desdeVivo(app.vivos[id]);
+    return app.algoritmos.find((a) => a.id === id);
+  }),
+  (item) => item.titulo
+);
+
+const rico = (v) => txt(v).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+function dosisHtml(d, pobs) {
+  const filas = pobs.map((p) => {
+    const kg = EJEMPLO_KG[p];
+    const general = d.f(NaN, p);
+    const texto = d.f(kg, p).replace(/^(\S+) - \1 /, '$1 ');
+    const etiqueta = general === texto ? POB[p] : `${POB[p]}, ejemplo de ${kg} kg`;
+    return `<li><strong>${etiqueta}:</strong> ${txt(texto)}</li>`;
+  });
+  return `<div class="callout"><strong>${txt(d.n)}</strong><ul>${filas.join('')}</ul>${d.nota ? `<p class="nota">${txt(d.nota)}</p>` : ''}</div>`;
+}
+
+function pasoHtml(id, n, num, alg) {
+  const listas = Array.isArray(n.det) ? [['', n.det]] : Object.entries(n.det || {}).map(([p, l]) => [POB[p], l]);
+  const det = listas.map(([p, l]) => `${p ? `<h4>${p}</h4>` : ''}<ul>${l.map((x) => `<li>${rico(x)}</li>`).join('')}</ul>`).join('');
+  const farmacos = (n.links || []).map((l) => drugPages.find((d) => d.item.name === l.drug)).filter(Boolean);
+  const sigue = n.opts || (n.sig ? [{ t: 'Continúa', to: n.sig }] : []);
+  return `<section id="${id}">
+  <h3>${num}. ${txt(n.corto)}</h3>
+  ${n.t ? `<p><strong>${txt(n.t)}</strong></p>` : ''}
+  ${det}
+  ${(n.dosis || []).map((d) => dosisHtml(d, alg.pob)).join('\n')}
+  ${farmacos.length ? `<p>Ficha completa: ${farmacos.map((d) => `<a href="../vademecum/${d.slug}.html">${txt(d.item.name)}</a>`).join(' · ')}</p>` : ''}
+  ${sigue.length ? `<ul class="card-list">${sigue.map((o) => `<li><a href="#${o.to}"><strong>${txt(o.t)}</strong><span>${alg.nodos[o.to].orden}. ${txt(alg.nodos[o.to].corto)}</span></a></li>`).join('')}</ul>` : ''}
+</section>`;
+}
+
+/* Página de algoritmo o calculadora: mismos metadatos que el resto de las guías. */
+function paginaGuia({ carpeta, seccion, slug, nombre, title, description, body }) {
+  const canonical = `${SITE}/guias/${carpeta}/${slug}.html`;
+  const file = path.join(OUT, carpeta, slug + '.html');
+  write(file, layout({
+    title, description, canonical, rel: '../..', cssHref: '../guia.css', fechada: true,
+    crumbs: crumbs('../..', carpeta, seccion, nombre),
+    body,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'MedicalWebPage', name: title, headline: title, description, url: canonical, inLanguage: 'es',
+          isPartOf: { '@type': 'WebSite', name: 'Adroosis', url: SITE + '/' },
+          author: { '@type': 'Organization', name: AUTOR, url: SITE + '/' },
+          publisher: { '@type': 'Organization', name: 'Adroosis', url: SITE + '/' },
+          dateModified: FECHA,
+        },
+        breadcrumbLd([
+          { name: seccion, url: `${SITE}/guias/${carpeta}/` },
+          { name: nombre, url: canonical },
+        ]),
+      ],
+    },
+  }));
+  return { canonical, file };
+}
+
+cleanDir(path.join(OUT, 'algoritmos'));
+const algoFiles = algoPages.map(({ item, slug }) => {
+  const pasos = Object.entries(item.nodos);
+  pasos.forEach(([, n], i) => { n.orden = i + 1; });
+  return paginaGuia({
+    carpeta: 'algoritmos', seccion: 'Algoritmos', slug, nombre: item.titulo,
+    title: `${item.titulo}: algoritmo paso a paso`,
+    description: truncate(`${item.titulo}: algoritmo de manejo con decisiones, conductas y dosis. ${item.alcance}`, 155),
+    body: `
+<article class="page">
+  <div class="meta"><span class="chip brand">${esc(item.area)}</span>${item.pob.map((p) => `<span class="chip">${POB[p]}</span>`).join('')}</div>
+  <h1>${esc(item.titulo)}: algoritmo paso a paso</h1>
+  <p class="lead">Algoritmo de ${pasos.length} pasos para la consulta y la urgencia. En la app se recorre de forma interactiva${item.peso ? ' y calcula las dosis según el peso' : ''}, también sin conexión.</p>
+  <p><a class="cta" href="../../index.html?abrir=algoritmos&amp;q=${item.id}">Abrir el algoritmo en la app</a></p>
+
+  <h2>Pasos del algoritmo</h2>
+  ${pasos.map(([id, n]) => pasoHtml(id, n, n.orden, item)).join('\n')}
+  ${(item.notas || []).length ? `<h2>Notas</h2>${item.notas.map((n) => `<h3>${txt(n.title)}</h3><p>${rico(n.body)}</p>`).join('')}` : ''}
+
+  <h2>Fuente y alcance</h2>
+  <p class="nota">Fuente: <a href="${esc(item.fuente.url)}" rel="noopener">${txt(item.fuente.t)}</a> · revisado ${txt(item.revisado)}. Alcance de la revisión: ${txt(item.alcance)}</p>
+  <div class="callout warn"><strong>Seguridad clínica:</strong> confirma las dosis antes de administrar. Este algoritmo no sustituye el protocolo de tu institución ni el juicio clínico.</div>
+
+  <p style="margin-top:22px"><a class="cta ghost" href="./">Todos los algoritmos</a></p>
+</article>`,
+  });
+});
+
+const algoIndexTitle = `Algoritmos de urgencias: ${algoPages.length} guías paso a paso`;
+write(path.join(OUT, 'algoritmos', 'index.html'), indexPage({
+  folder: 'algoritmos',
+  sectionName: 'Algoritmos',
+  title: algoIndexTitle,
+  description: truncate(`Algoritmos de manejo con decisiones y dosis: ${algoPages.map((e) => e.item.titulo.split(/ [(y]/)[0].toLowerCase()).join(', ')}.`, 155),
+  intro: `<strong>${algoPages.length} algoritmos</strong> de urgencias para internos y médicos rurales, con decisiones, conductas, dosis y fuente.`,
+  countLabel: `${algoPages.length} algoritmos`,
+  groups: groupBy(algoPages, (item) => item.area),
+  labelFor: (key) => key,
+  itemHtml: (entry) => `<li><a href="./${entry.slug}.html"><strong>${txt(entry.item.titulo)}</strong><span>${txt(entry.item.fuente.t)}</span></a></li>`,
+}));
+
+/* ---------------------------------------------------------- calculadoras */
+
+const CALC_CATS = { neuro: 'Neurológico', urgencias: 'Urgencias', cardio: 'Cardiovascular', gastro: 'Gastrointestinal', metabolico: 'Metabólico' };
+const calcPages = Object.entries(PUBLICOS.CALCULADORAS).map(([id, cfg]) => ({
+  slug: cfg.slug,
+  item: { ...app.calculadoras.find((c) => c.id === id), ...cfg },
+}));
+
+/* Agrupa los resultados de la app por interpretación: rango de puntaje, texto propio y texto común. */
+function interpretacion(calc) {
+  const grupos = new Map();
+  for (const lineas of app.ejecutar(calc, calc.fijos)) {
+    const utiles = lineas.filter((l) => !/^(Componentes:|Resultados$|CHA₂DS₂-VASc:)/.test(l));
+    const m = utiles[0].match(/: (-?\d+)(?: ?\/ ?\d+)?/);
+    const resto = utiles.map((l, i) => (i ? l : l.replace(/^.*?: -?\d+(?: ?\/ ?\d+)?(?: puntos)?(?: — )?/, ''))).filter(Boolean);
+    const g = grupos.get(resto.join('|')) || { resto, min: Infinity, max: -Infinity };
+    if (m) { g.min = Math.min(g.min, m[1]); g.max = Math.max(g.max, m[1]); }
+    grupos.set(resto.join('|'), g);
+  }
+  const filas = [...grupos.values()].sort((a, b) => a.min - b.min);
+  const comunes = filas[0].resto.filter((l) => filas.every((f) => f.resto.includes(l)));
+  return { filas: filas.map((f) => ({ ...f, resto: f.resto.filter((l) => !comunes.includes(l)) })), comunes };
+}
+
+const rango = (f) => (f.min === f.max ? String(f.min) : `${f.min} a ${f.max}`).replace(/-/g, '−');
+
+cleanDir(path.join(OUT, 'calculadoras'));
+const calcFiles = calcPages.map(({ item, slug }) => {
+  const { filas, comunes } = interpretacion(item);
+  const conPuntos = Number.isFinite(filas[0].min);
+  const criterios = app.criterios(item).map((c) => `<li>${c.ops ? `<strong>${txt(c.t)}:</strong> ${c.ops.map(txt).join(' · ')}` : txt(c.t)}</li>`)
+    .concat((item.extra || []).map((x) => `<li>${txt(x)}</li>`));
+  const related = calcPages.filter((e) => e.slug !== slug && e.item.cat === item.cat).slice(0, 6)
+    .map((e) => `<li><a href="./${e.slug}.html"><strong>${txt(e.item.titulo)}</strong><span>${txt(e.item.desc)}</span></a></li>`);
+  return paginaGuia({
+    carpeta: 'calculadoras', seccion: 'Calculadoras', slug, nombre: item.titulo,
+    title: `${item.titulo}: calculadora, criterios e interpretación`,
+    description: truncate(`${item.titulo}: criterios, puntaje e interpretación. ${item.desc} Calculadora gratis que funciona sin conexión.`, 155),
+    body: `
+<article class="page">
+  <div class="meta"><span class="chip brand">${esc(CALC_CATS[item.cat])}</span><span class="chip">Calculadora</span></div>
+  <h1>${esc(item.titulo)}: criterios e interpretación</h1>
+  <p class="lead">${txt(item.desc)}</p>
+  <p><a class="cta" href="../../index.html?abrir=calculadoras&amp;q=${item.id}">Calcular en la app</a></p>
+
+  <h2>Criterios</h2>
+  <ul>${criterios.join('')}</ul>
+
+  <h2>${item.tabla || 'Interpretación'}</h2>
+  <table>
+    <tbody>
+${filas.map((f) => conPuntos
+    ? `<tr><th>${rango(f)}${f.min === f.max && Math.abs(f.min) === 1 ? ' punto' : ' puntos'}</th><td>${f.resto.map(txt).join('<br>')}</td></tr>`
+    : `<tr><td>${f.resto.map(txt).join('<br>')}</td></tr>`).join('\n')}
+    </tbody>
+  </table>
+  ${item.nota ? `<p>${txt(item.nota)}</p>` : ''}
+  ${comunes.length ? `<div class="callout">${comunes.map((l) => `<p>${txt(l)}</p>`).join('')}</div>` : ''}
+
+  <h2>Fuente</h2>
+  <p class="nota">Referencia: <a href="${esc(item.ref.url)}" rel="noopener">${txt(item.ref.t)}</a>. Las conductas se adaptan al contexto: sigue la guía vigente y el protocolo de tu institución.</p>
+
+  ${related.length ? `<h2>Calculadoras relacionadas</h2><ul class="card-list">${related.join('')}</ul>` : ''}
+  <p style="margin-top:22px"><a class="cta ghost" href="./">Todas las calculadoras</a></p>
+</article>`,
+  });
+});
+
+write(path.join(OUT, 'calculadoras', 'index.html'), indexPage({
+  folder: 'calculadoras',
+  sectionName: 'Calculadoras',
+  title: `Calculadoras y escalas médicas: ${calcPages.length} guías de uso`,
+  description: 'Glasgow, Apgar, CURB-65, CHA₂DS₂-VASc, Child-Pugh, Alvarado, Wells, FINDRISC y más: criterios, puntaje e interpretación, con calculadora gratis.',
+  intro: `Criterios, puntaje e interpretación de <strong>${calcPages.length} escalas clínicas</strong>. La app incluye ${app.calculadoras.length} calculadoras y funciona sin conexión.`,
+  countLabel: `${calcPages.length} calculadoras`,
+  groups: groupBy(calcPages, (item) => item.cat),
+  labelFor: (key) => CALC_CATS[key],
+  itemHtml: (entry) => `<li><a href="./${entry.slug}.html"><strong>${txt(entry.item.titulo)}</strong><span>${txt(entry.item.desc)}</span></a></li>`,
+}));
+
 /* ------------------------------------------------------------------- hub */
+
+const TOTAL = [triadPages, drugPages, semioPages, algoPages, calcPages].reduce((n, l) => n + l.length, 0);
 
 const hubBody = `
 <article class="page">
-  <div class="meta"><span class="chip brand">Biblioteca clínica</span><span class="chip">${triadPages.length + drugPages.length + semioPages.length} guías</span></div>
+  <div class="meta"><span class="chip brand">Biblioteca clínica</span><span class="chip">${TOTAL} guías</span></div>
   <h1>Guías clínicas de Adroosis</h1>
-  <p class="lead">Una biblioteca de consulta rápida construida a partir del contenido de la app: tríadas clásicas, fichas de medicamentos y semiología con banderas rojas. Cada guía tiene su propia página y enlaza directamente con la herramienta interactiva.</p>
+  <p class="lead">Una biblioteca de consulta rápida construida a partir del contenido de la app: tríadas clásicas, fichas de medicamentos, semiología con banderas rojas, algoritmos de urgencias y calculadoras. Cada guía tiene su propia página y enlaza directamente con la herramienta interactiva.</p>
 
   <div class="cards">
     <div class="card">
@@ -754,6 +969,18 @@ const hubBody = `
       <h3>Semiología</h3>
       <p>Qué explorar en cada síndrome, hallazgos clave y banderas rojas.</p>
       <a class="cta ghost" href="./semiologia/">Explorar semiología</a>
+    </div>
+    <div class="card">
+      <span class="count">${algoPages.length} guías</span>
+      <h3>Algoritmos</h3>
+      <p>Urgencias paso a paso: decisiones, conductas y dosis con su fuente.</p>
+      <a class="cta ghost" href="./algoritmos/">Explorar algoritmos</a>
+    </div>
+    <div class="card">
+      <span class="count">${calcPages.length} guías</span>
+      <h3>Calculadoras</h3>
+      <p>Criterios, puntaje e interpretación de las escalas más usadas.</p>
+      <a class="cta ghost" href="./calculadoras/">Explorar calculadoras</a>
     </div>
   </div>
 
@@ -778,8 +1005,8 @@ const hubBody = `
 </article>`;
 
 const hub = layout({
-  title: 'Guías clínicas: tríadas, vademécum y semiología',
-  description: `Biblioteca de ${triadPages.length + drugPages.length + semioPages.length} guías clínicas: tríadas clásicas, fichas de medicamentos con dosis y semiología con banderas rojas.`,
+  title: 'Guías clínicas: vademécum, algoritmos, calculadoras y semiología',
+  description: `Biblioteca de ${TOTAL} guías clínicas: fichas de medicamentos con dosis, algoritmos de urgencias, calculadoras, tríadas y semiología.`,
   canonical: `${SITE}/guias/`,
   rel: '..',
   cssHref: './guia.css',
@@ -809,6 +1036,10 @@ const urls = [
   { loc: `${SITE}/guias/triadas/`, priority: '0.8' },
   { loc: `${SITE}/guias/vademecum/`, priority: '0.8' },
   { loc: `${SITE}/guias/semiologia/`, priority: '0.8' },
+  { loc: `${SITE}/guias/algoritmos/`, priority: '0.8' },
+  { loc: `${SITE}/guias/calculadoras/`, priority: '0.8' },
+  ...algoFiles.map((row) => ({ loc: row.canonical, priority: '0.7', fecha: fechas.get(row.file) })),
+  ...calcFiles.map((row) => ({ loc: row.canonical, priority: '0.7', fecha: fechas.get(row.file) })),
   ...triadFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
   ...drugFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
   ...semioFiles.map((row) => ({ loc: row.canonical, priority: '0.6', fecha: fechas.get(row.file) })),
@@ -834,5 +1065,7 @@ console.log('Guías generadas:');
 console.log('  tríadas:', triadFiles.length);
 console.log('  vademécum:', drugFiles.length);
 console.log('  semiología:', semioFiles.length);
-console.log('  total páginas:', triadFiles.length + drugFiles.length + semioFiles.length + 4);
+console.log('  algoritmos:', algoFiles.length);
+console.log('  calculadoras:', calcFiles.length);
+console.log('  total páginas:', TOTAL + 6);
 console.log('  sitemap URLs:', urls.length);

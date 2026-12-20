@@ -1,0 +1,39 @@
+// Wells TEP, NEWS2 (RCP 2017) y rutas de rabia y ofidismo. Uso: node tools/check-escalas.js
+const assert = require('assert');
+const app = require('./app-datos');
+const corre = (id, fijos) => app.ejecutar(app.calculadoras.find((c) => c.id === id), fijos).map((l) => l.join(' '));
+
+const N = { 'news2-fr': ['0'], 'news2-sat': ['0'], 'news2-o2': ['0'], 'news2-t': ['0'], 'news2-pas': ['0'], 'news2-fc': ['0'], 'news2-avpu': ['0'] };
+const news = (o) => corre('news2', { ...N, ...Object.fromEntries(Object.entries(o).map(([k, v]) => ['news2-' + k, [v]])) })[0];
+assert.match(news({}), /: 0 pts — Riesgo BAJO —/);
+assert.match(news({ o2: '2' }), /: 2 pts — Riesgo BAJO —/);
+assert.match(news({ avpu: '3' }), /: 3 pts — Riesgo BAJO-MEDIO/);
+assert.match(news({ o2: '2', fr: '2' }), /: 4 pts — Riesgo BAJO —/);
+assert.match(news({ o2: '2', fr: '3' }), /: 5 pts — Riesgo MEDIO/);
+assert.match(news({ o2: '2', fr: '3', sat: '2' }), /: 7 pts — Riesgo ALTO/);
+
+const opciones = Object.fromEntries(app.calculadoras.find((c) => c.id === 'news2').body.split('<select id="news2-').slice(1)
+  .map((s) => [s.slice(0, s.indexOf('"')), [...s.split('</select>')[0].matchAll(/value="(\d)">([^<]*)/g)].map((m) => { assert(m[2].endsWith(`(${m[1]})`), m[2]); return m[2]; })]));
+assert.deepStrictEqual(opciones.fr, ['12-20 (0)', '9-11 (1)', '21-24 (2)', '≤ 8 o ≥ 25 (3)']);
+assert.deepStrictEqual(opciones.t, ['36.1-38.0 (0)', '35.1-36.0 o 38.1-39.0 (1)', '≥ 39.1 (2)', '≤ 35.0 (3)']);
+assert.deepStrictEqual(opciones.pas, ['111-219 (0)', '101-110 (1)', '91-100 (2)', '≤ 90 o ≥ 220 (3)']);
+assert.deepStrictEqual(opciones.fc, ['51-90 (0)', '41-50 o 91-110 (1)', '111-130 (2)', '≤ 40 o ≥ 131 (3)']);
+assert.strictEqual(opciones.sat.length, 8);
+
+for (const [id, p] of [['wells-tep', 'wtep'], ['wells-pe', 'wpe']]) {
+  const todas = corre(id, {});
+  assert.strictEqual(todas.length, 128);
+  assert(todas.some((t) => t.includes(': 12.5 pts')), id + ': el máximo debe ser 12.5');
+  const solo = (...si) => corre(id, Object.fromEntries(['tvp', 'alt', 'fc', 'inm', 'prev', 'hem', 'can'].map((k) => [`${p}-${k}`, [si.includes(k)]])))[0];
+  assert.match(solo('prev'), /: 1.5 pts — TEP improbable/);
+  assert.match(solo('alt', 'can'), /: 4 pts — TEP improbable/);
+  assert.match(solo('alt', 'prev'), /: 4.5 pts — TEP probable/);
+}
+// Murciélago siempre con inmunoglobulina; laquésico nunca con las dosis del botrópico
+const nodos = (id) => app.algoritmos.find((a) => a.id === id).nodos;
+const destino = (n, texto) => n.opts.find((o) => o.t.toLowerCase().includes(texto)).to;
+assert.strictEqual(destino(nodos('rabia_tetanos').animal2, 'murciélago'), 'v3');
+assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3');
+assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
+assert(!nodos('ofidismo').lachesis.dosis);
+console.log('OK: NEWS2, Wells para TEP, rabia y ofidismo');

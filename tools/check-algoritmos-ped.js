@@ -45,3 +45,7 @@ assert.ok(ids.length > 20);
 assert.deepStrictEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'algoritmos con id repetido');
 
 console.log('OK: dosis pediátricas de paro, asma y cetoacidosis');
+
+// Adulto: potasio según ADA/EASD 2024 y atropina según AHA 2025
+empieza(dosis('cetoacidosis', 'reanimar', 'Potasio', 70, 'adulto'), 'K⁺ < 3.5: 10 mEq/h IV y sin insulina');
+assert.strictEqual(dosis('arritmias', 'bradi_trat', 'Atropina', 70, 'adulto'), '1 mg IV en bolo');

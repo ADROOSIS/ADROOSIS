@@ -2694,46 +2694,60 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                 <div><label class="block font-medium text-slate-500 mb-0.5">FR (rpm):</label>
                     <select id="news2-fr" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                         <option value="0">12-20 (0)</option>
-                        <option value="1">< 12 o 21-24 (1)</option>
-                        <option value="2">9-11 o 25-30 (2)</option>
-                        <option value="3">< 9 o > 30 (3)</option>
+                        <option value="1">9-11 (1)</option>
+                        <option value="2">21-24 (2)</option>
+                        <option value="3">≤ 8 o ≥ 25 (3)</option>
                     </select></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">SatO₂ (%):</label>
                     <select id="news2-sat" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">≥ 96 (0)</option>
-                        <option value="1">94-95 (1)</option>
-                        <option value="2">92-93 (2)</option>
-                        <option value="3">< 92 (3)</option>
+                        <optgroup label="Escala 1 (habitual)">
+                            <option value="0">≥ 96 (0)</option>
+                            <option value="1">94-95 (1)</option>
+                            <option value="2">92-93 (2)</option>
+                            <option value="3">≤ 91 (3)</option>
+                        </optgroup>
+                        <optgroup label="Escala 2 (hipercapnia, meta 88-92)">
+                            <option value="0">88-92, o ≥ 93 con aire (0)</option>
+                            <option value="1">86-87, o 93-94 con O₂ (1)</option>
+                            <option value="2">84-85, o 95-96 con O₂ (2)</option>
+                            <option value="3">≤ 83, o ≥ 97 con O₂ (3)</option>
+                        </optgroup>
+                    </select></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Aire u oxígeno:</label>
+                    <select id="news2-o2" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
+                        <option value="0">Aire ambiente (0)</option>
+                        <option value="2">Oxígeno suplementario (2)</option>
                     </select></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">Temp (°C):</label>
                     <select id="news2-t" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                         <option value="0">36.1-38.0 (0)</option>
                         <option value="1">35.1-36.0 o 38.1-39.0 (1)</option>
-                        <option value="2">< 35.1 o > 39.0 (2)</option>
+                        <option value="2">≥ 39.1 (2)</option>
+                        <option value="3">≤ 35.0 (3)</option>
                     </select></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
                     <select id="news2-pas" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                         <option value="0">111-219 (0)</option>
                         <option value="1">101-110 (1)</option>
                         <option value="2">91-100 (2)</option>
-                        <option value="3">< 91 (3)</option>
+                        <option value="3">≤ 90 o ≥ 220 (3)</option>
                     </select></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
                     <select id="news2-fc" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                         <option value="0">51-90 (0)</option>
                         <option value="1">41-50 o 91-110 (1)</option>
-                        <option value="2">< 41 o 111-130 (2)</option>
-                        <option value="3">> 130 (3)</option>
+                        <option value="2">111-130 (2)</option>
+                        <option value="3">≤ 40 o ≥ 131 (3)</option>
                     </select></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">Conciencia:</label>
                     <select id="news2-avpu" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                         <option value="0">Alerta (0)</option>
-                        <option value="3">Voz, dolor o inconsciente (3)</option>
+                        <option value="3">Confusión nueva, voz, dolor o inconsciente (3)</option>
                     </select></div>
             </div>
             <button onclick="calcNEWS2()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular NEWS2</button>
             <div id="news2-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">NEWS2 ≥ 5 o cualquier parámetro con 3 puntos = riesgo alto. Activar respuesta rápida.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">0-4: riesgo bajo. Un solo parámetro con 3 puntos: riesgo bajo-medio, valoración urgente. 5-6: riesgo medio, respuesta urgente. ≥ 7: riesgo alto, respuesta de emergencia. Usa la escala 2 de SatO₂ solo si hay insuficiencia respiratoria hipercápnica y lo decide un clínico. No usar en menores de 16 años ni en embarazo. Fuente: Royal College of Physicians, 2017.</p>
         </div>
     `
 },
@@ -2807,11 +2821,12 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-alt" class="cn-chk"> TEP más probable que alternativa (+3)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-fc" class="cn-chk"> FC > 100 lpm (+1.5)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-inm" class="cn-chk"> Inmovilización o cirugía en 4 semanas (+1.5)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-prev" class="cn-chk"> TVP o TEP previo (+1.5)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-hem" class="cn-chk"> Hemoptisis (+1)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wtep-can" class="cn-chk"> Cáncer activo (+1)</label>
             <button onclick="calcWellsTEP()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Wells TEP</button>
             <div id="wells-tep-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Wells > 4 = probabilidad alta. Wells ≤ 4 = probabilidad baja/intermedia → D-dímero.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">Wells > 4: TEP probable → angio-TC. Wells ≤ 4: TEP improbable → D-dímero. Si hay inestabilidad hemodinámica, no uses el puntaje: evalúa TEP de alto riesgo de inmediato.</p>
         </div>
     `
 },
@@ -3847,11 +3862,12 @@ id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-alt" class="cn-chk"> TEP más probable que alternativa (+3)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-fc" class="cn-chk"> FC > 100 lpm (+1.5)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-inm" class="cn-chk"> Inmovilización o cirugía en 4 semanas (+1.5)</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-prev" class="cn-chk"> TVP o TEP previo (+1.5)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-hem" class="cn-chk"> Hemoptisis (+1)</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="wpe-can" class="cn-chk"> Cáncer activo (+1)</label>
             <button onclick="calcWellsPE()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Wells PE</button>
             <div id="wells-pe-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Wells > 4 = probabilidad alta. Wells ≤ 4 = probabilidad baja/intermedia → D-dímero.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">Wells > 4: TEP probable → angio-TC. Wells ≤ 4: TEP improbable → D-dímero. Si hay inestabilidad hemodinámica, no uses el puntaje: evalúa TEP de alto riesgo de inmediato.</p>
         </div>
     `
 },
@@ -4871,9 +4887,9 @@ function calcIMC() {
     let p = 0;
 
     if (sexo === 'h') {
-        p = perimetro < 94 ? 0 : perimetro < 102 ? 3 : 4;
+        p = perimetro < 94 ? 0 : perimetro <= 102 ? 3 : 4;
     } else {
-        p = perimetro < 80 ? 0 : perimetro < 88 ? 3 : 4;
+        p = perimetro < 80 ? 0 : perimetro <= 88 ? 3 : 4;
     }
 
     const total = e + i + p + a + g + f + fr + ht;
@@ -9848,15 +9864,15 @@ const ALG_DATA = [
             t: 'Buscar otra causa de los síntomas',
             det: ['NAC, neumotórax, pericarditis, insuficiencia cardíaca, ansiedad'] },
         wells: { tipo: 'q', corto: 'Wells para TEP',
-            t: '¿El score de Wells para TEP es > 4 (probabilidad alta)?',
-            det: ['Wells: TVP (3), TEP más probable que alternativa (3), FC > 100 (1.5), inmovilización/cirugía (1.5), hemoptisis (1), cáncer (1)',
-                  'Si Wells ≤ 4: probabilidad baja/intermedia → D-dímero',
-                  'Si Wells > 4: probabilidad alta → angio-TC de tórax'],
-            opts: [{ t: 'Wells > 4 (alta probabilidad)', to: 'angio' },
-                   { t: 'Wells ≤ 4 (baja/intermedia)', to: 'ddimero' }] },
+            t: '¿El score de Wells para TEP es > 4 (TEP probable)?',
+            det: ['Wells: TVP (3), TEP más probable que alternativa (3), FC > 100 (1.5), inmovilización/cirugía (1.5), TVP o TEP previo (1.5), hemoptisis (1), cáncer (1)',
+                  'Si Wells ≤ 4: TEP improbable → D-dímero',
+                  'Si Wells > 4: TEP probable → angio-TC de tórax'],
+            opts: [{ t: 'Wells > 4 (TEP probable)', to: 'angio' },
+                   { t: 'Wells ≤ 4 (TEP improbable)', to: 'ddimero' }] },
         ddimero: { tipo: 'q', corto: 'D-dímero',
             t: '¿El D-dímero es positivo (> 500 ng/mL o ajustado por edad)?',
-            det: ['D-dímero negativo excluye TEP en probabilidad baja/intermedia',
+            det: ['D-dímero negativo excluye TEP si Wells ≤ 4',
                   'D-dímero positivo: realizar angio-TC de tórax'],
             opts: [{ t: 'Positivo', to: 'angio' },
                    { t: 'Negativo', to: 'excluido' }] },
@@ -9896,14 +9912,15 @@ const ALG_DATA = [
 },
 {
     id: 'cetoacidosis', titulo: 'Cetoacidosis diabética (CAD)', area: 'Urgencias', pob: ['adulto', 'pediatrico'], peso: true,
-    fuente: { t: 'ADA 2024 · Consenso de CAD', url: 'https://diabetesjournals.org/care/article/47/Supplement_1/S158/153954' },
+    fuente: { t: 'ADA/EASD 2024 · Consenso de crisis hiperglucémicas en adultos', url: 'https://doi.org/10.1007/s00125-024-06183-8' },
     revisado: '26 nov 2026',
     alcance: 'Reconocimiento, líquidos, insulina, potasio y bicarbonato. Pediatría: ISPAD 2022; en niños el riesgo principal es el edema cerebral.',
     kw: 'cetoacidosis diabetica cad dka hiperglucemia cetosis acidosis insulina potasio bicarbonato',
     nodos: {
         inicio: { tipo: 'q', corto: 'Reconocer CAD',
-            t: '¿Hay hiperglucemia (> 250 mg/dL) + cetosis + acidosis metabólica (pH < 7.3 o HCO₃ < 18)?',
-            det: { adulto: ['Síntomas: poliuria, polidipsia, náuseas, vómito, dolor abdominal, respiración de Kussmaul',
+            t: '¿Hay hiperglucemia (≥ 200 mg/dL) o diabetes conocida + cetosis + acidosis metabólica (pH < 7.3 o HCO₃ < 18)?',
+            det: { adulto: ['La glucemia puede ser normal o casi normal (inhibidores de SGLT2, embarazo, ayuno): no descarta CAD',
+                  'Síntomas: poliuria, polidipsia, náuseas, vómito, dolor abdominal, respiración de Kussmaul',
                   'Signos: deshidratación, taquipnea, aliento cetónico',
                   'Factores precipitantes: infección, omisión de insulina, debut de DM, IAM, ACV'],
                    pediatrico: ['En niños el umbral de glucemia es > 200 mg/dL',
@@ -9919,10 +9936,10 @@ const ALG_DATA = [
             t: 'Reanimación inicial: líquidos y electrolitos',
             det: { adulto: ['Bolo de SSN 0.9%: 1 L/h en la primera hora (o 15-20 mL/kg/h)',
                   'Si PAS < 90 mmHg: bolo de 1 L en 15-30 min, repetir si es necesario',
-                  'Evalúa potasio: si K⁺ < 3.3, da KCl 20-30 mEq/h IV ANTES de la insulina',
-                  'Si K⁺ 3.3-5.2: da KCl 20-30 mEq/L en la infusión',
-                  'Si K⁺ > 5.2: no dar potasio, reevaluar',
-                  'No dar bicarbonato a menos que pH < 6.9'],
+                  'Evalúa potasio: si K⁺ < 3.5, repón KCl a 10 mEq/h IV con monitor cardíaco y RETRASA la insulina hasta que K⁺ > 3.5',
+                  'Si K⁺ 3.5-5.0: agrega KCl 20-30 mEq a cada litro (meta 4-5 mEq/L)',
+                  'Si K⁺ > 5.0: no dar potasio; repite el control a las 2 h',
+                  'No dar bicarbonato a menos que pH < 7.0'],
                    pediatrico: ['Bolo de SSN 0.9% de 10-20 mL/kg en 20-30 min si hay choque o deshidratación grave; luego rehidratación gradual en 24-48 h',
                         'Evita bolos repetidos sin choque',
                         'Si K⁺ < 3.0: repón potasio (máx 0.5 mEq/kg/h, con monitor cardíaco) ANTES de la insulina',
@@ -9933,7 +9950,7 @@ const ALG_DATA = [
             dosis: [{ n: 'Bolo de SSN 0.9%', nota: 'Reevalúa al terminar el bolo.',
                       f: (kg, pob) => pob === 'pediatrico' ? `${Math.round(Math.min(10 * kg, 1000))} - ${Math.round(Math.min(20 * kg, 1000))} mL en 20-30 min (10-20 mL/kg, máx 1 L), solo si hay choque o deshidratación grave` : `${Math.round(15 * kg)} - ${Math.round(20 * kg)} mL/h` },
                     { n: 'Potasio (KCl)', nota: 'Nunca en bolo directo.',
-                      f: (kg, pob) => pob === 'pediatrico' ? `K⁺ < 3.0: máximo ${fmtN(Math.min(0.5 * kg, 30))} mEq/h (0.5 mEq/kg/h). K⁺ 3.0-5.5: 40 mEq/L en los líquidos` : `K⁺ < 3.3: 20-30 mEq/h IV. K⁺ 3.3-5.2: 20-30 mEq/L en infusión` }],
+                      f: (kg, pob) => pob === 'pediatrico' ? `K⁺ < 3.0: máximo ${fmtN(Math.min(0.5 * kg, 30))} mEq/h (0.5 mEq/kg/h). K⁺ 3.0-5.5: 40 mEq/L en los líquidos` : `K⁺ < 3.5: 10 mEq/h IV y sin insulina hasta K⁺ > 3.5. K⁺ 3.5-5.0: 20-30 mEq por litro. K⁺ > 5.0: no dar` }],
             opts: [{ t: 'Líquidos iniciados', to: 'insulina' }] },
         insulina: { tipo: 'act', corto: 'Insulina IV',
             t: 'Insulina regular IV en infusión continua',
@@ -9941,7 +9958,7 @@ const ALG_DATA = [
                   'Infusión: 0.1 UI/kg/h (o 0.14 UI/kg/h sin bolo)',
                   'Meta: descenso de glucosa de 50-75 mg/dL/h',
                   'Si la glucosa no baja en la primera hora: duplicar la infusión',
-                  'Cuando la glucosa llegue a 200-250 mg/dL: reducir a 0.02-0.05 UI/kg/h y agregar dextrosa',
+                  'Cuando la glucosa baje de 250 mg/dL: agregar dextrosa 5-10% y reducir la insulina a 0.05 UI/kg/h (glucosa meta ≈ 200 mg/dL)',
                   'No suspender la insulina hasta que el anión gap se normalice'],
                    pediatrico: ['SIN bolo de insulina',
                         'Inicia al menos 1 hora después de empezar los líquidos',
@@ -10137,7 +10154,7 @@ const ALG_DATA = [
 },
 {
     id: 'hemorragia_digestiva', titulo: 'Hemorragia digestiva (HDA/HDB)', area: 'Urgencias', pob: ['adulto'], peso: true,
-    fuente: { t: 'AHA 2021 · Guías de hemorragia digestiva', url: 'https://www.ahajournals.org' },
+    fuente: { t: 'ACG 2021 (alta) y ACG 2023 (baja) · Guías de hemorragia digestiva', url: 'https://doi.org/10.14309/ajg.0000000000001245' },
     revisado: '26 nov 2026',
     alcance: 'Reconocimiento, reanimación, estratificación de riesgo y tratamiento.',
     kw: 'hemorragia digestiva hda hdb sangrado gastrointestinal melena hematemesis rectorragia',
@@ -10174,13 +10191,13 @@ const ALG_DATA = [
                   'Si hay varices: vasoconstrictor (terlipresina o somatostatina) + antibiótico (norfloxacino o ceftriaxona)',
                   'Si hay úlcera: IBP IV (omeprazol 80 mg bolo + 8 mg/h)',
                   'Si hay sangrado activo: hemostasia endoscópica',
-                  'Escala de Glasgow-Blatchford para decidir ingreso'],
+                  'Glasgow-Blatchford 0-1: riesgo muy bajo, puede manejarse de forma ambulatoria'],
             dosis: [{ n: 'Omeprazol IV', nota: '80 mg bolo IV + 8 mg/h en infusión.',
                       f: (kg, pob) => `80 mg bolo IV + 8 mg/h` }],
             opts: [{ t: 'Estabilizado', to: 'post' }] },
         hdb: { tipo: 'act', corto: 'HDB',
             t: 'Hemorragia digestiva baja',
-            det: ['Colonoscopia en ≤ 24 h (si está estable)',
+            det: ['Colonoscopia no urgente durante la hospitalización si está estable (hacerla en < 24 h no mejora los desenlaces)',
                   'Si hay inestabilidad: angio-TC o arteriografía',
                   'Si hay diverticulosis: considera embolización',
                   'Transfusión según necesidad'],
@@ -10196,7 +10213,7 @@ const ALG_DATA = [
 },
 {
     id: 'hemorragia_posparto', titulo: 'Hemorragia posparto (código rojo)', area: 'Urgencias', pob: ['adulto'], peso: true,
-    fuente: { t: 'FIGO 2022 · Manejo de hemorragia posparto', url: 'https://www.figo.org' },
+    fuente: { t: 'FIGO 2022 · Manejo de hemorragia posparto (ácido tranexámico: OMS 2017)', url: 'https://www.figo.org' },
     revisado: '26 nov 2026',
     alcance: 'Reconocimiento, reanimación, uterotónicos y manejo quirúrgico.',
     kw: 'hemorragia posparto codigo rojo utero atonia oxitocina misoprostol tranexamico',
@@ -10215,12 +10232,15 @@ const ALG_DATA = [
             t: 'Reanimación + uterotónicos de primera línea',
             det: ['Activar código rojo (equipo multidisciplinario)',
                   'Oxitocina 10 UI IV lento + infusión 20-40 UI en 1 L SSN',
+                  'Ácido tranexámico 1 g IV en 10 min cuanto antes, dentro de las primeras 3 h del parto (vaginal o cesárea)',
                   'Masaje uterino bimanual',
                   'Vejiga vacía (sonda)',
                   'Líquidos IV y transfusión si es necesario',
                   'Evaluar causa (4T)'],
             dosis: [{ n: 'Oxitocina', nota: '10 UI IV lento + infusión 20-40 UI en 1 L SSN.',
-                      f: (kg, pob) => `10 UI IV + infusión` }],
+                      f: (kg, pob) => `10 UI IV + infusión` },
+                    { n: 'Ácido tranexámico', nota: 'Cuanto antes, dentro de las primeras 3 h del parto.',
+                      f: (kg, pob) => `1 g IV en 10 min` }],
             opts: [{ t: 'Controlado', to: 'post' },
                    { t: 'Persiste (atonía)', to: 'segunda_linea' },
                    { t: 'Trauma (desgarro)', to: 'trauma' }] },
@@ -10229,9 +10249,9 @@ const ALG_DATA = [
             det: ['Misoprostol 800-1000 mcg rectal o sublingual',
                   'Metilergonovina 0.2 mg IM (evitar en HTA)',
                   'Carboprost 250 mcg IM (evitar en asma)',
-                  'Ácido tranexámico 1 g IV en 10 min (si sangrado > 1 h o cesárea)',
+                  'Ácido tranexámico: segunda dosis de 1 g IV si el sangrado sigue a los 30 min o reinicia en 24 h',
                   'Evaluar retención placentaria (extracción manual)'],
-            dosis: [{ n: 'Ácido tranexámico', nota: '1 g IV en 10 min.',
+            dosis: [{ n: 'Ácido tranexámico', nota: 'Segunda dosis: si el sangrado sigue a los 30 min de la primera o reinicia en 24 h.',
                       f: (kg, pob) => `1 g IV en 10 min` }],
             opts: [{ t: 'Controlado', to: 'post' },
                    { t: 'Refractario', to: 'quirurgico' }] },
@@ -10326,7 +10346,7 @@ const ALG_DATA = [
 },
 {
     id: 'arritmias', titulo: 'Taquiarritmias y bradiarritmias', area: 'Urgencias', pob: ['adulto'], peso: false,
-    fuente: { t: 'AHA 2020 · Guías de taquiarritmias y bradiarritmias', url: 'https://www.heart.org' },
+    fuente: { t: 'AHA 2020 · Taquiarritmias y bradiarritmias (bradicardia: AHA 2025)', url: 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms' },
     revisado: '26 nov 2026',
     alcance: 'Reconocimiento, clasificación y manejo inicial de taquiarritmias y bradiarritmias.',
     kw: 'taquicardia bradicardia arritmia fibrilacion auricular flutter taquicardia ventricular bloqueo av',
@@ -10395,12 +10415,12 @@ const ALG_DATA = [
                    { t: 'Asintomático', to: 'bradi_obs' }] },
         bradi_trat: { tipo: 'act', corto: 'Bradicardia sintomática',
             t: 'Tratamiento de bradicardia sintomática',
-            det: ['Atropina 0.5 mg IV (repetir cada 3-5 min, máx 3 mg)',
-                  'Si no responde: isoproterenol 2-10 mcg/min IV',
-                  'Marcapasos transcutáneo si es necesario',
+            det: ['Atropina 1 mg IV en bolo (repetir cada 3-5 min, máx 3 mg)',
+                  'Si no responde: dopamina 5-20 mcg/kg/min o adrenalina 2-10 mcg/min en infusión',
+                  'Marcapasos transcutáneo si no responde a la atropina',
                   'Considerar causa reversible (isquemia, medicamentos)'],
-            dosis: [{ n: 'Atropina', nota: '0.5 mg IV, repetir cada 3-5 min, máx 3 mg.',
-                      f: (kg, pob) => `0.5 mg IV` }],
+            dosis: [{ n: 'Atropina', nota: 'Repetir cada 3-5 min, máx 3 mg en total.',
+                      f: (kg, pob) => `1 mg IV en bolo` }],
             opts: [{ t: 'Mejoró', to: 'post' },
                    { t: 'Persiste', to: 'marcapasos' }] },
         marcapasos: { tipo: 'act', corto: 'Marcapasos transcutáneo',
@@ -10921,12 +10941,12 @@ ALG_DATA.push(
                   'Laquésico (verrugosa, cuaima): igual que el botrópico más signos vagales (bradicardia, hipotensión, diarrea)',
                   'Crotálico (cascabel): poco edema local, ptosis, visión borrosa, mialgias y orina oscura (rabdomiólisis)',
                   'Elapídico (coral): poco dolor local, ptosis, oftalmoplejía, disfagia y debilidad progresiva (puede llegar a parálisis respiratoria)'],
-            opts: [{ t: 'Botrópico o laquésico', to: 'bothrops' }, { t: 'Crotálico', to: 'crotalus' }, { t: 'Elapídico (coral)', to: 'micrurus' }, { t: 'No hay signos de envenenamiento', to: 'obs' }] },
+            opts: [{ t: 'Botrópico', to: 'bothrops' }, { t: 'Laquésico', to: 'lachesis' }, { t: 'Crotálico', to: 'crotalus' }, { t: 'Elapídico (coral)', to: 'micrurus' }, { t: 'No hay signos de envenenamiento', to: 'obs' }] },
         obs: { tipo: 'fin', tono: 'warn', corto: 'Observación',
             t: 'Sin signos de envenenamiento: observación y reevaluación seriada',
             det: ['No descartes el envenenamiento con un solo examen: puede manifestarse horas después, sobre todo en el accidente elapídico', 'Reevalúa el sitio, los signos neurológicos y la coagulación de forma seriada; mantén la observación varias horas', 'Si aparece edema progresivo, sangrado, ptosis o debilidad, vuelve a este algoritmo'] },
         bothrops: { tipo: 'q', corto: 'Gravedad botrópica',
-            t: 'Clasifica la gravedad del accidente botrópico / laquésico',
+            t: 'Clasifica la gravedad del accidente botrópico',
             det: ['Prueba de coagulación en tubo (20 minutos) y laboratorio: si la sangre no coagula, hay coagulopatía',
                   'Leve: edema local limitado, sin sangrado y con coagulación normal',
                   'Moderado: edema que progresa a más segmentos, equimosis, sangrado leve o coagulación alterada',
@@ -10958,6 +10978,11 @@ ALG_DATA.push(
             t: 'Evolución favorable: observación y seguimiento',
             det: ['Observa hasta que la coagulación se mantenga normal y el edema se estabilice', 'Explica los signos de alarma: sangrado, dolor intenso, fiebre, orina oscura, disminución de la orina', 'Notifica el evento (SIVIGILA) y completa el esquema antitetánico'],
             links: [{ l: 'Notificar (SIVIGILA)', tab: 'sivigila' }] },
+        lachesis: { tipo: 'fin', tono: 'crit', corto: 'Laquésico',
+            t: 'Accidente laquésico: trátalo como GRAVE y remite a nivel III-IV',
+            det: ['El INS declara su suero polivalente eficaz frente a Bothrops y Crotalus, no frente a Lachesis: define con toxicología, de inmediato, qué antiveneno y qué dosis usar (no se incluyó una dosis en esta versión)',
+                  'No retrases el suero ni la remisión si no puedes distinguirlo de un accidente botrópico: consulta a toxicología',
+                  'Monitoreo continuo y líquidos IV: vigila bradicardia, hipotensión, sangrado, coagulación y función renal; evita los AINE'] },
         crotalus: { tipo: 'fin', tono: 'crit', corto: 'Crotálico',
             t: 'Accidente crotálico: trátalo como GRAVE y remite a nivel III-IV',
             det: ['Suero antiofídico según la tabla del INS y la indicación de toxicología (no se incluyó una dosis en esta versión)', 'Hidratación abundante y vigilancia de la orina oscura (mioglobinuria) y de la función renal', 'Vigila la función ventilatoria y el compromiso neuromuscular; evita los AINE'] },
@@ -11041,14 +11066,14 @@ ALG_DATA.push(
             t: '¿Cuál es la categoría del contacto (OMS)?',
             det: ['Categoría I: tocar o alimentar al animal, lamedura en piel íntegra = sin exposición',
                   'Categoría II: mordisco en piel descubierta, rasguños leves sin sangrado',
-                  'Categoría III: mordeduras o rasguños que atraviesan la piel, lamedura de mucosas o piel con heridas, y cualquier contacto con murciélagos. Las mordeduras en cabeza, cuello, cara, manos y genitales cuentan como categoría III'],
+                  'Categoría III: mordeduras o rasguños que atraviesan la piel, lamedura de mucosas o piel con heridas, y cualquier contacto con murciélagos. En Colombia también se manejan así los contactos con otros animales silvestres o con signos de rabia. Las mordeduras en cabeza, cuello, cara, manos y genitales cuentan como categoría III'],
             opts: [{ t: 'Categoría I', to: 'cat1' }, { t: 'Categoría II', to: 'animal2' }, { t: 'Categoría III', to: 'animal3' }] },
         cat1: { tipo: 'fin', tono: 'ok', corto: 'Sin exposición',
             t: 'Sin exposición: no necesita profilaxis antirrábica',
             det: ['Educa sobre prevención y vacunación de las mascotas', 'Revisa el estado de vacunación antitetánica si hubo herida (siguiente paso)'], links: [] },
         animal2: { tipo: 'q', corto: 'Animal (cat. II)',
             t: '¿El agresor es un perro o gato sano, vacunado y observable durante 10 días?',
-            opts: [{ t: 'Sí, observable', to: 'v2obs' }, { t: 'No: silvestre, murciélago, desconocido o escapó', to: 'v2' }] },
+            opts: [{ t: 'Sí, observable', to: 'v2obs' }, { t: 'No: perro o gato desconocido o que escapó', to: 'v2' }, { t: 'Murciélago, otro animal silvestre o animal con signos de rabia (se maneja como cat. III)', to: 'v3' }] },
         animal3: { tipo: 'q', corto: 'Animal (cat. III)',
             t: '¿El agresor es un perro o gato sano, vacunado y observable durante 10 días?',
             opts: [{ t: 'Sí, observable', to: 'v3obs' }, { t: 'No: silvestre, murciélago, desconocido o escapó', to: 'v3' }] },
@@ -13041,24 +13066,7 @@ window.onload = function() {
             res.classList.remove('hidden');
         }
 
-        function calcWellsPE() {
-            const g = id => document.getElementById(id);
-            let score = 0;
-            if (g('wpe-tvp')?.checked) score += 3;
-            if (g('wpe-alt')?.checked) score += 3;
-            if (g('wpe-fc')?.checked) score += 1.5;
-            if (g('wpe-inm')?.checked) score += 1.5;
-            if (g('wpe-hem')?.checked) score += 1;
-            if (g('wpe-can')?.checked) score += 1;
-            const res = g('wells-pe-res');
-            if (!res) return;
-            let interp = '';
-            if (score > 4) interp = 'Probabilidad ALTA → Angio-TC de tórax';
-            else if (score >= 2) interp = 'Probabilidad INTERMEDIA → D-dímero';
-            else interp = 'Probabilidad BAJA → D-dímero';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Wells PE: ${score} pts — ${interp}</div>`;
-            res.classList.remove('hidden');
-        }
+        function calcWellsPE() { wellsTep('wpe', 'wells-pe-res'); }
         function calcRIFLE() {
             const g = id => document.getElementById(id);
             const crBasal = parseFloat(g('rifle-cr-basal')?.value || 0);
@@ -13656,21 +13664,15 @@ window.onload = function() {
             res.classList.remove('hidden');
         }
         function calcNEWS2() {
-            const g = id => document.getElementById(id);
-            const fr = parseInt(g('news2-fr')?.value || 0);
-            const sat = parseInt(g('news2-sat')?.value || 0);
-            const t = parseInt(g('news2-t')?.value || 0);
-            const pas = parseInt(g('news2-pas')?.value || 0);
-            const fc = parseInt(g('news2-fc')?.value || 0);
-            const avpu = parseInt(g('news2-avpu')?.value || 0);
-            const total = fr + sat + t + pas + fc + avpu;
-            const res = g('news2-res');
+            const p = ['fr', 'sat', 'o2', 't', 'pas', 'fc', 'avpu'].map(k => parseInt(document.getElementById('news2-' + k)?.value || 0));
+            const total = p.reduce((a, b) => a + b, 0);
+            const res = document.getElementById('news2-res');
             if (!res) return;
             let interp = '', color = '';
-            if (total >= 7) { interp = 'Riesgo ALTO — activar respuesta rápida'; color = 'text-rose-700 dark:text-rose-400'; }
-            else if (total >= 5) { interp = 'Riesgo MEDIO — evaluar y tratar'; color = 'text-amber-700 dark:text-amber-400'; }
-            else if (total >= 1) { interp = 'Riesgo BAJO — monitorizar'; color = 'text-teal-700 dark:text-teal-400'; }
-            else { interp = 'Sin riesgo — monitorización rutinaria'; color = 'text-emerald-700 dark:text-emerald-400'; }
+            if (total >= 7) { interp = 'Riesgo ALTO — respuesta de emergencia'; color = 'text-rose-700 dark:text-rose-400'; }
+            else if (total >= 5) { interp = 'Riesgo MEDIO — respuesta urgente'; color = 'text-amber-700 dark:text-amber-400'; }
+            else if (p.includes(3)) { interp = 'Riesgo BAJO-MEDIO — un parámetro con 3 puntos: valoración urgente'; color = 'text-amber-700 dark:text-amber-400'; }
+            else { interp = 'Riesgo BAJO — monitorizar'; color = 'text-teal-700 dark:text-teal-400'; }
             res.innerHTML = `<div class="font-bold ${color}">NEWS2: ${total} pts — ${interp}</div>`;
             res.classList.remove('hidden');
         }
@@ -13693,24 +13695,16 @@ window.onload = function() {
             res.classList.remove('hidden');
         }
 
-        function calcWellsTEP() {
-            const g = id => document.getElementById(id);
-            let score = 0;
-            if (g('wtep-tvp')?.checked) score += 3;
-            if (g('wtep-alt')?.checked) score += 3;
-            if (g('wtep-fc')?.checked) score += 1.5;
-            if (g('wtep-inm')?.checked) score += 1.5;
-            if (g('wtep-hem')?.checked) score += 1;
-            if (g('wtep-can')?.checked) score += 1;
-            const res = g('wells-tep-res');
+        function wellsTep(pref, resId) {
+            const pts = { tvp: 3, alt: 3, fc: 1.5, inm: 1.5, prev: 1.5, hem: 1, can: 1 };
+            const score = Object.keys(pts).reduce((n, k) => n + (document.getElementById(`${pref}-${k}`)?.checked ? pts[k] : 0), 0);
+            const res = document.getElementById(resId);
             if (!res) return;
-            let interp = '';
-            if (score > 4) interp = 'Probabilidad ALTA → Angio-TC de tórax';
-            else if (score >= 2) interp = 'Probabilidad INTERMEDIA → D-dímero';
-            else interp = 'Probabilidad BAJA → D-dímero';
+            const interp = score > 4 ? 'TEP probable → Angio-TC de tórax' : 'TEP improbable → D-dímero';
             res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Wells TEP: ${score} pts — ${interp}</div>`;
             res.classList.remove('hidden');
         }
+        function calcWellsTEP() { wellsTep('wtep', 'wells-tep-res'); }
 
         function calcPERC() {
             const g = id => document.getElementById(id);
@@ -13826,6 +13820,7 @@ window.onload = function() {
                 try {
                     if (typeof switchTab === 'function') switchTab(tab);
                     if (!q) return;
+                    if (tab === 'algoritmos') { algOpen(q); return; }
                     var destinos = {
                         triadas: ['triad-search', function () { renderTriads(); }],
                         farmaco: ['vademecum-search', function () { renderVademecum(); }],
