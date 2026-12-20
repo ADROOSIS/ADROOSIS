@@ -1867,6 +1867,22 @@ button.alv-branch:focus-visible {
 .lec-cavidad { fill: #0b1c2c; } .lec-cavidad.aire { fill: #7dd3fc; fill-opacity: .22; stroke: #7dd3fc; stroke-dasharray: 3 4; } .lec-consolida { fill: #fde68a; fill-opacity: .85; }
 .lec-peligro { fill: #e11d48; fill-opacity: .16; }
 
+/* Escenarios de js/neuro-lecciones-data.js */
+.lec-esclera { fill: #f8fafc; } .lec-iris { fill: #92400e; stroke: #451a03; stroke-width: 1.5; } .lec-pupila { fill: #020617; }
+.lec-ceja { fill: none; stroke: #a8a29e; stroke-width: 6; stroke-linecap: round; } .lec-luz { fill: #fde68a; fill-opacity: .2; } .lec-linterna { fill: #64748b; stroke: #fde68a; stroke-width: 1.5; }
+.lec-mira { animation: lec-mira .6s ease-out; } .is-pausa .lec-mira { animation: none; }
+@keyframes lec-mira { from { transform: translate(var(--x0), var(--y0)); } }
+.lec-equis { fill: none; stroke: #fb7185; stroke-width: 4; stroke-linecap: round; }
+.lec-campo { fill: #020617; stroke: #94a3b8; stroke-width: 2; } .lec-cuadrante { stroke: #0f172a; stroke-width: 1; } .lec-cuadrante.ambar { fill: #fbbf24; fill-opacity: .75; } .lec-cuadrante.azul { fill: #38bdf8; fill-opacity: .75; } .lec-cuadrante.ciego { fill: #020617; }
+.lec-cerebro { fill: #334155; fill-opacity: .55; stroke: #64748b; stroke-width: 1.5; } .lec-nervio { fill: none; stroke: #64748b; stroke-width: 3; stroke-linecap: round; }
+.lec-fibra { fill: none; stroke-width: 5; stroke-opacity: .35; stroke-linecap: round; } .lec-fibra.ambar { stroke: #fbbf24; } .lec-fibra.azul { stroke: #38bdf8; } .lec-fibra.cortada { stroke: #0f172a; stroke-opacity: .85; stroke-width: 6; }
+.lec-cara { fill: #d6a07f; stroke: #7c4a2d; stroke-width: 2; } .lec-flacida { fill: #e11d48; fill-opacity: .16; } .lec-arruga { fill: none; stroke: #7c4a2d; stroke-width: 2.2; stroke-linecap: round; }
+.lec-boca { fill: none; stroke: #9f1239; stroke-width: 6; stroke-linecap: round; } .lec-cerrado { fill: none; stroke: #451a03; stroke-width: 4; stroke-linecap: round; } .lec-cerrado.fino { stroke-width: 1.8; }
+.lec-cara ~ .lec-ceja { stroke: #451a03; stroke-width: 5; }
+.lec-parte { fill: #475569; } .lec-parte.debil { fill: #e11d48; } .lec-parte.sin { fill: #a855f7; } .lec-parte.dolor { fill: #38bdf8; } .lec-parte.vib { fill: #fbbf24; }
+.lec-miembro { fill: none; stroke: #d6a07f; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; } .lec-miembro.dedo { stroke-width: 13; } .lec-martillo { fill: none; stroke: #e2e8f0; stroke-width: 4; stroke-linecap: round; }
+.lec-brazo { stroke: #d6a07f; stroke-width: 12; stroke-linecap: round; } .lec-mano { fill: #f0c4a8; stroke: #7c4a2d; stroke-width: 1.5; }
+
 /* Modo ronda: para verse a dos metros */
 .lec-dlg.is-ronda { width: 100vw; }
 .is-ronda .lec-top h3 { font-size: clamp(1.05rem, 2vw, 1.6rem); }

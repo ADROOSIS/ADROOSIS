@@ -5,6 +5,7 @@ require('../js/estudio-data.js');
 require('../js/estudio-lecciones-data.js');
 require('../js/cardio-lecciones-data.js');
 require('../js/resp-lecciones-data.js');
+require('../js/neuro-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -76,5 +77,8 @@ assert.strictEqual(val(vm({}), 'Meseta'), '13 cmH₂O');
 assert.deepStrictEqual(lec('ventilador').presets.map((p) => vm(p[1]).t), ['Presiones seguras', 'Pulmón sobredistendido', 'Presiones seguras', 'Atrapa aire', 'Resistencia alta']);
 const iam = (h, icp) => lec('sca-tiempo').lee({ h, icp }).t;
 assert.deepStrictEqual([iam(2, 120), iam(2, 130), iam(13, 60)], ['Lleva a ICP primaria', 'Fibrinólisis y traslado', 'Más de 12 horas']);
+// Cuadrantes ciegos (entre los dos ojos) según dónde se corta la vía visual
+const ciegos = (x) => lec('neuro-campos').dibuja({ x }).split('lec-cuadrante ciego').length - 1;
+assert.deepStrictEqual(['normal', 'nervio', 'quiasma', 'cintilla', 'meyer', 'parietal', 'occipital'].map(ciegos), [0, 4, 4, 4, 2, 2, 4]);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
