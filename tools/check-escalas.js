@@ -1,4 +1,4 @@
-// Wells TEP y NEWS2 (RCP 2017). Uso: node tools/check-escalas.js
+// Wells TEP, NEWS2 (RCP 2017) y rutas de rabia y ofidismo. Uso: node tools/check-escalas.js
 const assert = require('assert');
 const app = require('./app-datos');
 const corre = (id, fijos) => app.ejecutar(app.calculadoras.find((c) => c.id === id), fijos).map((l) => l.join(' '));
@@ -29,4 +29,11 @@ for (const [id, p] of [['wells-tep', 'wtep'], ['wells-pe', 'wpe']]) {
   assert.match(solo('alt', 'can'), /: 4 pts — TEP improbable/);
   assert.match(solo('alt', 'prev'), /: 4.5 pts — TEP probable/);
 }
-console.log('OK: NEWS2 y Wells para TEP');
+// Murciélago siempre con inmunoglobulina; laquésico nunca con las dosis del botrópico
+const nodos = (id) => app.algoritmos.find((a) => a.id === id).nodos;
+const destino = (n, texto) => n.opts.find((o) => o.t.toLowerCase().includes(texto)).to;
+assert.strictEqual(destino(nodos('rabia_tetanos').animal2, 'murciélago'), 'v3');
+assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3');
+assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
+assert(!nodos('ofidismo').lachesis.dosis);
+console.log('OK: NEWS2, Wells para TEP, rabia y ofidismo');
