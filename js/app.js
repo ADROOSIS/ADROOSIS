@@ -3654,10 +3654,15 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                     <input id="parkland-peso" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 70"></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">% SCTQ:</label>
                     <input id="parkland-sctq" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 30"></div>
+                <div class="col-span-2"><label for="parkland-factor" class="block font-medium text-slate-500 mb-0.5">Fórmula inicial:</label>
+                    <select id="parkland-factor" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
+                        <option value="4">4 mL (Parkland clásico)</option>
+                        <option value="2">2 mL (adultos, American Burn Association)</option>
+                    </select></div>
             </div>
             <button onclick="calcParkland()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Parkland</button>
             <div id="parkland-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">Volumen 24h = 4 mL × kg × %SCTQ. Mitad en las primeras 8 h, mitad en las siguientes 16 h.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">Volumen 24 h = 4 o 2 mL × kg × %SCTQ. Mitad en las primeras 8 h desde la quemadura, mitad en las siguientes 16 h. Es solo el inicio: ajusta el goteo a la orina (adultos, 0,5 mL/kg/h).</p>
         </div>
     `
 },
@@ -13426,13 +13431,14 @@ window.onload = function() {
             const g = id => document.getElementById(id);
             const peso = parseFloat(g('parkland-peso')?.value || 0);
             const sctq = parseFloat(g('parkland-sctq')?.value || 0);
+            const factor = parseFloat(g('parkland-factor')?.value || 4);
             const res = g('parkland-res');
             if (!res) return;
             if (!peso || !sctq) { res.innerHTML = '<div class="font-bold text-amber-600">Completa todos los campos.</div>'; res.classList.remove('hidden'); return; }
-            const vol24 = 4 * peso * sctq;
+            const vol24 = factor * peso * sctq;
             const primeras8 = vol24 / 2;
             const siguientes16 = vol24 / 2;
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Volumen 24h: ${vol24.toFixed(0)} mL</div><div class="text-[10px] text-slate-500 mt-1">Primeras 8 h: ${primeras8.toFixed(0)} mL (${(primeras8/8).toFixed(0)} mL/h). Siguientes 16 h: ${siguientes16.toFixed(0)} mL (${(siguientes16/16).toFixed(0)} mL/h).</div>`;
+            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Volumen 24h (${factor} mL × kg × %): ${vol24.toFixed(0)} mL</div><div class="text-[10px] text-slate-500 mt-1">Primeras 8 h: ${primeras8.toFixed(0)} mL (${(primeras8/8).toFixed(0)} mL/h). Siguientes 16 h: ${siguientes16.toFixed(0)} mL (${(siguientes16/16).toFixed(0)} mL/h).</div>`;
             res.classList.remove('hidden');
         }
 

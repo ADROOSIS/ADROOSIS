@@ -238,7 +238,7 @@
         return {
           t: !q ? 'Sin zonas marcadas' : grande ? 'Quemadura extensa: líquidos IV' : 'Extensión limitada: suele bastar la vía oral',
           f: [[`Lactato en 24 h (${L.k} mL × kg × %)`, miles(L.v) + ' mL'], ['Parkland clásico (4 mL)', miles(4 * s.kg * q) + ' mL'], ['Meta de orina', n ? '1 mL/kg/h' : '0,5 mL/kg/h'], ['Le quedan de las 8 h', (8 - s.h) + ' h']],
-          n: 'El reloj empieza en la quemadura, no en la llegada: si llega tarde, la primera mitad va más rápido. Cuenta solo espesor parcial y total. ' + (n ? 'Al niño pequeño súmale el mantenimiento con dextrosa. Su cabeza pesa más en la cuenta y las piernas menos. ' : 'Hoy se empieza con 2 mL para no inundar al paciente; la calculadora de la app usa los 4 de Parkland. ') + 'Remite si hay cara, manos, genitales, vía aérea, electricidad o espesor total.'
+          n: 'El reloj empieza en la quemadura, no en la llegada: si llega tarde, la primera mitad va más rápido. Cuenta solo espesor parcial y total. ' + (n ? 'Al niño pequeño súmale el mantenimiento con dextrosa. Su cabeza pesa más en la cuenta y las piernas menos. ' : 'Hoy se empieza con 2 mL para no inundar al paciente; en la calculadora de la app eliges 2 o 4. ') + 'Remite si hay cara, manos, genitales, vía aérea, electricidad o espesor total.'
         };
       },
       quiz: [

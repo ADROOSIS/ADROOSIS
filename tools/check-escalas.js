@@ -29,6 +29,10 @@ for (const [id, p] of [['wells-tep', 'wtep'], ['wells-pe', 'wpe']]) {
   assert.match(solo('alt', 'can'), /: 4 pts — TEP improbable/);
   assert.match(solo('alt', 'prev'), /: 4.5 pts — TEP probable/);
 }
+// Quemaduras: 4 mL (Parkland) o 2 mL por kg y por %
+const quema = (f) => corre('parkland', { 'parkland-peso': [70], 'parkland-sctq': [30], 'parkland-factor': [f] })[0];
+assert.match(quema('4'), /: 8400 mL.*4200 mL \(525 mL\/h\).*\(263 mL\/h\)/s);
+assert.match(quema('2'), /: 4200 mL.*2100 mL \(263 mL\/h\)/s);
 // Murciélago siempre con inmunoglobulina; laquésico nunca con las dosis del botrópico
 const nodos = (id) => app.algoritmos.find((a) => a.id === id).nodos;
 const destino = (n, texto) => n.opts.find((o) => o.t.toLowerCase().includes(texto)).to;
@@ -36,4 +40,4 @@ assert.strictEqual(destino(nodos('rabia_tetanos').animal2, 'murciélago'), 'v3')
 assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3');
 assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
 assert(!nodos('ofidismo').lachesis.dosis);
-console.log('OK: NEWS2, Wells para TEP, rabia y ofidismo');
+console.log('OK: NEWS2, Wells para TEP, quemaduras, rabia y ofidismo');
