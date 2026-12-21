@@ -103,7 +103,7 @@ assert.strictEqual(val(ped('ped-hidratacion', { ...grave, m: 'si', kg: 20 }), 'D
 assert.strictEqual(val(ped('ped-hidratacion', { e: 1, o: 'si', b: 1, p: 1, kg: 10 }), 'Suero oral (75 mL/kg)'), '750 mL en 4 horas');
 const tos = (m, fr, t = 'no', g = 'no') => ped('ped-respiracion', { m, fr, t, g }).t;
 assert.deepStrictEqual([tos(1, 58), tos(1, 60), tos(2, 50), tos(11, 48), tos(12, 40), tos(12, 38), tos(24, 30, 'si'), tos(24, 30, 'no', 'si')],
-  ['Sin respiración rápida', 'Posible infección grave', 'Neumonía', 'Tos o resfriado', 'Neumonía', 'Tos o resfriado', 'Neumonía', 'Neumonía grave: remite']);
+  ['Sin respiración rápida', 'Posible infección grave', 'Neumonía', 'Tos o resfriado', 'Neumonía', 'Tos o resfriado', 'Neumonía grave: remite', 'Neumonía grave: remite']);
 const ict = (d, b, u, k = 'no') => ped('ped-ictericia', { d, b, u, k }).t.split(' ').slice(0, 2).join(' ');
 assert.deepStrictEqual([ict(0.5, 6, 0), ict(1, 8, 1.6), ict(1, 8, 1.8), ict(2, 9, 1), ict(2, 9, 1.2), ict(5, 20.5, 0), ict(14, 9, 0), ict(5, 9, 0, 'si')],
   ['Ictericia en', 'Puede ser', 'Sube demasiado', 'Puede ser', 'Sube demasiado', 'Bilirrubina muy', 'Ictericia prolongada', 'Colestasis: siempre']);

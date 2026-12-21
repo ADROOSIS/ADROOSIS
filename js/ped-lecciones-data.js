@@ -245,7 +245,7 @@
     },
     {
       id: 'ped-respiracion', area: 'pediatria', icono: 'fa-wind', titulo: '¿Respira rápido?', gancho: 'El pecho se mueve a la frecuencia real: cuenta y clasifica',
-      fuente: 'AIEPI/OMS: tos o dificultad para respirar en menores de 5 años. Si hay tiraje, sigue el protocolo de tu país',
+      fuente: 'AIEPI/OMS: tos o dificultad para respirar en menores de 5 años. Tiraje y amoxicilina según MinSalud Colombia',
       controles: [
         { k: 'm', label: 'Edad', val: 8, min: 0, max: 59, step: 1, u: ' meses', d: 0 },
         { k: 'fr', label: 'Respiraciones por minuto', val: 56, min: 20, max: 80, step: 2, u: '', d: 0 },
@@ -264,8 +264,8 @@
       lee: s => {
         const u = umbral(s.m), rap = s.fr >= u, t = s.t === 'si', g = s.g === 'si', f = [['Edad', edadTxt(s.m)], ['Límite', u + ' o más es rápida'], ['Este niño', s.fr + (rap ? ': rápida' : ': no es rápida')]];
         if (s.m < 2) return rap || t || g ? { t: 'Posible infección grave', f, n: 'En menores de 2 meses cualquiera de estos signos obliga a hospitalizar o remitir, con la primera dosis de antibiótico antes del traslado. Si la cuenta da 60 o más, repítela: respiran de forma irregular.' } : { t: 'Sin respiración rápida', f, n: 'Es normal que respiren rápido y con pausas cortas. Cuenta siempre un minuto completo, tranquilo y sin comer.' };
-        if (g) return { t: 'Neumonía grave: remite', f, n: 'Signos de peligro: no puede beber, vomita todo, convulsiona o está letárgico. También cuenta el estridor en reposo. Da la primera dosis de antibiótico, oxígeno si lo necesita y trasládalo.' };
-        if (t || rap) return { t: 'Neumonía', f, n: 'Amoxicilina oral, al menos 40 mg/kg cada 12 horas por 5 días, y control en 2 días. ' + (t ? 'Con tiraje, la OMS permite tratarla en casa si no hay signos de peligro; muchos protocolos prefieren observarlo u hospitalizar.' : 'La fiebre y el llanto aceleran la respiración: cuenta de nuevo cuando esté tranquilo.') };
+        if (g || t) return { t: 'Neumonía grave: remite', f, n: (g ? '' : 'En Colombia el tiraje subcostal ya clasifica como grave, aunque la OMS permite tratarlo en casa si no hay signos de peligro. ') + 'Signos de peligro: no puede beber, vomita todo, convulsiona o está letárgico. También cuenta el estridor en reposo. Da la primera dosis de antibiótico, oxígeno si lo necesita y trasládalo.' };
+        if (rap) return { t: 'Neumonía', f, n: 'Amoxicilina oral, 90 mg/kg al día repartidos en 2 o 3 tomas por 5 días, y control en 2 días. Mide la saturación: si es menor de 92 %, es grave. La fiebre y el llanto aceleran la respiración: cuenta de nuevo cuando esté tranquilo.' };
         return { t: 'Tos o resfriado', f, n: 'Sin respiración rápida, tiraje ni signos de peligro no necesita antibiótico. Líquidos, lavado nasal y volver si respira rápido, no puede beber o empeora.' };
       },
       quiz: [
