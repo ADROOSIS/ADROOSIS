@@ -57,8 +57,8 @@
     tension: { t: 'Neumotórax a tensión', yug: 'Llenas', mur: 'Ausente', per: 'Hiperresonante', tra: 'Desviada', v: 8, dx: 10, f: [['Qué falla', 'No retorna sangre al corazón'], ['Conducta', 'Descomprime ya, sin radiografía']], n: 'Adulto: aguja o dedo en el 4.º o 5.º espacio, delante de la línea axilar media. Luego tubo de tórax. La desviación de la tráquea es tardía: no la esperes.' },
     hemo: { t: 'Hemotórax masivo', yug: 'Planas', mur: 'Ausente', per: 'Mate', tra: 'Centrada', v: 0, f: [['Qué falla', 'Pierde sangre y no ventila'], ['Conducta', 'Tubo de tórax y transfusión'], ['A cirugía', '1.500 mL o 200 mL/h por 2 a 4 h']], n: 'Suena mate y el cuello está plano: es lo contrario del neumotórax a tensión. Si puedes, recoge la sangre para autotransfusión.' },
     tapon: { t: 'Taponamiento cardíaco', yug: 'Llenas', mur: 'Normal', per: 'Resonante', tra: 'Centrada', v: 8, f: [['Tríada de Beck', 'Hipotensión, yugulares llenas, ruidos apagados'], ['Conducta', 'FAST y cirugía; pericardiocentesis si no hay cirujano']], n: 'Choque con yugulares llenas y pulmones que suenan bien. Piénsalo en heridas entre los pezones y el epigastrio. Si también sangra, el cuello puede estar plano.' },
-    abierto: { t: 'Neumotórax abierto', yug: 'Normales', mur: 'Disminuido', per: 'Resonante', tra: 'Centrada', v: 3, f: [['Qué falla', 'El aire entra por la herida'], ['Conducta', 'Apósito fijo en tres lados, luego tubo']], n: 'El lado libre deja salir el aire y no deja entrarlo. Si lo sellas por completo sin tubo puedes crear uno a tensión. El tubo va por otra incisión.' },
-    inestable: { t: 'Tórax inestable', yug: 'Normales', mur: 'Disminuido', per: 'Variable', tra: 'Centrada', v: 3, f: [['Qué es', '2 o más costillas rotas en 2 o más sitios'], ['Qué falla', 'La contusión pulmonar y el dolor'], ['Conducta', 'Oxígeno, analgesia y soporte']], n: 'El segmento se hunde al inspirar, al revés del resto. Lo que mata es la contusión de abajo: vigila la saturación y evita el exceso de líquidos.' }
+    abierto: { t: 'Neumotórax abierto', yug: 'Normales', mur: 'Disminuido', per: 'Resonante', tra: 'Centrada', v: 3, f: [['Qué falla', 'El aire entra por la herida'], ['Conducta', 'Sello con válvula o apósito fijo en tres lados; luego tubo']], n: 'La válvula o el lado libre deja salir el aire y no deja entrarlo. Si lo sellas por completo sin tubo puedes crear uno a tensión. El tubo va por otra incisión.' },
+    inestable: { t: 'Tórax inestable', yug: 'Normales', mur: 'Disminuido', per: 'Variable', tra: 'Centrada', v: 3, f: [['Qué es', '3 o más costillas seguidas, rotas en 2 o más sitios'], ['Qué falla', 'La contusión pulmonar y el dolor'], ['Conducta', 'Oxígeno, analgesia y soporte']], n: 'El segmento se hunde al inspirar, al revés del resto. Lo que mata es la contusión de abajo: vigila la saturación y evita el exceso de líquidos.' }
   };
 
   /* ---------- Quemaduras: regla de los nueve y líquidos ---------- */
@@ -86,7 +86,7 @@
     if (s.w === 'inf') return { ok: 0, t: 'No la cierres', r: 'Drenar y lavar', n: 'Hay infección: abre, lava, retira el tejido muerto y deja drenar. Cerrar pus fabrica un absceso.' };
     if (s.w === 'mord') return s.z === 'cara'
       ? { ok: 1, t: 'Mordedura en la cara: suele cerrarse', n: 'La cara tiene buena irrigación y la cicatriz importa. Lava mucho, da amoxicilina-clavulanato y revisa rabia y tétanos. Control en 24 a 48 horas.' }
-      : { ok: 0, t: 'Mordedura: mejor abierta', r: 'Revisa: día 3 a 5', n: 'Sobre todo en manos y pies, o si es de gato o humana. Lava mucho, da amoxicilina-clavulanato, revisa rabia y tétanos, y valora el cierre a los 3 a 5 días.' };
+      : { ok: 0, t: 'Mordedura: mejor abierta', r: 'Revisa: día 3 a 5', n: 'Sobre todo en manos y pies, o si es de gato o humana. La de perro con bajo riesgo de infección, reciente y fuera de la mano, puede cerrarse de entrada. Lava mucho, da amoxicilina-clavulanato, revisa rabia y tétanos, y valora el cierre a los 3 a 5 días.' };
     return s.h <= lim ? { ok: 1, t: 'Cierre primario', n: 'Antes de anestesiar revisa sensibilidad, pulsos y tendones. Busca cuerpos extraños. El límite de horas orienta, no es una regla rígida.' }
       : { ok: 0, t: 'Pasó mucho tiempo: cierre diferido', r: 'Revisa: día 3 a 5', n: `En esta zona el cierre inmediato se apoya hasta unas ${lim} horas. Lava, cubre con gasa húmeda y revisa a los 3 a 5 días: si está limpia, se cierra.` };
   };
@@ -212,7 +212,7 @@
       quiz: [
         ['Trauma, PA 70/40, yugulares llenas, murmullo normal en ambos lados. ¿Qué piensas?', ['Taponamiento cardíaco', 'Hemotórax masivo', 'Neumotórax a tensión', 'Choque neurogénico'], 'Yugulares llenas con pulmones normales: el problema está en el pericardio. Haz FAST.'],
         ['¿Qué distingue al hemotórax masivo del neumotórax a tensión?', ['Mate y yugulares planas', 'Hiperresonante y yugulares planas', 'Mate y yugulares llenas', 'La saturación'], 'Ambos dejan sin murmullo. La sangre suena mate y vacía el cuello; el aire suena hueco y lo llena.'],
-        ['Herida soplante en el tórax en un sitio rural. ¿Cómo la cubres?', ['Apósito fijo en tres lados', 'Apósito fijo en los cuatro lados', 'Gasa suelta dentro', 'La dejas abierta'], 'El lado libre funciona como válvula de salida mientras pones el tubo de tórax.']
+        ['Herida soplante en el tórax y no tienes sello con válvula. ¿Cómo la cubres?', ['Apósito fijo en tres lados', 'Apósito fijo en los cuatro lados', 'Gasa suelta dentro', 'La dejas abierta'], 'El lado libre funciona como válvula de salida mientras pones el tubo de tórax.']
       ]
     },
     {
