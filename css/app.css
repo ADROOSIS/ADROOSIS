@@ -1883,6 +1883,15 @@ button.alv-branch:focus-visible {
 .lec-miembro { fill: none; stroke: #d6a07f; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; } .lec-miembro.dedo { stroke-width: 13; } .lec-martillo { fill: none; stroke: #e2e8f0; stroke-width: 4; stroke-linecap: round; }
 .lec-brazo { stroke: #d6a07f; stroke-width: 12; stroke-linecap: round; } .lec-mano { fill: #f0c4a8; stroke: #7c4a2d; stroke-width: 1.5; }
 
+/* Escenarios de js/obst-lecciones-data.js */
+.lec-bebe { fill: #f0b99a; stroke: #7c4a2d; stroke-width: 1.6; } .lec-extremo { fill: none; stroke: #e0a183; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .lec-extremo.fino { stroke-width: 5; }
+.lec-utero { fill: #be123c; fill-opacity: .28; stroke: #fb7185; stroke-width: 2; } .lec-placenta { fill: #9f1239; stroke: #fda4af; stroke-width: 1.2; } .lec-cordon { fill: none; stroke: #a5b4fc; stroke-width: 3; stroke-linecap: round; }
+.lec-hueso { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; } .lec-sacro { fill: none; stroke: #f1f5f9; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .lec-perine { fill: none; stroke: #f472b6; stroke-width: 6; stroke-linecap: round; }
+.lec-sutura { fill: none; stroke: #7c4a2d; stroke-width: 1.8; } .lec-ombligo { fill: none; stroke: #e2e8f0; stroke-width: 2; } .lec-muslo { fill: none; stroke: #c98d6b; stroke-opacity: .45; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+.lec-cuello { fill: #f472b6; stroke: #fbcfe8; stroke-width: 1.5; } .lec-canal { fill: none; stroke: #f472b6; stroke-width: 5; stroke-linecap: round; } .lec-flujo.sangre { stroke: #dc2626; }
+.lec-barra-ok { fill: #34d399; fill-opacity: .22; } .lec-barra-ok.on { fill-opacity: .55; } .lec-silueta { fill: #334155; stroke: #64748b; stroke-width: 1.5; } .lec-organo { fill: #0f766e; stroke: #5eead4; stroke-width: 1.2; } .lec-organo.mal { fill: #e11d48; stroke: #fecdd3; }
+.lec-escena .lec-tinta { font-size: 10px; fill: #451a03; }
+
 /* Modo ronda: para verse a dos metros */
 .lec-dlg.is-ronda { width: 100vw; }
 .is-ronda .lec-top h3 { font-size: clamp(1.05rem, 2vw, 1.6rem); }

@@ -6,6 +6,7 @@ require('../js/estudio-lecciones-data.js');
 require('../js/cardio-lecciones-data.js');
 require('../js/resp-lecciones-data.js');
 require('../js/neuro-lecciones-data.js');
+require('../js/obst-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -80,5 +81,13 @@ assert.deepStrictEqual([iam(2, 120), iam(2, 130), iam(13, 60)], ['Lleva a ICP pr
 // Cuadrantes ciegos (entre los dos ojos) según dónde se corta la vía visual
 const ciegos = (x) => lec('neuro-campos').dibuja({ x }).split('lec-cuadrante ciego').length - 1;
 assert.deepStrictEqual(['normal', 'nervio', 'quiasma', 'cintilla', 'meyer', 'parietal', 'occipital'].map(ciegos), [0, 4, 4, 4, 2, 2, 4]);
+// Obstetricia: categorías NICHD, alertas de la OMS y conducta en preeclampsia
+const cat = (x, v) => lec('obs-monitoreo').lee({ x, v }).t.match(/categoría (I+)$/)[1].length;
+assert.deepStrictEqual([['normal', 'moderada'], ['temprana', 'moderada'], ['temprana', 'minima'], ['normal', 'ausente'], ['tardia', 'moderada'], ['bradi', 'minima'], ['tardia', 'ausente'], ['variable', 'ausente'], ['bradi', 'ausente'], ['sinusoidal', 'moderada']].map((p) => cat(...p)), [1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+const parto = (d, h, p = 'nuli') => /^Alerta/.test(lec('obs-curva').lee({ d, h, p }).t);
+assert.deepStrictEqual([parto(4, 8), parto(5, 5.5), parto(5, 6), parto(6, 5), parto(7, 2.5), parto(7, 3), parto(8, 2.5), parto(9, 2), parto(10, 2), parto(10, 2, 'multi')], [false, false, true, true, false, true, true, true, false, true]);
+const pe = (o) => lec('obs-preeclampsia').lee({ pas: 120, pad: 75, sem: 32, pr: 'no', g: 'no', ...o });
+assert.deepStrictEqual([{}, { pas: 140 }, { pad: 90, pr: 'si' }, { pas: 160 }, { pas: 140, g: 'higado' }, { g: 'convulsion' }].map((o) => [pe(o).t, /^Sí/.test(val(pe(o), 'Magnesio'))].join()), ['Presión normal,false', 'Hipertensión gestacional,false', 'Preeclampsia sin signos de gravedad,false', 'Hipertensión gestacional grave,true', 'Preeclampsia con signos de gravedad,true', 'Eclampsia,true']);
+assert(/^Sí/.test(val(pe({ pas: 160, sem: 34 }), 'Parto')) && !/^Sí/.test(val(pe({ pas: 160, sem: 33 }), 'Parto')) && /^Sí/.test(val(pe({ pas: 140, sem: 37 }), 'Parto')));
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
