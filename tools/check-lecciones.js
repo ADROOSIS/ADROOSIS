@@ -9,6 +9,7 @@ require('../js/neuro-lecciones-data.js');
 require('../js/obst-lecciones-data.js');
 require('../js/ped-lecciones-data.js');
 require('../js/cir-lecciones-data.js');
+require('../js/int-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -129,5 +130,24 @@ assert.deepStrictEqual([tet('limpia', 'si', 9), tet('limpia', 'si', 10), tet('su
   ['Nada hoy: está protegido', 'Solo vacuna', 'Nada hoy: está protegido', 'Solo vacuna', 'Solo vacuna', 'Vacuna e inmunoglobulina', 'Solo inmunoglobulina']);
 const her = (z, w, h) => ped('cir-heridas', { z, w, h }).t;
 assert.deepStrictEqual([her('brazo', 'limpia', 18), her('brazo', 'limpia', 19), her('cara', 'limpia', 24), her('cara', 'limpia', 25), her('mano', 'mord', 2), her('cara', 'inf', 2)].map((t) => t.split(' ')[0]), ['Cierre', 'Pasó', 'Cierre', 'Pasó', 'Mordedura:', 'No']);
+
+// Interna: cetoacidosis, sodio, brecha, KDIGO, sepsis, ascitis, ferritina e insulina
+const cet = (o) => ped('int-cad', o);
+assert.deepStrictEqual([{ k: 3.4 }, { k: 3.5 }, { g: 240 }, { c: .5, b: 18 }, { c: .6, b: 18 }].map((o) => val(cet(o), 'Insulina IV')), ['Espera', '0,1 U/kg/h', '0,05 U/kg/h', 'Pasa a SC', '0,1 U/kg/h']);
+assert.deepStrictEqual([{ k: 3.4 }, { k: 4.9 }, { k: 5 }].map((o) => val(cet(o), 'Potasio')), ['10 mmol/h ya', '20-30 mmol/L', 'Aún no']);
+assert.deepStrictEqual([9, 14, 17].map((b) => cet({ b }).t.split(' ')[1]), ['grave', 'moderada', 'leve']);
+const nat = (o) => ped('int-sodio', o).t.split(' ')[0];
+assert.deepStrictEqual([nat({ d: 10 }), nat({ d: 11 }), nat({ d: 8, r: 'si' }), nat({ d: 9, r: 'si' }), nat({ d: 11, t: 'aguda' }), nat({ s: 'si' })], ['Meta', 'Te', 'Meta', 'Te', 'Subió', 'Emergencia:']);
+const bre = (na, cl, b, alb) => ped('int-brecha', { na, cl, b, alb });
+assert.strictEqual(val(bre(138, 108, 18, 1.8), 'Corregida por albúmina'), '17,5');
+assert.deepStrictEqual([bre(140, 105, 24, 4), bre(138, 100, 12, 4), bre(138, 115, 13, 4), bre(140, 90, 22, 4), bre(140, 110, 10, 4)].map((r) => r.t), ['Brecha normal', 'Acidosis de brecha alta', 'Bicarbonato bajo con brecha normal', 'Brecha alta con alcalosis metabólica escondida', 'Brecha alta más acidosis hiperclorémica']);
+const kd = (cr, o, h) => (ped('int-renal', { cr, o, h }).t.match(/KDIGO (\d)/) || [0, '0'])[1];
+assert.deepStrictEqual([kd(1.4, 1, 6), kd(1.5, 1, 6), kd(2, 1, 6), kd(3, 1, 6), kd(1, .4, 6), kd(1, .4, 12), kd(1, .2, 24), kd(1, 0, 12), kd(1, .3, 24)].join(''), '012312332');
+assert.deepStrictEqual(['joven', 'mayor'].map((ed) => val(ped('int-sepsis', { ed }), 'Meta de PAM')), ['65', '60 a 65']);
+const asc = (as, aa, pr, pmn) => ped('int-ascitis', { as, aa, pr, pmn }).t;
+assert.deepStrictEqual([asc(2.8, 1.7, 1, 0), asc(2.8, 1.8, 3, 0), asc(3.6, 2.1, 2.5, 0), asc(2.8, .8, 1, 250), asc(2.8, .8, 1, 300)], ['Hipertensión portal: cirrosis', 'Sin hipertensión portal: peritoneo', 'Hipertensión portal: piensa en el corazón', 'Hipertensión portal: cirrosis', 'Peritonitis bacteriana: trata ya']);
+const ane = (v, f, i, r = 'no') => ped('int-anemia', { v, f, i, r }).t;
+assert.deepStrictEqual([ane(90, 40, 'no'), ane(90, 45, 'no'), ane(90, 95, 'si'), ane(90, 100, 'si'), ane(79, 200, 'no'), ane(101, 200, 'no'), ane(72, 10, 'no', 'si')].map((t) => t.split(' ')[0]), ['Falta', 'Normocítica', 'Falta', 'Normocítica', 'Microcítica', 'Macrocítica', 'La']);
+assert.deepStrictEqual(['no', 'si'].map((fr) => val(ped('int-insulinas', { kg: 60, fr }), 'Dosis total de inicio en hospital')), ['24 a 30 U al día', '12 a 18 U al día']);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
