@@ -7,6 +7,7 @@ require('../js/cardio-lecciones-data.js');
 require('../js/resp-lecciones-data.js');
 require('../js/neuro-lecciones-data.js');
 require('../js/obst-lecciones-data.js');
+require('../js/ped-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -89,5 +90,27 @@ assert.deepStrictEqual([parto(4, 8), parto(5, 5.5), parto(5, 6), parto(6, 5), pa
 const pe = (o) => lec('obs-preeclampsia').lee({ pas: 120, pad: 75, sem: 32, pr: 'no', g: 'no', ...o });
 assert.deepStrictEqual([{}, { pas: 140 }, { pad: 90, pr: 'si' }, { pas: 160 }, { pas: 140, g: 'higado' }, { g: 'convulsion' }].map((o) => [pe(o).t, /^Sí/.test(val(pe(o), 'Magnesio'))].join()), ['Presión normal,false', 'Hipertensión gestacional,false', 'Preeclampsia sin signos de gravedad,false', 'Hipertensión gestacional grave,true', 'Preeclampsia con signos de gravedad,true', 'Eclampsia,true']);
 assert(/^Sí/.test(val(pe({ pas: 160, sem: 34 }), 'Parto')) && !/^Sí/.test(val(pe({ pas: 160, sem: 33 }), 'Parto')) && /^Sí/.test(val(pe({ pas: 140, sem: 37 }), 'Parto')));
+
+// Pediatría: pasos de la reanimación, planes de hidratación (con los mismos volúmenes de la guía clínica), AIEPI, ictericia, hitos y crecimiento
+const ped = (id, o) => lec(id).lee({ ...base(lec(id)), ...o });
+assert.deepStrictEqual([['inicio', 'si', 100], ['inicio', 'si', 90], ['inicio', 'no', 140], ['vpp', 'no', 60], ['vpp', 'no', 50], ['vpp', 'si', 100], ['comp', 'no', 50], ['comp', 'no', 60]].map(([e, r, fc]) => ped('ped-reanimacion', { e, r, fc }).t.split(' ')[0]),
+  ['Con', 'Ventila', 'Ventila', 'Sigue', 'Compresiones', 'Retira', 'Adrenalina', 'Suspende']);
+const plan = (e, o, b, p) => ped('ped-hidratacion', { e, o, b, p }).t.slice(-1);
+assert.deepStrictEqual([plan(0, 'si', 0, 0), plan(2, 'no', 0, 0), plan(1, 'si', 0, 0), plan(2, 'no', 1, 1), plan(0, 'si', 0, 2), plan(2, 'no', 2, 0)], ['A', 'A', 'B', 'B', 'C', 'C']);
+const grave = { e: 2, o: 'si', b: 2, p: 2 };
+assert.strictEqual(val(ped('ped-hidratacion', { ...grave, m: 'no', kg: 8 }), 'Primero (30 mL/kg)'), '240 mL en 1 hora');
+assert.strictEqual(val(ped('ped-hidratacion', { ...grave, m: 'si', kg: 20 }), 'Después (70 mL/kg)'), '1.400 mL en 2,5 horas');
+assert.strictEqual(val(ped('ped-hidratacion', { e: 1, o: 'si', b: 1, p: 1, kg: 10 }), 'Suero oral (75 mL/kg)'), '750 mL en 4 horas');
+const tos = (m, fr, t = 'no', g = 'no') => ped('ped-respiracion', { m, fr, t, g }).t;
+assert.deepStrictEqual([tos(1, 58), tos(1, 60), tos(2, 50), tos(11, 48), tos(12, 40), tos(12, 38), tos(24, 30, 'si'), tos(24, 30, 'no', 'si')],
+  ['Sin respiración rápida', 'Posible infección grave', 'Neumonía', 'Tos o resfriado', 'Neumonía', 'Tos o resfriado', 'Neumonía', 'Neumonía grave: remite']);
+const ict = (d, b, u, k = 'no') => ped('ped-ictericia', { d, b, u, k }).t.split(' ').slice(0, 2).join(' ');
+assert.deepStrictEqual([ict(0.5, 6, 0), ict(1, 8, 1.6), ict(1, 8, 1.8), ict(2, 9, 1), ict(2, 9, 1.2), ict(5, 20.5, 0), ict(14, 9, 0), ict(5, 9, 0, 'si')],
+  ['Ictericia en', 'Puede ser', 'Sube demasiado', 'Puede ser', 'Sube demasiado', 'Bilirrubina muy', 'Ictericia prolongada', 'Colestasis: siempre']);
+const hito = (m, l) => /^Necesita/.test(ped('ped-desarrollo', { m, l }).t);
+assert.deepStrictEqual([hito(9, 0), hito(9.5, 0), hito(17.5, 4), hito(18, 4), hito(18, 5)], [false, true, false, true, false]);
+const nut = (w, h = 0, e = 'no') => ped('ped-crecimiento', { w, h, e }).t;
+assert.deepStrictEqual([nut(-3.5), nut(-3), nut(-2), nut(-1), nut(1), nut(2), nut(3), nut(3.5), nut(0, 0, 'si'), nut(0, -2.5)],
+  ['Desnutrición aguda severa', 'Desnutrición aguda moderada', 'Riesgo de desnutrición aguda', 'Peso adecuado para la talla', 'Peso adecuado para la talla', 'Riesgo de sobrepeso', 'Sobrepeso', 'Obesidad', 'Desnutrición aguda severa', 'Peso adecuado para la talla y retraso en talla']);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
