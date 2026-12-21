@@ -8,6 +8,7 @@ require('../js/resp-lecciones-data.js');
 require('../js/neuro-lecciones-data.js');
 require('../js/obst-lecciones-data.js');
 require('../js/ped-lecciones-data.js');
+require('../js/cir-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -112,5 +113,21 @@ assert.deepStrictEqual([hito(9, 0), hito(9.5, 0), hito(17.5, 4), hito(18, 4), hi
 const nut = (w, h = 0, e = 'no') => ped('ped-crecimiento', { w, h, e }).t;
 assert.deepStrictEqual([nut(-3.5), nut(-3), nut(-2), nut(-1), nut(1), nut(2), nut(3), nut(3.5), nut(0, 0, 'si'), nut(0, -2.5)],
   ['Desnutrición aguda severa', 'Desnutrición aguda moderada', 'Riesgo de desnutrición aguda', 'Peso adecuado para la talla', 'Peso adecuado para la talla', 'Riesgo de sobrepeso', 'Sobrepeso', 'Obesidad', 'Desnutrición aguda severa', 'Peso adecuado para la talla y retraso en talla']);
+
+// Cirugía: líquidos en quemados, tope de lidocaína, tétanos y cierre de heridas
+const q9 = (o) => ped('cir-quemaduras', { c: 'no', t: 'no', e: 'no', b: 0, l: 0, ...o });
+assert(lec('cir-quemaduras').dibuja({ ed: 'nino', c: 'si', t: 'si', e: 'si', b: 2, l: 2, kg: 14, h: 0 }).includes('>100 %<'));
+assert.strictEqual(q9({ t: 'si', b: 1, kg: 70 }).f[0][1], '3.780 mL');
+assert.strictEqual(q9({ ed: 'nino', c: 'si', kg: 10 }).f[0][1], '540 mL');
+assert(lec('cir-quemaduras').dibuja({ ed: 'adulto', c: 'no', t: 'si', e: 'no', b: 1, l: 0, kg: 70, h: 5 }).includes('630 mL/h'));
+assert.deepStrictEqual([q9({ l: 1 }), q9({ t: 'si', b: 1 }), q9({ ed: 'nino', b: 1 }), q9({ ed: 'nino', l: 1 })].map((r) => /extensa/.test(r.t)), [false, true, false, true]);
+const tope = (c, e, kg) => val(ped('cir-anestesia', { c, e, kg, v: 1 }), 'Tope');
+assert.deepStrictEqual([tope(1, 'no', 60), tope(2, 'no', 10), tope(1, 'no', 100), tope(1, 'si', 60), tope(2, 'si', 100)], ['27,0 mL', '2,2 mL', '30,0 mL', '42,0 mL', '25,0 mL']);
+assert.deepStrictEqual([27, 28].map((v) => /tope: no|dentro/.test(ped('cir-anestesia', { kg: 60, v }).t)), [true, false]);
+const tet = (w, d, y, i = 'no') => ped('cir-tetanos', { w, d, y, i }).t;
+assert.deepStrictEqual([tet('limpia', 'si', 9), tet('limpia', 'si', 10), tet('sucia', 'si', 4), tet('sucia', 'si', 5), tet('limpia', 'ns', 0), tet('sucia', 'no', 0), tet('sucia', 'si', 2, 'si')],
+  ['Nada hoy: está protegido', 'Solo vacuna', 'Nada hoy: está protegido', 'Solo vacuna', 'Solo vacuna', 'Vacuna e inmunoglobulina', 'Solo inmunoglobulina']);
+const her = (z, w, h) => ped('cir-heridas', { z, w, h }).t;
+assert.deepStrictEqual([her('brazo', 'limpia', 18), her('brazo', 'limpia', 19), her('cara', 'limpia', 24), her('cara', 'limpia', 25), her('mano', 'mord', 2), her('cara', 'inf', 2)].map((t) => t.split(' ')[0]), ['Cierre', 'Pasó', 'Cierre', 'Pasó', 'Mordedura:', 'No']);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
