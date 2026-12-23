@@ -11,6 +11,7 @@ require('../js/ped-lecciones-data.js');
 require('../js/cir-lecciones-data.js');
 require('../js/int-lecciones-data.js');
 require('../js/far-lecciones-data.js');
+require('../js/sem-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -166,5 +167,17 @@ assert(['una', 'tres', 'ext'].every((e) => val(pk('auc', e, 1), 'Logras') === '5
 assert.deepStrictEqual([pk('tiempo', 'una', 8), pk('tiempo', 'tres', 16), pk('tiempo', 'ext', 16), pk('pico', 'una', 2), pk('pico', 'tres', 2), pk('auc', 'tres', 2), pk('auc', 'tres', .5)].map((r) => r.t.split(' ')[0]), ['Se', 'Se', 'Alcanza', 'Alcanza', 'Se', 'No', 'Más']);
 const war = (x, d, a = 'no') => ped('far-interacciones', { x, d, a }).t.split(' ')[1];
 assert.deepStrictEqual([war('metro', 0), war('metro', 7), war('metro', 42, 'si'), war('rifa', 21), war('rifa', 21, 'si')], ['no', 'alto:', 'en', 'bajo:', 'en']);
+
+// Semiología: yugular, presión, edema, cianosis y percusión
+const yug = (p, a) => ped('sem-yugular', { p, a }).t.split(' ').slice(0, 3).join(' ');
+assert.deepStrictEqual([yug(8, 30), yug(9, 30), yug(19, 45), yug(19, 90), yug(6, 45), yug(3, 0)], ['Presión venosa normal', 'Presión venosa alta', 'Sube la cabecera:', 'Presión venosa alta', 'Baja la cabecera', 'Vena vacía']);
+const pa = (o) => ped('sem-presion', { m: 'ok', b: 'ok', g: 'no', x: 80, ...o });
+assert.deepStrictEqual([pa({}), pa({ m: 'peque' }), pa({ m: 'grande' }), pa({ b: 'bajo' }), pa({ b: 'alto' })].map((r) => val(r, 'Diferencia')), ['0 mmHg', '+12 mmHg', '−4 mmHg', '+8 mmHg', '−8 mmHg']);
+assert.deepStrictEqual([pa({ x: 66 }), pa({ x: 68 }), pa({ x: 116 }), pa({ g: 'si', x: 60 })].map((r) => r.t.split(' ').slice(0, 2).join(' ')), ['Arteria cerrada:', 'La arteria', 'Arteria abierta:', 'Silencio auscultatorio:']);
+assert.deepStrictEqual([0, 2, 4, 6, 8].map((f) => val(ped('sem-edema', { f, l: 'uno', c: 'agudo' }), 'Huella')), ['No deja', '+ (2 mm)', '++ (4 mm)', '+++ (6 mm)', '++++ (8 mm)']);
+const col = (o) => ped('sem-color', { hb: 15, sat: 98, bil: .5, frio: 'no', ...o }).t.split(' ')[0];
+assert.deepStrictEqual([col({}), col({ sat: 79 }), col({ sat: 80 }), col({ hb: 7, sat: 75 }), col({ frio: 'si' }), col({ bil: 2.5 }), col({ hb: 6 })], ['Color', 'Cianosis', 'Está', 'Está', 'Cianosis', 'Ictericia:', 'Palidez:']);
+const per = (pos, x, L = 4) => val(ped('sem-ascitis', { pos, x, L }), 'Sonido');
+assert.deepStrictEqual([per('sup', 6), per('sup', 50), per('lat', 6), per('lat', 94), per('sup', 6, 0)], ['Mate', 'Timpánico', 'Timpánico', 'Mate', 'Timpánico']);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
