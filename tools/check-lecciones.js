@@ -173,7 +173,11 @@ assert.deepStrictEqual([war('metro', 0), war('metro', 7), war('metro', 42, 'si')
 const yug = (p, a) => ped('sem-yugular', { p, a }).t.split(' ').slice(0, 3).join(' ');
 assert.deepStrictEqual([yug(8, 30), yug(9, 30), yug(19, 45), yug(19, 90), yug(6, 45), yug(3, 0)], ['Presión venosa normal', 'Presión venosa alta', 'Sube la cabecera:', 'Presión venosa alta', 'Baja la cabecera', 'Vena vacía']);
 const pa = (o) => ped('sem-presion', { m: 'ok', b: 'ok', g: 'no', x: 80, ...o });
-assert.deepStrictEqual([pa({}), pa({ m: 'peque' }), pa({ m: 'grande' }), pa({ b: 'bajo' }), pa({ b: 'alto' })].map((r) => val(r, 'Diferencia')), ['0 mmHg', '+12 mmHg', '−4 mmHg', '+8 mmHg', '−8 mmHg']);
+assert.deepStrictEqual([pa({}), pa({ m: 'peque' }), pa({ m: 'grande' }), pa({ b: 'bajo' }), pa({ b: 'alto' })].map((r) => val(r, 'Diferencia en la sistólica')), ['0 mmHg', '+5 mmHg', '−4 mmHg', '+7 mmHg', '−8 mmHg']);
+assert.deepStrictEqual([pa({}), pa({ m: 'peque' }), pa({ b: 'bajo' }), pa({ b: 'alto' })].map((r) => val(r, 'Lo que anotarías')), ['134/84', '139 de sistólica', '141/88', '126/76']);
+// Colgando se oye entre 141 y 88: justo fuera de esos límites hay silencio
+const oye = (x) => Array.from({ length: 80 }, (_, i) => Math.abs(lec('sem-presion').onda({ m: 'ok', b: 'bajo', g: 'no', x }, i / 100))).some((y) => y > .01);
+assert.deepStrictEqual([58, 60, 110, 112].map(oye), [false, true, true, false]);
 assert.deepStrictEqual([pa({ x: 66 }), pa({ x: 68 }), pa({ x: 116 }), pa({ g: 'si', x: 60 })].map((r) => r.t.split(' ').slice(0, 2).join(' ')), ['Arteria cerrada:', 'La arteria', 'Arteria abierta:', 'Silencio auscultatorio:']);
 assert.deepStrictEqual([0, 2, 4, 6, 8].map((f) => val(ped('sem-edema', { f, l: 'uno', c: 'agudo' }), 'Huella')), ['No deja', '+ (2 mm)', '++ (4 mm)', '+++ (6 mm)', '++++ (8 mm)']);
 const col = (o) => ped('sem-color', { hb: 15, sat: 98, bil: .5, frio: 'no', ...o }).t.split(' ')[0];

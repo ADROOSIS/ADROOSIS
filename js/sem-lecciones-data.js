@@ -53,7 +53,7 @@
     s3: { ins: .03, esp: 0, x: [[A2 + .15, .02, .6, 'S3']], t: 'Tercer ruido (S3)', f: [['Cuándo', 'Poco después de S2'], ['Cómo', 'Campana, ápex, decúbito izquierdo'], ['Piensa en', 'Falla cardíaca con sobrecarga']], n: 'La sangre entra de golpe a un ventrículo ya lleno. En niños, jóvenes y embarazo puede ser normal. En un adulto mayor con disnea pesa mucho.' },
     s4: { ins: .03, esp: 0, x: [[S1 - .1, .018, .55, 'S4']], t: 'Cuarto ruido (S4)', f: [['Cuándo', 'Justo antes de S1'], ['Piensa en', 'Ventrículo rígido: hipertensión, isquemia'], ['Nunca en', 'Fibrilación auricular']], n: 'La aurícula empuja contra un ventrículo que no cede. Sin contracción auricular no hay cuarto ruido.' },
     click: { ins: .03, esp: 0, clic: S1 + .17, t: 'Clic en mitad de la sístole', f: [['Cuándo', 'Entre S1 y S2'], ['Piensa en', 'Prolapso mitral'], ['A veces', 'Seguido de un soplo tardío']], n: 'Es agudo y seco. Al ponerse de pie el ventrículo se achica y el clic se adelanta hacia S1; en cuclillas se atrasa.' },
-    roce: { ins: .03, esp: 0, roce: true, t: 'Roce pericárdico', f: [['Suena como', 'Cuero o lija, muy cerca del oído'], ['Cómo', 'Sentado, inclinado, al final de la espiración'], ['Piensa en', 'Pericarditis']], n: 'Puede tener hasta tres tiempos por latido y va y viene en horas: si no lo oyes, vuelve a buscarlo. A diferencia del roce pleural, sigue cuando el paciente aguanta la respiración.' }
+    roce: { ins: .03, esp: 0, roce: true, t: 'Roce pericárdico', f: [['Suena como', 'Cuero o lija, muy cerca del oído'], ['Cómo', 'Sentado, inclinado, al final de la espiración'], ['Piensa en', 'Pericarditis']], n: 'Puede tener hasta tres tiempos por latido, pero solo cerca de la mitad de los pacientes con roce tiene los tres. Va y viene: si no lo oyes, vuelve a buscarlo. A diferencia del roce pleural, sigue cuando el paciente aguanta la respiración.' }
   };
   const partes = (id, t) => {
     const X = EXTRA[id], n = Math.floor(t / LAT) % 4, u = t % LAT, gap = n < 2 ? X.ins : X.esp;
@@ -66,10 +66,11 @@
 
   /* ---------- Toma de la presión ---------- */
   const TA = { no: { sis: 134, dia: 84 }, si: { sis: 176, dia: 96, g: [152, 126] } };
-  const errorTA = s => ({ peque: 12, ok: 0, grande: -4 })[s.m] + ({ alto: -8, ok: 0, bajo: 8 })[s.b];
+  /* [sistólica, diastólica]. Manguito: ensayo Cuff(SZ) 2023, una talla de error; su resumen solo da la sistólica. Colgando: ensayo ARMS 2024. Alto: AHA 2005, 2 mmHg por pulgada */
+  const errorTA = s => { const m = { peque: 5, ok: 0, grande: -4 }[s.m], [bs, bd] = { alto: [-8, -8], ok: [0, 0], bajo: [7, 4] }[s.b]; return [m + bs, bd]; };
   const toma = s => {
-    const R = TA[s.g], e = errorTA(s), man = 200 - s.x, real = man - e, suena = real < R.sis && real > R.dia, hueco = suena && R.g && real < R.g[0] && real > R.g[1];
-    return { R, e, man, real, suena: suena && !hueco, hueco, fase: real >= R.sis ? 'antes' : real <= R.dia ? 'fin' : hueco ? 'hueco' : 'suena' };
+    const R = TA[s.g], [e, ed] = errorTA(s), man = 200 - s.x, k = clamp((man - R.dia - ed) / (R.sis + e - R.dia - ed)), real = man - ed - (e - ed) * k, suena = real < R.sis && real > R.dia, hueco = suena && R.g && real < R.g[0] && real > R.g[1];
+    return { R, e, ed, lee: (R.sis + e) + (s.m === 'ok' ? '/' + (R.dia + ed) : ' de sistólica'), man, real, suena: suena && !hueco, hueco, fase: real >= R.sis ? 'antes' : real <= R.dia ? 'fin' : hueco ? 'hueco' : 'suena' };
   };
 
   /* ---------- Edema ---------- */
@@ -82,7 +83,7 @@
       : { t: 'Una pierna, hace meses', b: 'Insuficiencia venosa o linfedema', n: 'Busca várices, piel oscura y úlcera sobre el tobillo interno. Si no hay causa clara, piensa en una compresión en la pelvis: examina abdomen, pelvis y ganglios.' };
     return s.c === 'agudo'
       ? { t: 'Las dos piernas, en días', b: 'Corazón, riñón o hígado', n: 'Mira el cuello: yugulares altas apuntan al corazón. Pide creatinina, albúmina, orina y función hepática. En embarazo toma la presión y busca proteínas: puede ser preeclampsia.' }
-      : { t: 'Las dos piernas, hace meses', b: 'Venas, fármacos o falla crónica', n: 'Revisa la lista de medicamentos: amlodipino, AINE, corticoides, pregabalina y glitazonas hinchan. El edema por amlodipino no mejora con diurético. Pregunta por ronquido y apnea del sueño.' };
+      : { t: 'Las dos piernas, hace meses', b: 'Venas, fármacos o falla crónica', n: 'Revisa la lista de medicamentos: amlodipino, AINE, corticoides, pregabalina y glitazonas hinchan. El edema por amlodipino suele no mejorar con diurético. Pregunta por ronquido y apnea del sueño.' };
   };
 
   /* ---------- Color: hemoglobina sin oxígeno en el capilar. Aproximación: la arterial más 1,9 g/dL que entrega el tejido ---------- */
@@ -174,7 +175,7 @@
     },
     {
       id: 'sem-ruidos', area: 'semiologia', icono: 'fa-ear-listen', titulo: 'Más allá del lub-dub', gancho: 'Escucha S3, S4, clics, roces y un S2 que se parte',
-      fuente: 'Manual MSD: auscultación cardíaca; McMaster Textbook. Sonido sintético, con audífonos se oye mejor',
+      fuente: 'Manual MSD: auscultación cardíaca; McMaster Textbook; AAFP 2007: pericarditis aguda. Sonido sintético, con audífonos se oye mejor',
       controles: [{ k: 'x', label: 'Hallazgo', val: 'normal', ops: [['normal', 'S2 normal'], ['amplio', 'S2 amplio'], ['fijo', 'S2 fijo'], ['parad', 'S2 paradójico'], ['s3', 'S3'], ['s4', 'S4'], ['click', 'Clic'], ['roce', 'Roce']] }],
       ciclo: () => TC, hz: s => s.x === 'roce' ? 480 : 0,
       onda: (s, t, r) => { const p = partes(s.x, t); return .85 * (p.s1 * seno(65, t) + p.s2 * seno(105, t) + p.ex * seno(60, t) * 1.2 + p.clic * seno(420, t)) + .7 * p.roce * r; },
@@ -198,10 +199,10 @@
     },
     {
       id: 'sem-presion', area: 'semiologia', icono: 'fa-gauge', titulo: 'Toma bien la presión', gancho: 'Desinfla, escucha y descubre qué error engaña',
-      fuente: 'AHA 2019: medición de la presión; ACC 2023: tamaño del manguito. Errores de ejemplo dentro de lo descrito',
+      fuente: 'AHA 2019 y 2005: medición de la presión; ensayos Cuff(SZ), 2023, y ARMS, 2024 (JAMA Intern Med). Son promedios: en tu paciente el error puede ser otro',
       controles: [
         { k: 'm', label: 'Manguito', val: 'ok', ops: [['peque', 'Pequeño'], ['ok', 'Correcto'], ['grande', 'Grande']] }, { k: 'x', label: 'Aire que soltaste desde 200', min: 0, max: 140, step: 2, val: 80, u: 'mmHg' },
-        { k: 'b', label: 'Brazo', val: 'ok', ops: [['alto', 'Más alto'], ['ok', 'A nivel del corazón'], ['bajo', 'Colgando']] }, { k: 'g', label: 'Paciente con silencio auscultatorio', val: 'no', ops: siNo }
+        { k: 'b', label: 'Brazo', val: 'ok', ops: [['alto', '10 cm más alto'], ['ok', 'A nivel del corazón'], ['bajo', 'Colgando']] }, { k: 'g', label: 'Paciente con silencio auscultatorio', val: 'no', ops: siNo }
       ],
       presets: [['Bien tomada', { m: 'ok', b: 'ok', g: 'no', x: 80 }], ['Manguito pequeño', { m: 'peque', b: 'ok', g: 'no', x: 64 }], ['Brazo colgando', { m: 'ok', b: 'bajo', g: 'no', x: 64 }], ['En el silencio', { m: 'ok', b: 'ok', g: 'si', x: 60 }]],
       auto: 'x', ciclo: () => 3.2, hz: () => 0,
@@ -214,26 +215,26 @@
         return `<rect class="lec-tubo-f" x="22" y="31" width="20" height="159" rx="8"/><rect class="lec-f-${T.suena ? 'verde' : 'celeste'}" x="22" y="${(31 + col * 159).toFixed(1)}" width="20" height="${((1 - col) * 159).toFixed(1)}" rx="6"/>` + [200, 160, 120, 80].map(p => txt(48, Y(p) + 4, p, 'lec-chico', 'start')).join('') + txt(32, 212, T.man, 'lec-medio') + txt(54, 212, 'mmHg', 'lec-chico', 'start') +
           `<svg x="84" y="26" width="196" height="170" viewBox="84 26 196 170"><g transform="translate(84 0)">${correr(c, E, 4.8)}</g><path class="lec-cota ambar" d="M84 ${Y(T.real).toFixed(1)}H280"/></svg>` + txt(182, 212, 'Arteria y manguito', 'lec-chico') +
           `<circle class="lec-tubo-f" cx="338" cy="72" r="30"/><circle class="lec-f-sangre" cx="338" cy="72" r="${T.fase === 'antes' ? 3 : T.fase === 'fin' ? 20 : 8}">${T.fase === 'antes' || T.fase === 'fin' ? '' : anima('r', '4;17;4', .8)}</circle>` + txt(338, 28, 'La arteria', 'lec-chico') +
-          txt(338, 126, { antes: 'Silencio', suena: 'Se oye', hueco: 'Silencio falso', fin: 'Silencio' }[T.fase], 'lec-cap' + (T.fase === 'hueco' ? ' rojo' : '')) + txt(338, 156, 'Anotarías', 'lec-chico') + txt(338, 180, (R.sis + T.e) + '/' + (R.dia + T.e), 'lec-medio') + txt(338, 202, T.e ? 'Real: ' + R.sis + '/' + R.dia : 'Es la real', 'lec-chico' + (T.e ? ' rojo' : ''));
+          txt(338, 126, { antes: 'Silencio', suena: 'Se oye', hueco: 'Silencio falso', fin: 'Silencio' }[T.fase], 'lec-cap' + (T.fase === 'hueco' ? ' rojo' : '')) + txt(338, 156, 'Anotarías', 'lec-chico') + txt(338, 180, T.lee.replace(' de sistólica', '/?'), 'lec-medio') + txt(338, 202, T.e ? 'Real: ' + R.sis + '/' + R.dia : 'Es la real', 'lec-chico' + (T.e ? ' rojo' : ''));
       },
       lee: s => {
         const T = toma(s), R = T.R;
         return {
           t: T.hueco ? 'Silencio auscultatorio: aún no es la diastólica' : T.e > 0 ? 'Lees de más' : T.e < 0 ? 'Lees de menos' : { antes: 'Arteria cerrada: no se oye nada', suena: 'La arteria se abre y golpea', fin: 'Arteria abierta: el sonido desaparece' }[T.fase],
-          f: [['Presión real', R.sis + '/' + R.dia], ['Lo que anotarías', (R.sis + T.e) + '/' + (R.dia + T.e)], ['Diferencia', (T.e > 0 ? '+' : '') + String(T.e).replace('-', '−') + ' mmHg']],
-          n: (s.g === 'si' ? 'Si inflas solo hasta 140 empiezas dentro del silencio y anotas una sistólica falsa de 126. Palpa la radial al inflar y sube 30 mmHg más desde que desaparece. ' : '') + (s.m === 'peque' ? 'Un manguito pequeño aprieta mal y obliga a inflar más. ' : s.m === 'grande' ? 'Un manguito grande lee un poco menos: si dudas, prefiérelo al pequeño. ' : '') + (s.b === 'bajo' ? 'El brazo colgando suma el peso de la columna de sangre. ' : s.b === 'alto' ? 'El brazo por encima del corazón resta. ' : '') +
-            'La cámara debe rodear cerca del 80 % del brazo. Paciente sentado, espalda y brazo apoyados, pies en el piso, 5 minutos de reposo y sin hablar. Desinfla unos 2 mmHg por segundo.'
+          f: [['Presión real', R.sis + '/' + R.dia], ['Lo que anotarías', T.lee], ['Diferencia en la sistólica', (T.e > 0 ? '+' : '') + String(T.e).replace('-', '−') + ' mmHg']],
+          n: (s.g === 'si' ? 'Si inflas solo hasta 140 empiezas dentro del silencio y anotas una sistólica falsa de 126. Palpa la radial al inflar y sube 30 mmHg más desde que desaparece. ' : '') + (s.m === 'peque' ? 'Un manguito una talla menor suma cerca de 5 mmHg a la sistólica; dos tallas menor, cerca de 20. ' : s.m === 'grande' ? 'Un manguito una talla mayor resta cerca de 4 mmHg a la sistólica. ' : '') + (s.b === 'bajo' ? 'El brazo colgando suma cerca de 7 a la sistólica y 4 a la diastólica. ' : s.b === 'alto' ? 'Cada 2,5 cm por encima del corazón restan cerca de 2 mmHg. ' : '') +
+            'La cámara debe rodear del 75 al 100 % del brazo. Paciente sentado, espalda y brazo apoyados, pies en el piso, 5 minutos de reposo y sin hablar. Desinfla unos 2 mmHg por segundo.'
         };
       },
       quiz: [
-        ['Brazo de 40 cm y manguito de adulto normal: 152/94. ¿Qué haces primero?', ['Repetir con manguito grande', 'Iniciar tratamiento', 'Restar 10 y anotar', 'Tomarla en el otro brazo con el mismo manguito'], 'El manguito pequeño puede sumar de 5 a 20 mmHg a la sistólica.'],
+        ['Brazo de 40 cm y manguito de adulto normal: 152/94. ¿Qué haces primero?', ['Repetir con manguito grande', 'Iniciar tratamiento', 'Restar 10 y anotar', 'Tomarla en el otro brazo con el mismo manguito'], 'Con el manguito de adulto normal la sistólica sale cerca de 5 mmHg más alta si el brazo necesita talla grande, y cerca de 20 si necesita extragrande.'],
         ['¿Cómo evitas caer en el silencio auscultatorio?', ['Palpando la radial al inflar', 'Desinflando rápido', 'Usando un manguito pequeño', 'Subiendo el brazo'], 'Infla 30 mmHg más allá de donde desaparece el pulso.'],
         ['El brazo cuelga durante la toma. ¿Hacia dónde se equivoca la lectura?', ['Sale más alta', 'Sale más baja', 'No cambia', 'Solo cambia la frecuencia'], 'La columna de sangre bajo el corazón suma presión.']
       ]
     },
     {
       id: 'sem-edema', area: 'semiologia', icono: 'fa-shoe-prints', titulo: 'Edema: una pierna o las dos', gancho: 'Presiona, mide la huella y busca la causa',
-      fuente: 'AAFP 2022: edema periférico; Cleveland Clinic. La escala de cruces es poco reproducible',
+      fuente: 'AAFP 2022: edema periférico; Manual MSD: escala de Wells; revisiones de 2022 y 2023 sobre edema por amlodipino. La escala de cruces es poco reproducible',
       controles: [
         { k: 'f', label: 'Profundidad de la huella', min: 0, max: 8, step: 1, val: 5, u: 'mm' },
         { k: 'l', label: 'Cuántas piernas', val: 'dos', ops: [['uno', 'Una'], ['dos', 'Las dos']] }, { k: 'c', label: 'Desde cuándo', val: 'agudo', ops: [['agudo', 'Días'], ['cronico', 'Meses']] }
@@ -251,7 +252,7 @@
       lee: s => { const E = edema(s), g = grado(s.f); return { t: E.t, f: [['Huella', g ? '+'.repeat(g) + ' (' + s.f + ' mm)' : 'No deja'], ['Vuelve', g ? VUELVE[g] : 'No aplica'], ['Piensa primero en', E.b]], n: E.n + ' Presiona sobre el hueso al menos 5 segundos. En quien está en cama búscalo en el sacro. Sirve más anotar los milímetros y hasta dónde sube que solo las cruces.' }; },
       quiz: [
         ['Pantorrilla derecha hinchada y dolorosa hace 2 días, tras una cirugía. ¿Qué sigue?', ['Estimar riesgo y ecografía o dímero D', 'Furosemida', 'Medias de compresión y control', 'Pedir TSH'], 'Una sola pierna y de inicio agudo: trombosis hasta demostrar lo contrario.'],
-        ['Hipertensión, inició amlodipino y se le hinchan los tobillos. ¿Qué haces?', ['Bajar la dosis o cambiarlo', 'Agregar furosemida', 'Restringir agua', 'Pedir ecocardiograma urgente'], 'Es por dilatación arteriolar, no por exceso de agua. Antes confirma que no haya otra causa.'],
+        ['Hipertensión, inició amlodipino y se le hinchan los tobillos. ¿Qué haces?', ['Bajar la dosis, cambiarlo o sumar un IECA o ARA II', 'Agregar furosemida', 'Restringir agua', 'Pedir ecocardiograma urgente'], 'Es por dilatación arteriolar, no por exceso de agua. Sumar un IECA o ARA II reduce el edema. Antes confirma que no haya otra causa.'],
         ['Pierna dura que no deja huella y no puedes pellizcar la piel del segundo dedo del pie.', ['Linfedema', 'Falla cardíaca', 'Síndrome nefrótico', 'Trombosis aguda'], 'Es el signo de Stemmer. Si es negativo no lo descarta.']
       ]
     },
@@ -285,7 +286,7 @@
     },
     {
       id: 'sem-ascitis', area: 'semiologia', icono: 'fa-water', titulo: 'Percute la ascitis', gancho: 'Mueve el dedo, escucha y gira al paciente',
-      fuente: 'Universidad de Washington: Advanced Physical Diagnosis; JAMA 1992: Does this patient have ascites? Dibujo y sonido esquemáticos',
+      fuente: 'Universidad de Washington: Advanced Physical Diagnosis; guía AASLD y Society of Hospital Medicine 2019: ascitis y ecografía. Dibujo y sonido esquemáticos',
       controles: [
         { k: 'pos', label: 'Posición', val: 'sup', ops: [['sup', 'Boca arriba'], ['lat', 'De lado']] }, { k: 'x', label: 'Dónde percutes, de un flanco al otro', min: 0, max: 100, step: 2, val: 6, u: '%' }, { k: 'L', label: 'Líquido', min: 0, max: 8, step: .5, val: 4, u: 'L', d: 1 }
       ],
@@ -304,10 +305,10 @@
       },
       lee: s => {
         const P = percute(s), f = [['Sonido', P.mate ? 'Mate' : 'Timpánico'], ['Posición', P.lat ? 'De lado' : 'Boca arriba'], ['Líquido', coma(s.L) + ' L']];
-        const cola = ' Boca arriba, marca dónde cambia de timpánico a mate; gíralo, espera cerca de medio minuto y percute otra vez. Si el límite se mueve, hay líquido libre.';
+        const cola = ' Boca arriba, marca dónde cambia de timpánico a mate; gíralo, espera a que el líquido baje y percute otra vez. Si el límite se mueve, hay líquido libre.';
         return {
           t: s.L === 0 ? 'Sin líquido: timpánico' : P.lat ? 'El líquido bajó y el gas subió' : s.L < 2 ? 'Poco líquido: el examen puede salir normal' : P.mate ? 'Flanco mate: puede ser líquido' : 'Arriba flota el gas', f,
-          n: (s.L > 0 && s.L < 2 ? 'Se calcula que hace falta cerca de litro y medio para notarlo. La ecografía ve mucho menos: úsala si sospechas. ' : '') + 'La matidez en los flancos es sensible pero poco específica; la oleada es más específica. Si no hay matidez en los flancos, una ascitis grande es poco probable.' + cola
+          n: (s.L > 0 && s.L < 2 ? 'Según el estudio, hace falta entre medio litro y litro y medio para notarlo. La ecografía ve desde unos 100 a 300 mL: úsala si sospechas. ' : '') + 'La matidez en los flancos es sensible pero poco específica; la oleada es más específica. Si no hay matidez en los flancos, una ascitis grande es poco probable.' + cola
         };
       },
       quiz: [
