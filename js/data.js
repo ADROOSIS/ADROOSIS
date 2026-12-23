@@ -1,20 +1,20 @@
 /* ADROOSIS - Datos clínicos (cargado antes de app.js) */
 
 let moduleList = [
+            { id: 'farmaco', label: 'Vademécum', icon: 'fa-pills' },
+            { id: 'calculadoras', label: 'Calculadoras', icon: 'fa-calculator' },
             { id: 'infectologia', label: 'Infectología', icon: 'fa-bugs' },
-            { id: 'dengue', label: 'Dengue & Arbovirus', icon: 'fa-virus', kw: 'dengue zika chikungunya arbovirus fiebre amarilla aedes mosquito arbovirosis' },
-            { id: 'pediatria', label: 'Pediatría', icon: 'fa-child', kw: 'pediatria niño lactante recien nacido vacunacion pai crecimiento desarrollo desnutricion eda' },
-            { id: 'obstetricia', label: 'Obstetricia & Ginecología', icon: 'fa-person-pregnant', kw: 'obstetricia ginecologia embarazo parto preeclampsia hemorragia prenatal gestante' },
             { id: 'gases', label: 'Gases Arteriales', icon: 'fa-vial-circle-check' },
+            { id: 'algoritmos', label: 'Algoritmos', icon: 'fa-diagram-project', kw: 'algoritmo flujograma decision paso a paso anafilaxia estado epileptico convulsion diarrea deshidratacion planes A B C urgencias de campo' },
             { id: 'cardiologia', label: 'Cardiología', icon: 'fa-heart-pulse', kw: 'cardiologia ecg electrocardiograma insuficiencia cardiaca sca sindrome coronario infarto' },
             { id: 'semiologia', label: 'Síndromes Clínicos', icon: 'fa-notes-medical' },
             { id: 'neurologico', label: 'Examen neurológico', icon: 'fa-brain', kw: 'neurología examen neurológico pares craneales fuerza sensibilidad reflejos coordinación marcha meninges estado mental' },
-            { id: 'calculadoras', label: 'Calculadoras', icon: 'fa-calculator' },
             { id: 'plantillas', label: 'Plantillas inteligentes', icon: 'fa-file-pen' },
-            { id: 'farmaco', label: 'Vademécum', icon: 'fa-pills' },
-            { id: 'sivigila', label: 'Salud Pública / RIAS', icon: 'fa-hospital-user' },
+            { id: 'pediatria', label: 'Pediatría', icon: 'fa-child', kw: 'pediatria niño lactante recien nacido vacunacion pai crecimiento desarrollo desnutricion eda' },
+            { id: 'obstetricia', label: 'Obstetricia & Ginecología', icon: 'fa-person-pregnant', kw: 'obstetricia ginecologia embarazo parto preeclampsia hemorragia prenatal gestante' },
+            { id: 'dengue', label: 'Dengue & Arbovirus', icon: 'fa-virus', kw: 'dengue zika chikungunya arbovirus fiebre amarilla aedes mosquito arbovirosis' },
             { id: 'triadas', label: 'Tríadas Clínicas', icon: 'fa-layer-group' },
-            { id: 'algoritmos', label: 'Algoritmos', icon: 'fa-diagram-project', kw: 'algoritmo flujograma decision paso a paso anafilaxia estado epileptico convulsion diarrea deshidratacion planes A B C urgencias de campo' },
+            { id: 'sivigila', label: 'Salud Pública / RIAS', icon: 'fa-hospital-user' },
             { id: 'estudio', label: 'Estudio', icon: 'fa-book-open-reader', kw: 'estudio lecciones animadas ronda respiratorio neurologia ventilador pupilas parto leopold monitoreo fetal pediatria neonatal silverman crup cirugia trauma quemaduras suturas heridas lidocaina cetoacidosis hiponatremia anemia ascitis insulina renal farmacologia vasopresores toxindromes paracetamol antibioticos warfarina interacciones semiologia yugular pulso korotkoff edema cianosis ictericia fisiologia tiroides tsh cortisol glucagon calcio pth hormonas apuntes interna repaso resumenes medicina interna galeria hojas' },
         ];
 
