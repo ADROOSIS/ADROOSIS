@@ -12,6 +12,7 @@ require('../js/cir-lecciones-data.js');
 require('../js/int-lecciones-data.js');
 require('../js/far-lecciones-data.js');
 require('../js/sem-lecciones-data.js');
+require('../js/fis-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -179,5 +180,14 @@ const col = (o) => ped('sem-color', { hb: 15, sat: 98, bil: .5, frio: 'no', ...o
 assert.deepStrictEqual([col({}), col({ sat: 79 }), col({ sat: 80 }), col({ hb: 7, sat: 75 }), col({ frio: 'si' }), col({ bil: 2.5 }), col({ hb: 6 })], ['Color', 'Cianosis', 'Está', 'Está', 'Cianosis', 'Ictericia:', 'Palidez:']);
 const per = (pos, x, L = 4) => val(ped('sem-ascitis', { pos, x, L }), 'Sonido');
 assert.deepStrictEqual([per('sup', 6), per('sup', 50), per('lat', 6), per('lat', 94), per('sup', 6, 0)], ['Mate', 'Timpánico', 'Timpánico', 'Mate', 'Timpánico']);
+
+// Fisiología: ejes hormonales
+const tir = (g, h = 'no') => ped('fis-tiroides', { g, h }).t.split(':')[0];
+assert.deepStrictEqual([tir(100), tir(70), tir(25), tir(0), tir(100, 'si'), tir(250)], ['Eje en equilibrio', 'Hipotiroidismo subclínico', 'Hipotiroidismo primario', 'Hipotiroidismo primario', 'Hipotiroidismo central', 'Hipertiroidismo']);
+const cor = (x) => /^Crisis/.test(ped('fis-cortisol', { x, e: 'si' }).t);
+assert.deepStrictEqual(['normal', 'addison', 'hipof', 'pasti', 'cushh', 'cushs'].map(cor), [false, true, true, true, false, false]);
+const glu = (g, x = 'sano') => ped('fis-glucosa', { g, x });
+assert.deepStrictEqual([52, 54, 70, 102, 182].map((g) => glu(g).t.split(' ')[0]), ['Hipoglucemia', 'Suenan', 'Ayuno:', 'Después', 'Muy']);
+assert.strictEqual(val(glu(280, 'dm'), 'Insulina'), '0 %');
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
