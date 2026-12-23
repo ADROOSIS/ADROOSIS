@@ -10,6 +10,7 @@ require('../js/obst-lecciones-data.js');
 require('../js/ped-lecciones-data.js');
 require('../js/cir-lecciones-data.js');
 require('../js/int-lecciones-data.js');
+require('../js/far-lecciones-data.js');
 const L = window.ESTUDIO_LECCIONES, lec = (id) => L.find((l) => l.id === id);
 const val = (r, k) => r.f.find((f) => f[0] === k)[1];
 const base = (l) => Object.fromEntries(l.controles.map((c) => [c.k, c.val]));
@@ -149,5 +150,21 @@ assert.deepStrictEqual([asc(2.8, 1.7, 1, 0), asc(2.8, 1.8, 3, 0), asc(3.6, 2.1, 
 const ane = (v, f, i, r = 'no') => ped('int-anemia', { v, f, i, r }).t;
 assert.deepStrictEqual([ane(90, 40, 'no'), ane(90, 45, 'no'), ane(90, 95, 'si'), ane(90, 100, 'si'), ane(79, 200, 'no'), ane(101, 200, 'no'), ane(72, 10, 'no', 'si')].map((t) => t.split(' ')[0]), ['Falta', 'Normocítica', 'Falta', 'Normocítica', 'Microcítica', 'Macrocítica', 'La']);
 assert.deepStrictEqual(['no', 'si'].map((fr) => val(ped('int-insulinas', { kg: 60, fr }), 'Dosis total de inicio en hospital')), ['24 a 30 U al día', '12 a 18 U al día']);
+
+// Farmacología: acumulación, ajuste renal, línea del paracetamol, cobertura, PK/PD e INR
+assert.strictEqual(val(ped('far-acumula', { th: 24, tau: '24' }), 'Carga frente a mantenimiento'), '2,0 veces');
+assert.strictEqual(val(ped('far-acumula', { th: 24 }), 'Estado estable'), 'unas 4,0 días a 5,0 días');
+const ren = (e, o) => ped('far-renal', { cl: 25, fe: 90, e, ...o });
+assert.deepStrictEqual([val(ren('baja'), 'Dosis'), val(ren('baja'), 'Intervalo'), val(ren('alarga'), 'Dosis'), val(ren('alarga'), 'Intervalo')], ['29 % de la usual', 'cada 8 h', '100 % de la usual', 'cada 28 h']);
+assert.deepStrictEqual([ren('igual', { fe: 10 }), ren('igual', { cl: 120 }), ren('igual')].map((r) => r.t.split(' ')[0]), ['Este', 'Este', 'Misma']);
+const pcm = (h, c, r = 'una') => ped('far-paracetamol', { h, c, r }).t.split(' ')[0];
+assert.deepStrictEqual([pcm(3.5, 500), pcm(4, 145), pcm(4, 150), pcm(8, 70), pcm(8, 75), pcm(12, 35), pcm(12, 40), pcm(12, 20, 'rep'), pcm(12, 25, 'rep')], ['Muy', 'Bajo', 'Sobre', 'Bajo', 'Sobre', 'Bajo', 'Trata', 'Repetido:', 'Repetido']);
+const abx = (x, g) => ped('far-antibioticos', { x, g }).t.split(': ')[1];
+assert.deepStrictEqual([abx('vanco', 'neg'), abx('beta', 'ati'), abx('amino', 'ana'), abx('metro', 'ana'), abx('macro', 'ati'), abx('amino', 'neg')], ['no cubre', 'no cubre', 'no cubre', 'suele cubrir', 'suele cubrir', 'suele cubrir']);
+const pk = (p, e, m) => ped('far-pkpd', { p, e, m });
+assert(['una', 'tres', 'ext'].every((e) => val(pk('auc', e, 1), 'Logras') === '502'));
+assert.deepStrictEqual([pk('tiempo', 'una', 8), pk('tiempo', 'tres', 16), pk('tiempo', 'ext', 16), pk('pico', 'una', 2), pk('pico', 'tres', 2), pk('auc', 'tres', 2), pk('auc', 'tres', .5)].map((r) => r.t.split(' ')[0]), ['Se', 'Se', 'Alcanza', 'Alcanza', 'Se', 'No', 'Más']);
+const war = (x, d, a = 'no') => ped('far-interacciones', { x, d, a }).t.split(' ')[1];
+assert.deepStrictEqual([war('metro', 0), war('metro', 7), war('metro', 42, 'si'), war('rifa', 21), war('rifa', 21, 'si')], ['no', 'alto:', 'en', 'bajo:', 'en']);
 
 console.log(`OK: ${L.length} lecciones, ${L.length * 3} preguntas`);
