@@ -1917,6 +1917,12 @@ button.alv-branch:focus-visible {
 .lec-cilindro { stroke-width: 11; stroke-linecap: round; } .lec-cilindro.claro { stroke: #cbd5e1; stroke-opacity: .45; } .lec-cilindro.pardo { stroke: #92400e; } .lec-cilindro.rojo { stroke: #dc2626; } .lec-cilindro.blanco { stroke: #ddd6fe; }
 .lec-leuco { fill: #ddd6fe; stroke: #7c3aed; stroke-width: 2; } .lec-vaso { fill: #3b1a2c; stroke: #fb7185; }
 .lec-hematie { fill: #dc2626; stroke: #7f1d1d; } .lec-hematie.reti { fill: #a855b7; } .lec-reticulo { fill: none; stroke: #312e81; stroke-width: 2; } .lec-palido { fill: #fecaca; fill-opacity: .75; } .lec-linfo { fill: #6d28d9; stroke: #c4b5fd; stroke-width: 2.5; }
+/* Escenarios de js/far-lecciones-data.js */
+.lec-membrana { fill: #0f2f3f; stroke: #5eead4; stroke-width: 2.5; } .lec-membrana.externa { fill: none; stroke: #a78bfa; stroke-width: 3; stroke-dasharray: 9 4; }
+.lec-pared-b { fill: none; stroke: #7c3aed; } .lec-pared-b.on { stroke: #fb7185; stroke-dasharray: 16 7; }
+.lec-adn { fill: none; stroke: #38bdf8; stroke-width: 3.5; } .lec-adn.on { stroke: #fb7185; stroke-dasharray: 8 6; }
+.lec-ribo { fill: #0f766e; stroke: #5eead4; stroke-width: 1.2; } .lec-ribo.b { fill: #155e75; } .lec-ribo.on { fill: #e11d48; stroke: #fecdd3; } .lec-folato { fill: #fde68a; } .lec-folato.on { fill: #fb7185; }
+.lec-enzima { fill: #34d399; } .lec-enzima.off { fill: #334155; }
 .lec-escena .lec-medio { font-size: 17px; font-weight: 800; fill: #fff; }
 
 /* Modo ronda: para verse a dos metros */
