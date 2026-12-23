@@ -193,20 +193,14 @@
                         <i class="fa-solid fa-file-medical text-emerald-200"></i> Historia Clínica
                             </button>
                         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 text-xs">
-                            <button onclick="switchTab('infectologia')" class="shrink-0 px-4 py-2.5 rounded-xl bg-teal-600/90 hover:bg-teal-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-bugs text-teal-200"></i> Infectología
+                            <button onclick="switchTab('farmaco')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-pills text-teal-400"></i> Vademécum
                             </button>
                             <button onclick="switchTab('calculadoras')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-calculator text-teal-400"></i> Escalas & Calculadoras
                             </button>
-                            <button onclick="switchTab('farmaco')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-pills text-teal-400"></i> Vademécum
-                            </button>
-                            <button onclick="switchTab('sivigila')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-hospital-user text-teal-400"></i> Salud Pública & RIAS
-                            </button>
-                            <button onclick="switchTab('triadas')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-layer-group text-teal-400"></i> Tríadas Clínicas
+                            <button onclick="switchTab('infectologia')" class="shrink-0 px-4 py-2.5 rounded-xl bg-teal-600/90 hover:bg-teal-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-bugs text-teal-200"></i> Infectología
                             </button>
                             <button onclick="switchTab('gases')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-vial-circle-check text-teal-400"></i> Gases Arteriales
@@ -214,14 +208,20 @@
                             <button onclick="switchTab('algoritmos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-fuchsia-600/90 hover:bg-fuchsia-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
                             <i class="fa-solid fa-diagram-project text-fuchsia-200"></i> Algoritmos
                             </button>
-                            <button onclick="switchTab('estudio')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-book-open-reader text-indigo-200"></i> Estudio
+                            <button onclick="switchTab('triadas')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-teal-400"></i> Tríadas Clínicas
+                            </button>
+                            <button onclick="switchTab('sivigila')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-hospital-user text-teal-400"></i> Salud Pública & RIAS
+                            </button>
+                            <button onclick="switchTab('favoritos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40 shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-star text-amber-400"></i> Mis Favoritas ★
                             </button>
                             <a href="./guias/" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-book-medical text-teal-400"></i> Guías clínicas
                             </a>
-                            <button onclick="switchTab('favoritos')" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40 shadow-md transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-star text-amber-400"></i> Mis Favoritas ★
+                            <button onclick="switchTab('estudio')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-book-open-reader text-indigo-200"></i> Estudio
                             </button>
                         </div>
                     </div>
@@ -374,18 +374,6 @@
                                                 </h3>
 
                                                     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                                        <a href="./guias/" class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group block">
-                                <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 group-hover:bg-teal-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-book-medical text-xl"></i>
-                                    </div>
-                                    <span class="text-xs font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-1 transition-transform">Explorar <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Guías clínicas</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Biblioteca de consulta: 88 tríadas clásicas, 92 fichas de medicamentos y 74 temas de semiología con banderas rojas.</p>
-                                </div>
-                            </a>
                                                         <div onclick="switchTab('hc')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
                                     <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
@@ -398,6 +386,33 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Anamnesis ALICIA, revisión por sistemas, antecedentes, signos vitales con alertas, examen físico y plan. Con panel de lo que no se te puede pasar.</p>
                                     </div>
                             </div>
+                                                        <!-- Category Card: Vademécum -->
+                            <div onclick="switchTab('farmaco')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-pills text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Vademécum & Infusiones Continuas</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Calculadora de vasopresores/sedantes (mcg/kg/min), dosis Adultos vs. Niños, ajuste renal por eTFG e interacciones.</p>
+                                </div>
+                            </div>
+                            <!-- Category Card: Calculadoras -->
+                            <div onclick="switchTab('calculadoras')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-calculator text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Calculadoras & Escalas Clinicas</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Framingham (Riesgo CV), Mini-Mental (MMSE), Pfeffer, Lawton-Brody, FINDRISC (Diabetes), CHA₂DS₂-VASc, HAS-BLED, eTFG (CKD-EPI) y Osmolaridad.</p>
+                                </div>
+                            </div>
+
                             <!-- Category Card: Infectología -->
                             <div onclick="switchTab('infectologia')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
@@ -409,20 +424,6 @@
                                 <div>
                                     <h4 class="font-bold text-slate-900 dark:text-white text-base">Infectología & Terapéutica</h4>
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Guías por Síndromes, Antibiograma interactivo con CMI (EUCAST) y Fichas por Germen.</p>
-                                </div>
-                            </div>
-
-                            <!-- Category Card: Obstetricia -->
-                            <div onclick="switchTab('obstetricia')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
-                                <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-rose-100 dark:bg-rose-900/80 text-rose-600 dark:text-rose-400 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-person-pregnant text-xl"></i>
-                                    </div>
-                                    <span class="text-xs font-bold text-rose-600 dark:text-rose-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Obstetricia & Ginecología</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Edad gestacional, preeclampsia y sulfato de magnesio, hemorragia obstétrica, trabajo de parto, control prenatal y ginecología. Para la guardia y el rural.</p>
                                 </div>
                             </div>
                             
@@ -440,6 +441,18 @@
                                 </div>
                             </div>
 
+                            <!-- Category Card: algoritmos -->
+                            <div onclick="switchTab('algoritmos')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-900/40 text-fuchsia-600 dark:text-fuchsia-400 group-hover:bg-fuchsia-600 group-hover:text-white transition-colors"><i class="fa-solid fa-diagram-project text-xl"></i></div>
+                                        <span class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                    </div>
+                                <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white text-base">Algoritmos de Decisión</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Paso a paso interactivo con dosis por peso: anafilaxia, estado epiléptico y deshidratación pediátrica. Con fuente y fecha de revisión.</p>
+                                </div>
+                            </div>
+
                             <!-- Category Card: Semiología -->
                             <div onclick="switchTab('semiologia')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
@@ -454,45 +467,17 @@
                                 </div>
                             </div>
 
-                            <!-- Category Card: Calculadoras -->
-                            <div onclick="switchTab('calculadoras')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
-                                <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-calculator text-xl"></i>
-                                    </div>
-                                    <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Calculadoras & Escalas Clinicas</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Framingham (Riesgo CV), Mini-Mental (MMSE), Pfeffer, Lawton-Brody, FINDRISC (Diabetes), CHA₂DS₂-VASc, HAS-BLED, eTFG (CKD-EPI) y Osmolaridad.</p>
-                                </div>
-                            </div>
-
-                            <!-- Category Card: Vademécum -->
-                            <div onclick="switchTab('farmaco')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
-                                <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-pills text-xl"></i>
-                                    </div>
-                                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Vademécum & Infusiones Continuas</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Calculadora de vasopresores/sedantes (mcg/kg/min), dosis Adultos vs. Niños, ajuste renal por eTFG e interacciones.</p>
-                                </div>
-                            </div>
-
-                            <!-- Category Card: SIVIGILA & RIAS -->
-                            <div onclick="switchTab('sivigila')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                            <!-- Category Card: Obstetricia -->
+                            <div onclick="switchTab('obstetricia')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
                                     <div class="p-3 rounded-xl bg-rose-100 dark:bg-rose-900/80 text-rose-600 dark:text-rose-400 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                                        <i class="fa-solid fa-hospital-user text-xl"></i>
+                                        <i class="fa-solid fa-person-pregnant text-xl"></i>
                                     </div>
                                     <span class="text-xs font-bold text-rose-600 dark:text-rose-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Salud Pública, SIVIGILA & Rutas RIAS</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Directorio SIVIGILA Colombia, calculadora de tamizajes (Res. 3280) y Rutas RIAS completas por Ciclos de Vida.</p>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Obstetricia & Ginecología</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Edad gestacional, preeclampsia y sulfato de magnesio, hemorragia obstétrica, trabajo de parto, control prenatal y ginecología. Para la guardia y el rural.</p>
                                 </div>
                             </div>
 
@@ -510,17 +495,32 @@
                                 </div>
                             </div>
 
-                            <!-- Category Card: algoritmos -->
-                            <div onclick="switchTab('algoritmos')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                            <!-- Category Card: SIVIGILA & RIAS -->
+                            <div onclick="switchTab('sivigila')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
-                                    <div class="p-3 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-900/40 text-fuchsia-600 dark:text-fuchsia-400 group-hover:bg-fuchsia-600 group-hover:text-white transition-colors"><i class="fa-solid fa-diagram-project text-xl"></i></div>
-                                        <span class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                    <div class="p-3 rounded-xl bg-rose-100 dark:bg-rose-900/80 text-rose-600 dark:text-rose-400 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-hospital-user text-xl"></i>
                                     </div>
+                                    <span class="text-xs font-bold text-rose-600 dark:text-rose-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
                                 <div>
-                                <h4 class="font-bold text-slate-900 dark:text-white text-base">Algoritmos de Decisión</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Paso a paso interactivo con dosis por peso: anafilaxia, estado epiléptico y deshidratación pediátrica. Con fuente y fecha de revisión.</p>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Salud Pública, SIVIGILA & Rutas RIAS</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Directorio SIVIGILA Colombia, calculadora de tamizajes (Res. 3280) y Rutas RIAS completas por Ciclos de Vida.</p>
                                 </div>
                             </div>
+
+                            <a href="./guias/" class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group block">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-book-medical text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-1 transition-transform">Explorar <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Guías clínicas</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Biblioteca de consulta: 88 tríadas clásicas, 92 fichas de medicamentos y 74 temas de semiología con banderas rojas.</p>
+                                </div>
+                            </a>
 
                             <!-- Category Card: Estudio -->
                             <div onclick="switchTab('estudio')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
@@ -532,7 +532,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Biblioteca médica
-                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">24 lecciones · 24 hojas</span>
+                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">87 lecciones · 24 hojas</span>
                                     </h4>
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Lecciones animadas para entender lo difícil, preguntas con repaso espaciado y hojas de repaso. Disponible sin conexión.</p>
                                 </div>
