@@ -1,0 +1,8 @@
+{
+  "name": "adroosis-chat",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  // Cada pregunta usa dos llamadas: 16 por minuto son unas 8 preguntas por persona
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 16, "period": 60 } }]
+}

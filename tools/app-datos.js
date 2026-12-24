@@ -88,4 +88,10 @@ function ejecutar(calc, fijos = {}) {
   return salidas;
 }
 
-module.exports = { algoritmos: ctx.algoritmosApp, vivos: ctx.ALGO_LIVE.data, calculadoras: ctx.calcsData, criterios, ejecutar };
+/* Ejecuta más scripts de js/ en la misma app simulada y devuelve la expresión pedida. */
+const ejecutaEnApp = (archivos, expresion) => {
+  for (const f of archivos) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), ctx, { filename: f });
+  return vm.runInContext(expresion, ctx);
+};
+
+module.exports = { ejecutaEnApp, algoritmos: ctx.algoritmosApp, vivos: ctx.ALGO_LIVE.data, calculadoras: ctx.calcsData, criterios, ejecutar };
