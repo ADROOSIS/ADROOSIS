@@ -6,7 +6,7 @@
   /* ---------- Fichas: el índice del buscador, más algoritmos y lecciones ---------- */
   // Mismos de tools/guias-publicas.js (lo vigila tools/check-chat.js). Los demás tienen dosis sin contrastar.
   const ALG_REVISADOS = ['anafilaxia', 'estatus', 'deshidratacion', 'hipo_cad', 'preeclampsia', 'hpp',
-    'dolor_toracico', 'fiebre_lactante', 'ofidismo', 'organofosforados', 'rabia_tetanos'];
+    'dolor_toracico', 'fiebre_lactante', 'ofidismo', 'organofosforados', 'rabia_tetanos', 'hiperpotasemia'];
   const SOLO_ABRIR = 'Contenido sin contrastar todavía con sus fuentes: solo se puede abrir la ficha, no citarla.';
   const LECCION = 'Lección didáctica: solo se puede abrir. No sirve para indicar conductas en un paciente.';
   const linea = (k, v) => (v && v.length ? `${k}: ${Array.isArray(v) ? v.join('; ') : v}` : '');
