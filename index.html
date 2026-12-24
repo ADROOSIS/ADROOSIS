@@ -189,9 +189,14 @@
                     </div>
 
                         <!-- Quick Access Pills Row -->
-                         <button onclick="switchTab('hc')" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-file-medical text-emerald-200"></i> Historia Clínica
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="switchTab('hc')" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-file-medical text-emerald-200"></i> Historia Clínica
                             </button>
+                            <button onclick="switchTab('notas')" class="nt-acceso shrink-0 px-4 py-2.5 rounded-xl text-white font-bold shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square"></i> Notas
+                            </button>
+                        </div>
                         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 text-xs">
                             <button onclick="switchTab('farmaco')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-pills text-teal-400"></i> Vademécum
@@ -386,6 +391,19 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Anamnesis ALICIA, revisión por sistemas, antecedentes, signos vitales con alertas, examen físico y plan. Con panel de lo que no se te puede pasar.</p>
                                     </div>
                             </div>
+                            <!-- Category Card: Notas -->
+                            <div onclick="switchTab('notas')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-pen-to-square text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Notas</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Cuaderno para escribir a mano, con texto, formas, fotos y sellos clínicos. Hojas de ronda y turno, apuntes sobre PDF y envío en PDF.</p>
+                                </div>
+                            </div>
                                                         <!-- Category Card: Vademécum -->
                             <div onclick="switchTab('farmaco')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
                                 <div class="flex items-center justify-between">
@@ -540,6 +558,17 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- SECTION NOTAS: CUADERNO (js/notas.js llena #notas-raiz) -->
+<section id="tab-notas" class="tab-content space-y-5 hidden">
+    <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4">
+        <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-teal-500"></i> Notas
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tu cuaderno de ronda, turno y estudio. Escribe a mano, con teclado o sobre un PDF, y envíalo.</p>
+    </div>
+    <div id="notas-raiz"></div>
+</section>
 
                 <!-- SECTION HC: HISTORIA CLÍNICA -->
 <section id="tab-hc" class="tab-content space-y-5 hidden">
@@ -3143,6 +3172,7 @@
     <script defer src="./js/fis-lecciones-data.js"></script>
     <script defer src="./js/estudio-lecciones.js"></script>
     <script defer src="./js/estudio.js"></script>
+    <script defer src="./js/notas.js"></script>
     <script defer src="./js/chat.js"></script>
 
 <!-- Aviso de nueva versión (lo muestra el service worker) -->
