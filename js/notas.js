@@ -562,7 +562,7 @@
   function ponHojas(paginas, i) {
     const otra = i !== pi || paginas[i].alto !== pag().alto;
     N.paginas = paginas; pi = i;
-    R.dice.hidden = true; // su «Deshacer» era para el cambio anterior
+    if (R.dice.querySelector('button')) R.dice.hidden = true; // su «Deshacer» era para el cambio anterior
     if (otra) R.mesa.scrollTop = 0;
     if (otra) ajusta(); else { botones(); pinta(); }
     pronto(); opciones();
@@ -656,9 +656,11 @@
   }
   R.mesa.addEventListener('scroll', () => { if (N) barra(); });
 
+  let ultima = 'lapiz'; // a lo que vuelve el borrador con dos toques
   function elige(t) {
     if (t === 'imagen') { pideArchivo('image/*', ponFoto); return; }
     tool = t; sel = [];
+    if (t === 'lapiz' || t === 'marcador' || t === 'forma') ultima = t;
     editor.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === t));
     R.mesa.dataset.tool = t;
     opciones(); pinta();
@@ -780,7 +782,7 @@
       else if (tool === 'lazo') accion = { lazo: [[x, y]] };
       else accion = tool === 'texto' && habia.length ? {} : { toque: [x, y] };
     }
-    Object.assign(accion, { id: e.pointerId, lapiz, x0: e.clientX, y0: e.clientY });
+    Object.assign(accion, { id: e.pointerId, lapiz, x0: e.clientX, y0: e.clientY, t0: e.timeStamp });
     if (accion.it || accion.mano) {
       const esta = accion, it = encima(x, y, 'phftis');
       if (it) esta.largo = setTimeout(() => {
@@ -841,6 +843,20 @@
     pintaVivo();
   });
 
+  /* Dos toques rápidos en la hoja, con la punta del lápiz o con un dedo de la otra mano, cambian
+     entre lápiz y borrador. El doble toque en el cuerpo del Apple Pencil no llega a las páginas web. */
+  let previo = null, finLapiz = -1e9;
+  function dobleToque(e, a) {
+    const antes = previo, t = e.timeStamp, palma = !a.lapiz && (t - finLapiz < 500 || e.width > 45);
+    previo = null;
+    if (a.movio || t - a.t0 > 250 || palma || !(a.lapiz || a.mano) || !['lapiz', 'marcador', 'borrador', 'forma'].includes(tool)) return false;
+    const cerca = antes && antes.lapiz === a.lapiz && t - antes.t < (a.lapiz ? 300 : 400) && Math.hypot(e.clientX - antes.x, e.clientY - antes.y) < (a.lapiz ? 10 : 40);
+    if (!cerca) { previo = { t, x: e.clientX, y: e.clientY, lapiz: a.lapiz, ultimo: hist.at(-1) }; return false; }
+    if (hist.at(-1) !== antes.ultimo) { rehaz(hist, fut); fut.pop(); botones(); } // quita lo que hizo el primer toque
+    elige(tool === 'borrador' ? ultima : 'borrador');
+    dice(TOOLS[tool][1]);
+    return true;
+  }
   function suelta(e, anulado) {
     if (!dedos.delete(e.pointerId)) return;
     if (pinza) { if (!dedos.size) { pinza = null; ajusta(); } return; }
@@ -848,6 +864,7 @@
     if (!a || a.id !== e.pointerId) return;
     accion = null;
     clearTimeout(a.largo);
+    if (!anulado && dobleToque(e, a)) return;
     if (a.mano) { barra(); return; }
     if (anulado) { pinta(); return; }
     if (a.it) {
@@ -878,7 +895,14 @@
     sel = [{ k: 's', s: sello, c: tinta.sello, x: r1(x - g / 2), y: r1(y - g / 2), w: g }];
     cambia([...pag().items, ...sel]);
   }
-  R.mesa.addEventListener('pointerup', (e) => suelta(e));
+  R.mesa.addEventListener('pointerup', (e) => {
+    suelta(e);
+    if (e.pointerType !== 'pen') return;
+    finLapiz = e.timeStamp;
+    try { if (!localStorage.getItem('adroosis_notas_truco2')) { dice('Toca dos veces la hoja, con la punta del lápiz o con un dedo, para cambiar entre lápiz y borrador.'); localStorage.setItem('adroosis_notas_truco2', '1'); } } catch (x) { /* sin almacenamiento no hay truco */ }
+  });
+  // En iPad, «Escribir a mano» se come trazos rápidos si la página no frena este evento
+  R.mesa.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   R.mesa.addEventListener('pointercancel', (e) => suelta(e, true));
   const acerca = (f) => { zoom = Math.max(1, Math.min(5, zoom * f)); ajusta(); };
   R.mesa.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); acerca(e.deltaY < 0 ? 1.15 : 1 / 1.15); } }, { passive: false });
