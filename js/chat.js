@@ -1,16 +1,17 @@
 /* ADROOSIS · chat. Busca en el contenido de la app y la IA (servidor/worker.js) redacta solo con lo encontrado. */
 (function () {
   'use strict';
-  // Vacía: el chat no aparece en la página pública. Al conectar Cloudflare va aquí la dirección del servidor.
-  const SERVIDOR = '';
-  const URL_CHAT = SERVIDOR || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : '');
+  const SERVIDOR = 'https://adroosis-chat.adroosis.workers.dev';
 
   /* ---------- Fichas: el índice del buscador, más algoritmos y lecciones ---------- */
   // Mismos de tools/guias-publicas.js (lo vigila tools/check-chat.js). Los demás tienen dosis sin contrastar.
   const ALG_REVISADOS = ['anafilaxia', 'estatus', 'deshidratacion', 'hipo_cad', 'preeclampsia', 'hpp',
     'dolor_toracico', 'fiebre_lactante', 'ofidismo', 'organofosforados', 'rabia_tetanos'];
   const SOLO_ABRIR = 'Contenido sin contrastar todavía con sus fuentes: solo se puede abrir la ficha, no citarla.';
+  const LECCION = 'Lección didáctica: solo se puede abrir. No sirve para indicar conductas en un paciente.';
   const linea = (k, v) => (v && v.length ? `${k}: ${Array.isArray(v) ? v.join('; ') : v}` : '');
+  // Quita etiquetas sin tocar los «< 65» del texto clínico (gsPlain sí los borraría)
+  const plano = (s) => String(s ?? '').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
   const junta = (...l) => l.filter(Boolean).join('\n');
 
   const textoFarmaco = (v) => (v.verificado === false
@@ -19,11 +20,15 @@
       linea('Falla renal', v.renal), linea('Embarazo', v.embarazo), linea('Alertas', v.warning),
       linea('Interacciones', v.interacciones), linea('Presentación', v.presentacion), linea('Alcance de la revisión', v.alcance)));
 
+  const POB = { adulto: 'ADULTOS', pediatrico: 'NIÑOS', gestante: 'GESTANTES' };
   function textoAlgoritmo(a) {
     if (!ALG_REVISADOS.includes(a.id)) return junta(a.alcance, SOLO_ABRIR);
     const pob = (d) => (Array.isArray(d) || typeof d === 'string' ? [].concat(d).join('. ')
-      : d ? Object.entries(d).map(([k, x]) => `${k === 'adulto' ? 'ADULTOS' : 'NIÑOS'}: ${[].concat(x).join('. ')}`).join('\n') : '');
-    return junta(a.alcance, ...Object.values(a.nodos).map((n) => junta(`» ${pob(n.t)}`, pob(n.det))));
+      : d ? Object.entries(d).map(([k, x]) => `${POB[k]}: ${[].concat(x).join('. ')}`).join('\n') : '');
+    const ir = (id) => `«${a.nodos[id].corto}»`;
+    const dosis = (d) => `Dosis de ${d.n}: ${d.fijo ? a.pob.map((p) => `${POB[p]}: ${plano(d.f(0, p))}`).join('; ') : 'la app la calcula con el peso'}. ${d.nota || ''}`;
+    return junta(a.alcance, ...Object.values(a.nodos).map((n) => junta(`» «${n.corto}»: ${pob(n.t)}`, pob(n.det), ...(n.dosis || []).map(dosis),
+      ...(n.opts || []).map((o) => `- Si «${plano(o.t)}»: sigue en ${ir(o.to)}`), n.sig && `Después: ${ir(n.sig)}`)));
   }
 
   let fichas = null;
@@ -33,7 +38,7 @@
     const farmacos = new Map(vademecumData.map((v) => [v.name, v]));
     fichas = _gsIndex.filter((e) => !/^(Módulo|Perla): /.test(e.title)).map((e) => ({
       titulo: e.title, tipo: GS_GROUPS[e.g].label, clave: e.keys, abrir: e.go,
-      texto: e.g === 'vad' ? textoFarmaco(farmacos.get(e.title)) : gsPlain(junta(e.sub, e.body)),
+      texto: e.g === 'vad' ? textoFarmaco(farmacos.get(e.title)) : plano(junta(e.sub, e.body)),
     }));
     ALG_DATA.forEach((a) => fichas.push({
       titulo: a.titulo, tipo: 'Algoritmo', clave: a.kw, texto: textoAlgoritmo(a),
@@ -43,7 +48,7 @@
       const r = l.lee(Object.fromEntries(l.controles.map((c) => [c.k, c.val])));
       fichas.push({
         titulo: `Lección: ${l.titulo}`, tipo: 'Estudio', clave: '',
-        texto: gsPlain(junta(l.gancho, r.n, ...l.quiz.map((q) => `${q[0]} ${q[1][0]}. ${q[2] || ''}`))),
+        texto: plano(junta(l.gancho, r.n, ...l.quiz.map((q) => `${q[0]} ${q[1][0]}. ${q[2] || ''}`))),
         abrir: () => { switchTab('estudio'); estudioLeccion(l.id); },
       });
     });
@@ -70,23 +75,24 @@
   }
 
   /* ---------- Control de la respuesta ---------- */
-  const numeros = (s) => (s.replace(/\[\d+\]/g, ' ').match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/,/g, '.'));
+  const CITA = /\[\d+(?:\s*,\s*\d+)*\]/g; // [1] o [1, 2]
+  const numeros = (s) => (s.replace(CITA, ' ').match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/,/g, '.'));
   // Válida solo si cita fichas que existen y todas sus cifras están en las fichas citadas o en la pregunta.
   function valida(resp, pregunta, usadas) {
-    const citas = [...new Set([...resp.matchAll(/\[(\d+)\]/g)].map((m) => +m[1]))];
+    const citas = [...new Set((resp.match(CITA) || []).flatMap((c) => c.match(/\d+/g).map(Number)))];
     if (!citas.length || citas.some((c) => !usadas[c - 1])) return null;
     const hay = new Set(numeros([pregunta, ...citas.map((c) => `${usadas[c - 1].titulo} ${usadas[c - 1].texto}`)].join(' ')));
-    return numeros(resp.replace(/^\s*\d+[.)]\s/gm, '')).every((n) => hay.has(n)) ? citas : null;
+    // Un rango (22 a 28) debe estar completo en la ficha: así no se arma uno nuevo con la cifra de la pregunta
+    const rangos = (s) => [...s.replace(CITA, ' ').replace(/,/g, '.').matchAll(/(\d+(?:\.\d+)?)\s*(?:-|–|a)\s*(\d+(?:\.\d+)?)/g)].map((m) => `${m[1]}-${m[2]}`);
+    const hayRango = new Set(rangos(citas.map((c) => usadas[c - 1].texto).join(' \n ')));
+    return numeros(resp.replace(/^\s*\d+[.)]\s/gm, '')).every((n) => hay.has(n)) && rangos(resp).every((r) => hayRango.has(r)) ? citas : null;
   }
   // Documentos y teléfonos no salen del dispositivo
   const sinDocumentos = (s) => s.replace(/\d(?:[ .-]?\d){7,}/g, '[número omitido]');
 
-  window.CHAT = { buscar, valida, sinDocumentos, todas, ALG_REVISADOS };
-  if (!URL_CHAT) return;
-
   /* ---------- Servidor ---------- */
   async function pedir(datos) {
-    const r = await fetch(URL_CHAT, {
+    const r = await fetch(SERVIDOR, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos), signal: AbortSignal.timeout(25000),
     });
     const j = await r.json();
@@ -94,7 +100,7 @@
     return j.texto;
   }
 
-  const CORTE = 5500;
+  const CORTE = 12000;
   async function contestar(pregunta, previas) {
     const limpia = sinDocumentos(pregunta);
     let entendida = {};
@@ -104,9 +110,11 @@
     if (entendida.tipo === 'otro') return { t: 'Solo respondo temas clínicos que estén en ADROOSIS.' };
     const usadas = buscar(`${limpia} ${entendida.terminos || ''}`);
     if (!usadas.length) return { t: 'Eso no lo tengo en ADROOSIS. Prueba con otras palabras.' };
+    const texto = (f) => (f.tipo === 'Estudio' && entendida.tipo !== 'estudio' ? LECCION
+      : f.texto.length > CORTE ? `${f.texto.slice(0, CORTE)}… (texto cortado)` : f.texto);
     const resp = await pedir({
       accion: 'responder', pregunta: limpia, previas,
-      fichas: usadas.map((f) => ({ titulo: `${f.titulo} (${f.tipo})`, texto: f.texto.length > CORTE ? `${f.texto.slice(0, CORTE)}… (texto cortado)` : f.texto })),
+      fichas: usadas.map((f) => ({ titulo: `${f.titulo} (${f.tipo})`, texto: texto(f) })),
     });
     if (/NO_ESTA/.test(resp)) return { t: 'No encontré esa respuesta en ADROOSIS. Esto es lo más cercano:', f: usadas };
     const citas = valida(resp, limpia, usadas);
@@ -114,9 +122,11 @@
     return { t: resp, f: usadas, citas };
   }
 
+  window.CHAT = { buscar, valida, sinDocumentos, todas, contestar, ALG_REVISADOS };
+
   /* ---------- Ventana ---------- */
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const formato = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n+/g, '<br>');
+  const formato = (s) => esc(s).replace(/\$\s*\\(leq?|geq?)\s*\$/g, (_, x) => (x[0] === 'l' ? '≤' : '≥')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n+/g, '<br>');
   const ERRORES = {
     limite: 'Vas muy rápido: espera un minuto. Mientras tanto, esto encontré:',
     red: 'No pude conectar con el asistente. Esto encontré con el buscador, que funciona sin internet:',

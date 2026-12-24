@@ -40,6 +40,10 @@ for (const v of vademecumData) {
   if (v.verificado === false) assert(/solo se puede abrir/.test(t) && !/Dosis en/.test(t), v.name);
   else assert(!v.adult || t.includes(`Dosis en ADULTOS: ${v.adult}`), v.name);
 }
+const fiebre = de('Fiebre en el lactante menor de 90 días', 'Algoritmo');
+assert(/Si «8 a 21 días[^»]*»: sigue en «/.test(fiebre), 'faltan las opciones de cada paso');
+assert(/Dosis de Oxitocina: GESTANTES: \d/.test(T.find((f) => /Código Rojo/.test(f.titulo) && f.tipo === 'Algoritmo').texto), 'faltan las dosis de la app');
+for (const f of T) assert(f.texto.length <= 12000, `${f.titulo}: ${f.texto.length}, se cortaría`);
 assert(!/mL\/kg/.test(de('Sepsis y choque séptico', 'Algoritmo')));
 assert(/ADULTOS: [\s\S]*NIÑOS: /.test(de('Anafilaxia', 'Algoritmo')));
 for (const f of T) assert(f.texto.trim() && !/undefined|\[object/.test(f.texto), f.titulo);
@@ -48,6 +52,11 @@ for (const f of T) assert(f.texto.trim() && !/undefined|\[object/.test(f.texto),
 const U = [{ titulo: 'Anafilaxia', texto: 'ADULTOS: 0.01 mg/kg, máximo 0.5 mg' }, { titulo: 'Otra', texto: '300 mg' }];
 assert.deepStrictEqual([...CHAT.valida('Da 0,01 mg/kg, máximo 0,5 mg [1].', 'q', U)], [1]);
 assert(CHAT.valida('En 12 kg son 0.01 mg/kg [1].', 'pesa 12 kg', U));
+assert.deepStrictEqual([...CHAT.valida('Hasta 0.5 mg o 300 mg [1, 2].', 'q', U)], [1, 2]);
+assert.strictEqual(CHAT.valida('Da 0.5 mg [1, 3].', 'q', U), null);
+const E = [{ titulo: 'Fiebre', texto: '22 a 28 días: observar' }];
+assert(CHAT.valida('De 22-28 días se observa [1].', 'tiene 20 dias', E));
+assert.strictEqual(CHAT.valida('De 20 a 28 días se observa [1].', 'tiene 20 dias', E), null); // rango inventado
 assert.strictEqual(CHAT.valida('Da 0.12 mg [1].', 'pesa 12 kg', U), null); // calculó
 assert.strictEqual(CHAT.valida('Da 300 mg [1].', 'q', U), null);           // cifra de otra ficha
 assert.strictEqual(CHAT.valida('Da 0.5 mg.', 'q', U), null);               // sin cita
@@ -71,7 +80,7 @@ assert.strictEqual(CHAT.sinDocumentos('CC 1.053.812.345 con 250.000 plaquetas'),
   assert.strictEqual((await pide(null, undefined, 'OPTIONS')).status, 204);
   assert.strictEqual((await pide(q, 'https://otra.com')).status, 403);
   for (const malo of ['{', 'null', {}, { ...q, pregunta: 'x'.repeat(501) }, { ...q, previas: ['a', 'b', 'c'] }, { ...q, accion: 'otra', fichas },
-    { accion: 'responder', pregunta: 'x', fichas: [] }, { accion: 'responder', pregunta: 'x', fichas: [null] }, 'x'.repeat(30001)]) {
+    { accion: 'responder', pregunta: 'x', fichas: [] }, { accion: 'responder', pregunta: 'x', fichas: [null] }, 'x'.repeat(70001)]) {
     assert.strictEqual((await pide(malo)).status, 400, JSON.stringify(malo).slice(0, 60));
   }
   ia = async () => ({ response: 'forma antigua' });
