@@ -1,0 +1,8 @@
+{
+  "name": "adroosis-chat",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  // Cada pregunta usa dos llamadas: 30 por minuto son unas 15 preguntas por conexión (un hospital suele compartirla)
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
+}
