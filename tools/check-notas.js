@@ -9,7 +9,7 @@ const ventana = { addEventListener() {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/notas.js'), 'utf8'), {
   window: ventana, document: { createElement: conRefs, getElementById: conRefs, body: nodo(), addEventListener() {} }, TextEncoder, console,
 });
-const { limpia, armaPdf, toca, caja, escalar, mover, dentro, lineas, nueva, PAPELES } = ventana.NOTAS;
+const { limpia, armaPdf, toca, caja, escalar, mover, tope, dentro, lineas, nueva, PAPELES } = ventana.NOTAS;
 const igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 // Archivo editable: lo válido vuelve igual y lo peligroso se queda fuera
@@ -31,6 +31,8 @@ igual(caja({ k: 'f', f: 'linea', w: 2, x: 10, y: 30, x2: 0, y2: 0 }), [-1, -1, 1
 igual(mover(trazo, 10, 20).d, [11, 22, 0.5, 13, 24, 0.5]);
 igual(escalar(buenos[4], 2, 1, 1), { ...buenos[4], w: 100 });
 igual(trazo.d, [1, 2, 0.5, 3, 4, 0.5]);
+igual([tope([100, 100, 200, 200], 5000, -5000, 1123), tope([100, 100, 200, 200], 10, 20, 1123)], [[654, -160], [10, 20]]); // nada se pierde fuera de la hoja
+assert(caja({ k: 't', t: 'hola', s: 10, w: 500, x: 0, y: 0 })[2] === 40);
 assert(dentro([5, 5], [[0, 0], [10, 0], [10, 10], [0, 10]]) && !dentro([15, 5], [[0, 0], [10, 0], [10, 10], [0, 10]]));
 igual(lineas({ t: 'uno dos tres\n\nabcdefghijkl', s: 10, w: 80 }), ['uno dos', 'tres', '', 'abcdefgh', 'ijkl']);
 
