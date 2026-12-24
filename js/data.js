@@ -10,6 +10,7 @@ let moduleList = [
             { id: 'semiologia', label: 'Síndromes Clínicos', icon: 'fa-notes-medical' },
             { id: 'neurologico', label: 'Examen neurológico', icon: 'fa-brain', kw: 'neurología examen neurológico pares craneales fuerza sensibilidad reflejos coordinación marcha meninges estado mental' },
             { id: 'plantillas', label: 'Plantillas inteligentes', icon: 'fa-file-pen' },
+            { id: 'notas', label: 'Notas', icon: 'fa-pen-to-square', kw: 'notas nota cuaderno libreta apuntes escribir a mano lapiz dibujar goodnotes anotar pdf ronda soap entrega de turno sbar pendientes cornell' },
             { id: 'pediatria', label: 'Pediatría', icon: 'fa-child', kw: 'pediatria niño lactante recien nacido vacunacion pai crecimiento desarrollo desnutricion eda' },
             { id: 'obstetricia', label: 'Obstetricia & Ginecología', icon: 'fa-person-pregnant', kw: 'obstetricia ginecologia embarazo parto preeclampsia hemorragia prenatal gestante' },
             { id: 'dengue', label: 'Dengue & Arbovirus', icon: 'fa-virus', kw: 'dengue zika chikungunya arbovirus fiebre amarilla aedes mosquito arbovirosis' },
