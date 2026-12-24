@@ -101,7 +101,7 @@ const triadsDatabase = [
             { id: 'hiponatremia_triad', name: 'Tríada de hiponatremia', category: 'urgencias', entity: 'Hiponatremia', items: ['1. Náuseas / vómito', '2. Cefalea', '3. Confusión / convulsiones / coma'], pearl: 'Corregir lento (< 8-10 mEq/L en 24 h) para evitar mielinólisis pontina.' },
             { id: 'hipernatremia_triad', name: 'Tríada de hipernatremia', category: 'urgencias', entity: 'Hipernatremia', items: ['1. Sed intensa', '2. Oliguria', '3. Confusión / convulsiones / coma'], pearl: 'Corregir con agua libre. Causa: pérdida de agua o exceso de sodio.' },
             { id: 'hipokalemia_triad', name: 'Tríada de hipokalemia', category: 'urgencias', entity: 'Hipokalemia', items: ['1. Debilidad muscular', '2. Arritmias (QT largo, U wave)', '3. Poliuria / polidipsia'], pearl: 'K⁺ < 3.0: reponer IV. Vigilar ECG (U wave, QT largo). Causa: diuréticos, vómito, diarrea.' },
-            { id: 'hiperkalemia_triad', name: 'Tríada de hiperkalemia', category: 'urgencias', entity: 'Hiperkalemia', items: ['1. Debilidad muscular', '2. Arritmias (QRS ancho, onda T picuda)', '3. Parálisis flácida'], pearl: 'K⁺ > 6.0: calcio IV, insulina + glucosa, salbutamol, bicarbonato. Dializar si refractario.' },
+            { id: 'hiperkalemia_triad', name: 'Tríada de hiperkalemia', category: 'urgencias', entity: 'Hiperkalemia', items: ['1. Debilidad muscular', '2. Arritmias (QRS ancho, onda T picuda)', '3. Parálisis flácida'], pearl: 'ECG alterado: calcio IV. K⁺ ≥ 6.5: insulina + dextrosa y salbutamol. Bicarbonato no de rutina. Dializar si no cede.' },
             { id: 'hipocalcemia_triad', name: 'Tríada de hipocalcemia', category: 'urgencias', entity: 'Hipocalcemia', items: ['1. Tetania (Chvostek, Trousseau)', '2. Convulsiones', '3. Arritmias (QT largo)'], pearl: 'Ca²⁺ < 8.0: gluconato de calcio IV. Vigilar Mg (hipomagnesemia causa hipocalcemia refractaria).' },
             { id: 'hipermagnesemia_triad', name: 'Tríada de hipermagnesemia', category: 'urgencias', entity: 'Hipermagnesemia', items: ['1. Hipotensión', '2. Bradicardia', '3. Depresión respiratoria'], pearl: 'Mg²⁺ > 2.5: gluconato de calcio IV (antídoto). Dializar si refractario.' },
             { id: 'hipomagnesemia_triad', name: 'Tríada de hipomagnesemia', category: 'urgencias', entity: 'Hipomagnesemia', items: ['1. Temblor', '2. Convulsiones', '3. Arritmias (torsades de pointes)'], pearl: 'Mg²⁺ < 1.5: sulfato de magnesio IV. Causa: alcoholismo, diuréticos, diarrea.' },
@@ -1088,7 +1088,7 @@ const vademecumTanda2 = [
     },
     {
         name: 'Bicarbonato de sodio', group: 'Urgencias / Reanimación',
-        adult: 'Acidosis metabólica grave (pH < 7.0 - 7.1) o hiperpotasemia con acidosis: 1 mEq/kg IV en 15-30 min. Intoxicación por tricíclicos o salicilatos: 1 - 2 mEq/kg en bolo IV',
+        adult: 'Acidosis metabólica grave (pH < 7.0 - 7.1): 1 mEq/kg IV en 15-30 min. Hiperpotasemia: no de rutina. Intoxicación por tricíclicos o salicilatos: 1 - 2 mEq/kg en bolo IV',
         ped: '1 mEq/kg/dosis IV lento; en neonatos y lactantes diluir al 4.2% (1:1 con agua estéril)',
         renal: 'Precaución con sobrecarga de sodio y de volumen',
         warning: 'No usar de rutina en paro cardiorrespiratorio ni en cetoacidosis diabética (salvo pH < 6.9). Hipernatremia, hipopotasemia, alcalosis y sobrecarga de volumen. Incompatible con calcio y vasopresores en la misma línea',

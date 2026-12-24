@@ -40,4 +40,16 @@ assert.strictEqual(destino(nodos('rabia_tetanos').animal2, 'murciélago'), 'v3')
 assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3');
 assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
 assert(!nodos('ofidismo').lachesis.dosis);
-console.log('OK: NEWS2, Wells para TEP, quemaduras, rabia y ofidismo');
+// Potasio alto: calcio solo con ECG alterado, dosis adulto y pediátrica con sus topes
+const hk = nodos('hiperpotasemia');
+const dosisHk = (nodo, i, kg, pob) => hk[nodo].dosis[i].f(kg, pob);
+assert.strictEqual(destino(hk.inicio, 'con cambios'), 'calcio');
+assert.strictEqual(destino(hk.nivel, 'grave'), 'bajar');
+assert.match(dosisHk('calcio', 0, 70, 'adulto'), /^30 mL/);
+assert.match(dosisHk('calcio', 0, 10, 'pediatrico'), /^5 mL/);
+assert.match(dosisHk('calcio', 0, 60, 'pediatrico'), /^20 mL/);
+assert.strictEqual(dosisHk('bajar', 0, 25, 'pediatrico'), '2.5 mg');
+assert.strictEqual(dosisHk('bajar', 0, 26, 'pediatrico'), '5 mg');
+assert.strictEqual(dosisHk('bajar', 1, 20, 'pediatrico'), '2 UI, con 100 mL de dextrosa al 10%');
+assert.strictEqual(dosisHk('paro', 0, 60, 'pediatrico'), '10 mL');
+console.log('OK: NEWS2, Wells para TEP, quemaduras, rabia, ofidismo y potasio alto');

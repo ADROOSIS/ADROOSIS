@@ -5,6 +5,7 @@
 const ALGORITMOS = [
   'anafilaxia', 'estatus', 'deshidratacion', 'hipo_cad', 'preeclampsia', 'hpp',
   'dolor_toracico', 'fiebre_lactante', 'ofidismo', 'organofosforados', 'rabia_tetanos',
+  'hiperpotasemia',
 ];
 
 const doi = (d, t) => ({ t, url: 'https://doi.org/' + d });
