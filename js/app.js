@@ -225,6 +225,7 @@ function analyzeGases() {
             if (!container) return;
 
             const calcs = window.calcsData = [
+                ...PED_CALCS,
                 // 1. GLASGOW COMA SCALE
                 {
                     id: 'glasgow',
@@ -2914,39 +2915,6 @@ id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
     `
 },
 {
-    id: 'pim3', cat: 'urgencias', title: 'PIM3 (Mortalidad pediátrica)',
-    desc: 'Pediatric Index of Mortality 3 (probabilidad de muerte).',
-    body: `
-        <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Ingrese los valores del primer contacto en UCI.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
-                    <input id="pim3-pas" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 90"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaO₂ (mmHg):</label>
-                    <input id="pim3-pao2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 80"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">FiO₂ (%):</label>
-                    <input id="pim3-fio2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 40"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaCO₂ (mmHg):</label>
-                    <input id="pim3-paco2" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 40"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">BE (mEq/L):</label>
-                    <input id="pim3-be" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: -5"></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Pupilas:</label>
-                    <select id="pim3-pup" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">Ambas reactivas (0)</option>
-                        <option value="1">Una fija/dilatada (1)</option>
-                        <option value="2">Ambas fijas/dilatadas (2)</option>
-                    </select></div>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pim3-vent" class="cn-chk"> Ventilación mecánica en la primera hora</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pim3-bypass" class="cn-chk"> Bypass cardiopulmonar</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pim3-nocancer" class="cn-chk"> Sin cáncer (no oncológico)</label>
-            <button onclick="calcPIM3()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PIM3</button>
-            <div id="pim3-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">PIM3 estima la probabilidad de muerte en UCI pediátrica. Requiere validación local.</p>
-        </div>
-    `
-},
-{
     id: 'ottawa-tobillo', cat: 'trauma', title: 'Ottawa (Tobillo)',
     desc: 'Regla de Ottawa para tobillo: dolor maleolar + criterios óseos o incapacidad para caminar.',
     body: `
@@ -3031,68 +2999,6 @@ id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
         </div>
     `
 },
-{
-    id: 'psofa', cat: 'urgencias', title: 'pSOFA (Sepsis pediátrica)',
-    desc: 'Pediatric SOFA para evaluación de disfunción orgánica en sepsis pediátrica.',
-    body: `
-        <div class="space-y-2 text-xs">
-            <p class="text-[10px] text-slate-500">Adaptación pediátrica del SOFA. Evalúa 6 sistemas.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <div><label class="block font-medium text-slate-500 mb-0.5">PaO₂/FiO₂:</label>
-                    <select id="psofa-pafi" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">≥ 400 (0)</option>
-                        <option value="1">300-399 (1)</option>
-                        <option value="2">200-299 (2)</option>
-                        <option value="3">100-199 (3)</option>
-                        <option value="4">< 100 (4)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Plaquetas (×10³):</label>
-                    <select id="psofa-plq" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">≥ 150 (0)</option>
-                        <option value="1">100-149 (1)</option>
-                        <option value="2">50-99 (2)</option>
-                        <option value="3">20-49 (3)</option>
-                        <option value="4">< 20 (4)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Bilirrubina (mg/dL):</label>
-                    <select id="psofa-bili" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">< 1.2 (0)</option>
-                        <option value="1">1.2-1.9 (1)</option>
-                        <option value="2">2.0-5.9 (2)</option>
-                        <option value="3">6.0-11.9 (3)</option>
-                        <option value="4">≥ 12 (4)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">PAM / vasopresores:</label>
-                    <select id="psofa-pam" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">PAM ≥ 70 (0)</option>
-                        <option value="1">PAM < 70 (1)</option>
-                        <option value="2">Dopamina ≤ 5 o dobutamina (2)</option>
-                        <option value="3">Dopamina > 5 o noradrenalina ≤ 0.1 (3)</option>
-                        <option value="4">Dopamina > 15 o noradrenalina > 0.1 (4)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Glasgow (GCS):</label>
-                    <select id="psofa-gcs" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">15 (0)</option>
-                        <option value="1">13-14 (1)</option>
-                        <option value="2">10-12 (2)</option>
-                        <option value="3">6-9 (3)</option>
-                        <option value="4">< 6 (4)</option>
-                    </select></div>
-                <div><label class="block font-medium text-slate-500 mb-0.5">Creatinina (mg/dL):</label>
-                    <select id="psofa-cr" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                        <option value="0">< 1.2 (0)</option>
-                        <option value="1">1.2-1.9 (1)</option>
-                        <option value="2">2.0-3.4 (2)</option>
-                        <option value="3">3.5-4.9 (3)</option>
-                        <option value="4">≥ 5.0 (4)</option>
-                    </select></div>
-            </div>
-            <button onclick="calcPSOFA()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular pSOFA</button>
-            <div id="psofa-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">pSOFA ≥ 2 = sepsis pediátrica. ΔpSOFA ≥ 2 = deterioro.</p>
-        </div>
-    `
-}
 
 
 
@@ -6330,103 +6236,8 @@ function renderVademecum() {
 
         // (updateVacProgress removed - vaccheck tab no longer exists)
 
-        function calcCrecimiento() {
-            const g = id => document.getElementById(id);
-            const sexo = g('ped-sexo')?.value;
-            const edad = parseFloat(g('ped-edad')?.value || 0);
-            const peso = parseFloat(g('ped-peso')?.value || 0);
-            const talla = parseFloat(g('ped-talla')?.value || 0);
-            const pc = parseFloat(g('ped-pc')?.value || 0);
-            const eg = parseFloat(g('ped-eg')?.value || 0);
-            const res = g('ped-crec-res');
-            if (!res) return;
-            if (!edad || !peso) { res.innerHTML = '<div class="font-bold text-amber-600">Ingresa al menos edad y peso.</div>'; res.classList.remove('hidden'); return; }
-            // Corrected age if preterm
-            let edadCorr = edad;
-            if (eg > 0 && eg < 37 && edad <= 24) {
-                const semanasPretermino = 40 - eg;
-                const mesesCorreccion = semanasPretermino / 4.33;
-                edadCorr = Math.max(0, edad - mesesCorreccion);
-                var html = `<div class="text-[10px] text-amber-600 dark:text-amber-400 mb-2">Edad corregida: ${edadCorr.toFixed(1)} meses (nació a las ${eg} semanas). Se usan percentiles para edad corregida.</div>`;
-            } else {
-                html = '';
-            }
-
-            // Simplified WHO growth assessment (approximate Z-scores for key ages)
-            // Weight-for-age median and SD for boys/girls (approximate from WHO tables)
-            const wMedians = { m: {0:3.3,1:4.5,2:5.6,3:6.4,4:7.0,5:7.5,6:7.9,9:8.9,12:9.6,18:10.9,24:12.2,36:14.3,48:16.3,60:18.3}, f: {0:3.2,1:4.3,2:5.4,3:6.1,4:6.7,5:7.2,6:7.6,9:8.5,12:9.2,18:10.4,24:11.5,36:13.9,48:15.8,60:17.7} };
-            const wSD = { m: {0:0.4,1:0.5,2:0.6,3:0.6,4:0.7,5:0.7,6:0.7,9:0.8,12:0.9,18:1.0,24:1.1,36:1.3,48:1.5,60:1.7}, f: {0:0.4,1:0.5,2:0.5,3:0.6,4:0.6,5:0.7,6:0.7,9:0.8,12:0.9,18:1.0,24:1.1,36:1.3,48:1.5,60:1.6} };
-
-            // Find closest age key
-            function closestKey(obj, age) {
-                const keys = Object.keys(obj).map(Number).sort((a,b)=>a-b);
-                let closest = keys[0];
-                for (const k of keys) { if (Math.abs(k-age) < Math.abs(closest-age)) closest = k; }
-                return closest;
-            }
-
-            const wMed = wMedians[sexo][closestKey(wMedians[sexo], edadCorr)];
-            const wSd = wSD[sexo][closestKey(wSD[sexo], edadCorr)];
-            const wZ = (peso - wMed) / wSd;
-
-            let wInterp = '';
-            if (wZ < -3) wInterp = 'Desnutrición severa (Z < -3)';
-            else if (wZ < -2) wInterp = 'Desnutrición moderada (-3 ≤ Z < -2)';
-            else if (wZ < -1) wInterp = 'Riesgo de desnutrición (-2 ≤ Z < -1)';
-            else if (wZ <= 1) wInterp = 'Normal (-1 ≤ Z ≤ 1)';
-            else if (wZ <= 2) wInterp = 'Riesgo de sobrepeso (1 < Z ≤ 2)';
-            else if (wZ <= 3) wInterp = 'Sobrepeso (2 < Z ≤ 3)';
-            else wInterp = 'Obesidad (Z > 3)';
-
-            html += `<div class="font-bold text-slate-800 dark:text-slate-200">Peso: ${peso} kg — Z-score: ${wZ.toFixed(2)} — ${wInterp}</div>`;
-            html += `<div class="text-[10px] text-slate-500 mt-1">Indicador P/E (peso para la edad): ${wZ.toFixed(2)} DE — ${wInterp}</div>`;
-            // Visual bar for Z-score
-            const barColor = wZ < -2 ? 'bg-rose-500' : wZ < -1 ? 'bg-amber-500' : wZ <= 1 ? 'bg-emerald-500' : wZ <= 2 ? 'bg-amber-500' : 'bg-rose-500';
-            const barWidth = Math.min(100, Math.max(0, (wZ + 3) / 6 * 100));
-            const barsDiv = document.getElementById('ped-crec-bars');
-            if (barsDiv) {
-                barsDiv.innerHTML = `
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-[10px] text-slate-500"><span>-3 DE</span><span>0</span><span>+3 DE</span></div>
-                        <div class="h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden relative">
-                            <div class="h-full ${barColor} rounded-full transition-all" style="width: ${barWidth}%"></div>
-                            <div class="absolute top-0 h-full w-0.5 bg-slate-900 dark:bg-white" style="left: 50%"></div>
-                        </div>
-                        <div class="text-[10px] text-center text-slate-500">Z-score: ${wZ.toFixed(2)} (${wInterp})</div>
-                    </div>
-                `;
-                barsDiv.classList.remove('hidden');
-            }
-
-            if (talla > 0) {
-                // Height-for-age (approximate)
-                const hMedians = { m: {0:49.9,1:54.7,2:58.4,3:61.4,4:63.9,5:65.9,6:67.6,9:72.0,12:75.7,18:82.3,24:87.8,36:96.1,48:103.3,60:109.9}, f: {0:49.1,1:53.7,2:57.1,3:59.8,4:62.1,5:64.0,6:65.7,9:70.1,12:74.0,18:80.7,24:86.4,36:95.1,48:102.7,60:109.4} };
-                const hSD = { m: {0:1.9,1:2.0,2:2.1,3:2.2,4:2.3,5:2.4,6:2.4,9:2.6,12:2.8,18:3.1,24:3.3,36:3.7,48:4.1,60:4.5}, f: {0:1.9,1:2.0,2:2.0,3:2.1,4:2.2,5:2.3,6:2.3,9:2.5,12:2.7,18:3.0,24:3.2,36:3.6,48:4.0,60:4.4} };
-                const hMed = hMedians[sexo][closestKey(hMedians[sexo], edadCorr)];
-                const hSd = hSD[sexo][closestKey(hSD[sexo], edadCorr)];
-                const hZ = (talla - hMed) / hSd;
-                let hInterp = '';
-                if (hZ < -3) hInterp = 'Talla baja severa (Z < -3)';
-                else if (hZ < -2) hInterp = 'Talla baja (-3 ≤ Z < -2)';
-                else if (hZ < -1) hInterp = 'Riesgo de talla baja (-2 ≤ Z < -1)';
-                else if (hZ <= 1) hInterp = 'Normal (-1 ≤ Z ≤ 1)';
-                else if (hZ <= 2) hInterp = 'Talla alta (1 < Z ≤ 2)';
-                else hInterp = 'Talla muy alta (Z > 2)';
-                html += `<div class="font-bold text-slate-800 dark:text-slate-200 mt-1">Talla: ${talla} cm — Z-score: ${hZ.toFixed(2)} — ${hInterp}</div>`;
-                html += `<div class="text-[10px] text-slate-500 mt-1">Indicador T/E (talla para la edad): ${hZ.toFixed(2)} DE — ${hInterp}</div>`;
-            }
-
-            if (pc > 0 && edad <= 24) {
-                html += `<div class="text-[10px] text-slate-500 mt-1">PC: ${pc} cm (evaluar según tabla de PC por edad y sexo).</div>`;
-            }
-
-            html += `<div class="text-[10px] text-slate-500 mt-2">Z-scores aproximados basados en tablas OMS. Para evaluación precisa, usar tablas OMS completas. Z-score: -2 a +2 = normal.</div>`;
-            res.innerHTML = html;
-            res.classList.remove('hidden');
-        }
-
         function switchPedSubTab(subTab) {
-            const views = ['crecimiento', 'vacunacion', 'nutricion', 'neonato', 'desarrollo', 'signosvitales', 'tamizajeneonatal', 'lactancia'];
+            const views = ['urgencias', 'hospital', 'neonato', 'sano'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`ped-view-${v}`);
                 if (viewEl) viewEl.classList.add('hidden');
@@ -6443,7 +6254,6 @@ function renderVademecum() {
                 targetBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
                 targetBtn.classList.add('bg-pink-600', 'text-white', 'shadow-lg', 'ring-2', 'ring-pink-300', 'dark:ring-pink-800', 'scale-105');
             }
-            if (subTab === 'desarrollo') updateDevProgress();
         }
 
         function switchObsSubTab(subTab) {
@@ -6649,7 +6459,8 @@ function switchTab(tabId) {
             if (tabId === 'infectologia') switchInfectoSubTab('sindrome');
             if (tabId === 'dengue') switchDengueSubTab('dengue');
             if (tabId === 'pediatria') {
-                switchPedSubTab('crecimiento');
+                pedPintar();
+                switchPedSubTab('urgencias');
                 // Add event listeners for interactive checkboxes
                 document.querySelectorAll('.dev-chk').forEach(cb => {
                     cb.onchange = updateDevProgress;
@@ -11877,24 +11688,6 @@ window.onload = function() {
             enhanceNumericInputs();
             switchTab('inicio');
         };
-﻿        function calcPSOFA() {
-            const g = id => document.getElementById(id);
-            const pafi = parseInt(g('psofa-pafi')?.value || 0);
-            const plq = parseInt(g('psofa-plq')?.value || 0);
-            const bili = parseInt(g('psofa-bili')?.value || 0);
-            const pam = parseInt(g('psofa-pam')?.value || 0);
-            const gcs = parseInt(g('psofa-gcs')?.value || 0);
-            const cr = parseInt(g('psofa-cr')?.value || 0);
-            const total = pafi + plq + bili + pam + gcs + cr;
-            const res = g('psofa-res');
-            if (!res) return;
-            let interp = '';
-            if (total >= 2) interp = 'pSOFA >= 2 → sepsis pediátrica';
-            else interp = 'pSOFA < 2 → sin disfunción orgánica significativa';
-            res.innerHTML = '<div class="font-bold text-slate-800 dark:text-slate-200">pSOFA: ' + total + ' pts — ' + interp + '</div>';
-            res.classList.remove('hidden');
-        }
-
         function calcBrooke() {
             const g = id => document.getElementById(id);
             const peso = parseFloat(g('brooke-peso')?.value || 0);
@@ -12036,24 +11829,6 @@ window.onload = function() {
             res.classList.remove('hidden');
         }
 
-        function calcPhoenix() {
-            const g = id => document.getElementById(id);
-            const resp = g('phoenix-resp')?.checked;
-            const cv = g('phoenix-cv')?.checked;
-            const coag = g('phoenix-coag')?.checked;
-            const hep = g('phoenix-hep')?.checked;
-            const count = [resp, cv, coag, hep].filter(Boolean).length;
-            const res = g('phoenix-res');
-            if (!res) return;
-            let interp = '';
-            if (count >= 2) {
-                if (cv) interp = 'Choque séptico (Phoenix ≥ 2 con disfunción cardiovascular)';
-                else interp = 'Sepsis (Phoenix ≥ 2)';
-            } else if (count === 1) interp = 'Disfunción orgánica (1 criterio) — monitorizar';
-            else interp = 'Sin disfunción orgánica';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">${interp} (${count}/4 criterios)</div>`;
-            res.classList.remove('hidden');
-        }
         function calcGeneva() {
             const g = id => document.getElementById(id);
             let score = 0;
@@ -12085,38 +11860,6 @@ window.onload = function() {
             } else {
                 res.innerHTML = `<div class="font-bold text-emerald-700 dark:text-emerald-400">Hestia negativo → puede manejarse ambulatoriamente</div>`;
             }
-            res.classList.remove('hidden');
-        }
-
-        function calcPIM3() {
-            const g = id => document.getElementById(id);
-            const pas = parseFloat(g('pim3-pas')?.value || 0);
-            const pao2 = parseFloat(g('pim3-pao2')?.value || 0);
-            const fio2 = parseFloat(g('pim3-fio2')?.value || 0);
-            const paco2 = parseFloat(g('pim3-paco2')?.value || 0);
-            const be = parseFloat(g('pim3-be')?.value || 0);
-            const pup = parseInt(g('pim3-pup')?.value || 0);
-            const vent = g('pim3-vent')?.checked;
-            const bypass = g('pim3-bypass')?.checked;
-            const nocancer = g('pim3-nocancer')?.checked;
-            const res = g('pim3-res');
-            if (!res) return;
-            // Simplified PIM3 (full formula requires more variables)
-            let logit = -4.8;
-            if (pas > 0) logit += (100 - pas) * 0.01;
-            if (pao2 > 0 && fio2 > 0) {
-                const ratio = pao2 / (fio2 / 100);
-                if (ratio < 100) logit += 1.5;
-                else if (ratio < 200) logit += 0.8;
-            }
-            if (paco2 > 0) logit += (paco2 - 40) * 0.02;
-            if (be < 0) logit += Math.abs(be) * 0.1;
-            logit += pup * 0.5;
-            if (vent) logit += 0.5;
-            if (bypass) logit -= 1.0;
-            if (nocancer) logit -= 0.3;
-            const prob = 1 / (1 + Math.exp(-logit));
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">PIM3: probabilidad de muerte ${(prob * 100).toFixed(1)}%</div><div class="text-[10px] text-slate-500 mt-1">Estimación simplificada. Usar con precaución.</div>`;
             res.classList.remove('hidden');
         }
 

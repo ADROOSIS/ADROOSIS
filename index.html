@@ -848,84 +848,111 @@
                         <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                             <i class="fa-solid fa-child text-pink-500"></i> Pediatría
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Crecimiento, vacunación (PAI Colombia), nutrición y síndromes pediátricos.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Urgencias, ronda, recién nacido y control del niño sano.</p>
                     </div>
 
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
-                        <button onclick="switchPedSubTab('crecimiento')" id="btn-pedsub-crecimiento" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-pink-600 text-white shadow-lg ring-2 ring-pink-300 dark:ring-pink-800 scale-105 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-chart-line"></i> Crecimiento
+                    <div class="flex flex-wrap items-center gap-2 pb-1 text-xs">
+                        <button onclick="switchPedSubTab('urgencias')" id="btn-pedsub-urgencias" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
+                            <i class="fa-solid fa-truck-medical"></i> Urgencias
                         </button>
-                        <button onclick="switchPedSubTab('vacunacion')" id="btn-pedsub-vacunacion" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-syringe"></i> Vacunación PAI
-                        </button>
-                        <button onclick="switchPedSubTab('nutricion')" id="btn-pedsub-nutricion" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-apple-whole"></i> Nutrición
+                        <button onclick="switchPedSubTab('hospital')" id="btn-pedsub-hospital" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
+                            <i class="fa-solid fa-bed-pulse"></i> Hospitalización
                         </button>
                         <button onclick="switchPedSubTab('neonato')" id="btn-pedsub-neonato" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
                             <i class="fa-solid fa-baby"></i> Recién nacido
                         </button>
-                        <button onclick="switchPedSubTab('desarrollo')" id="btn-pedsub-desarrollo" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-child-reaching"></i> Desarrollo
+                        <button onclick="switchPedSubTab('sano')" id="btn-pedsub-sano" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
+                            <i class="fa-solid fa-child-reaching"></i> Control del niño sano
                         </button>
-                        <button onclick="switchPedSubTab('signosvitales')" id="btn-pedsub-signosvitales" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-heart-pulse"></i> Signos vitales
-                        </button>
-                        <button onclick="switchPedSubTab('tamizajeneonatal')" id="btn-pedsub-tamizajeneonatal" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-vial"></i> Tamizaje neonatal
-                        </button>
-                        <button onclick="switchPedSubTab('lactancia')" id="btn-pedsub-lactancia" class="pedsub-btn px-4 py-2.5 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shrink-0 text-sm">
-                            <i class="fa-solid fa-baby"></i> Lactancia y alimentación
-                        </button>
-
                     </div>
 
-                    <!-- Crecimiento -->
-                    <div id="ped-view-crecimiento" class="space-y-4">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Evaluación del crecimiento (OMS)</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <div><label class="block font-medium text-slate-500 mb-0.5">Sexo:</label>
-                                        <select id="ped-sexo" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
-                                            <option value="m">Masculino</option>
-                                            <option value="f">Femenino</option>
-                                        </select></div>
-                                    <div><label class="block font-medium text-slate-500 mb-0.5">Edad (meses):</label>
-                                        <input id="ped-edad" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 12"></div>
-                                    <div><label class="block font-medium text-slate-500 mb-0.5">Peso (kg):</label>
-                                        <input id="ped-peso" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 9.5"></div>
-                                    <div><label class="block font-medium text-slate-500 mb-0.5">Talla (cm):</label>
-                                        <input id="ped-talla" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 75"></div>
+                    <div id="ped-view-urgencias" class="space-y-4">
+                        <details open class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                            <summary class="cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white"><i class="fa-solid fa-id-card text-pink-500"></i> Ficha por edad y peso</summary>
+                            <div class="space-y-3 mt-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                    <div><label for="ped-f-edad" class="block font-medium text-slate-500 mb-0.5">Edad</label>
+                                        <input id="ped-f-edad" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 3" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-f-u" class="block font-medium text-slate-500 mb-0.5">Unidad</label>
+                                        <select id="ped-f-u" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="a">años</option><option value="m">meses</option><option value="d">días</option></select></div>
+                                    <div><label for="ped-f-peso" class="block font-medium text-slate-500 mb-0.5">Peso en kg (si lo tienes)</label>
+                                        <input id="ped-f-peso" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 14" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
                                 </div>
-                                <div><label class="block font-medium text-slate-500 mb-0.5">Perímetro cefálico (cm):</label>
-                                    <input id="ped-pc" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 45"></div>
-                                <div><label class="block font-medium text-slate-500 mb-0.5">Edad gestacional (sem, opcional):</label>
-                                    <input id="ped-eg" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 38"></div>
-                                <button onclick="calcCrecimiento()" class="w-full py-2 bg-pink-600 text-white font-bold rounded-xl mt-2">Evaluar crecimiento</button>
-                                <div id="ped-crec-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900  space-y-2"></div>
-                                <div id="ped-crec-bars" class="hidden space-y-2"></div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
-                                    <p class="font-bold text-teal-600 dark:text-teal-400">Hitos del desarrollo por edad</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>2 meses:</strong> sonríe, sigue objetos, levanta cabeza en prono.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>4 meses:</strong> sostiene la cabeza, agarra objetos, balbucea.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>6 meses:</strong> se sienta con apoyo, pasa objetos de mano a mano, responde a su nombre.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>9 meses:</strong> se sienta sin apoyo, gatea, pinza fina, dice "mamá/papá".</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>12 meses:</strong> se para con apoyo, primeros pasos, 2-3 palabras, pinza fina.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>18 meses:</strong> camina solo, sube escaleras, 10-20 palabras, come solo.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>24 meses:</strong> corre, salta, frases de 2 palabras, control de esfínteres.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>3 años:</strong> triciclo, copia círculo, frases de 3 palabras, control de esfínteres diurno.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>4 años:</strong> salta en un pie, copia cruz, frases completas, interactúa con pares.</p>
-                                    <p class="text-[10px] leading-relaxed"><strong>5 años:</strong> salta, copia triángulo, cuenta hasta 10, viste solo.</p>
-                                </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Clasificación por indicador (Res. 2465/2016): P/E, T/E, P/T o IMC/E, PC/E. Longitud acostado < 2 años, talla de pie después. Referencias OMS 0-5 años y OMS 5-19 años cuando aplique. Z-score: -2 a +2 = normal. < -2 = bajo. > +2 = alto.</p>
+                                <button onclick="pedVerFicha()" class="w-full py-2 bg-pink-600 text-white font-bold rounded-xl">Ver signos vitales, líquidos y dosis de paro</button>
+                                <div id="ped-ficha-res" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-300 space-y-2" aria-live="polite"></div>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Fuente: <a href="https://www.msdmanuals.com/professional/critical-care-medicine/cardiac-arrest-and-cardiopulmonary-resuscitation-cpr/cardiopulmonary-resuscitation-cpr-in-infants-and-children" target="_blank" rel="noopener" class="underline">reanimación pediátrica, Manual MSD</a> · PALS/AHA 2020 (rangos de signos vitales)</p>
                             </div>
-                        </div>
+                        </details>
+                        <div id="ped-accesos-urgencias"></div>
+                        <div id="ped-guias-urgencias" class="space-y-4"></div>
                     </div>
 
-                    <!-- Vacunación PAI -->
-                    <div id="ped-view-vacunacion" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Esquema de vacunación PAI Colombia</h3>
+                    <div id="ped-view-hospital" class="space-y-4 hidden">
+                        <div id="ped-accesos-hospital"></div>
+                        <div id="ped-guias-hospital" class="space-y-4"></div>
+                        <details class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                            <summary class="cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white"><i class="fa-solid fa-heart-pulse text-pink-500"></i> Signos vitales por edad</summary>
+                            <div class="space-y-3 mt-3">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Valores normales por grupo etario. Fuente: PALS/AHA 2020, Nelson Textbook of Pediatrics.</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-[11px]">
+                                    <thead><tr class="text-slate-400 text-left border-b border-slate-200 dark:border-slate-700">
+                                        <th class="pb-1 pr-2">Edad</th><th class="pb-1 pr-2">FC (lpm)</th><th class="pb-1 pr-2">FR (rpm)</th><th class="pb-1 pr-2">PAS (mmHg)</th><th class="pb-1 pr-2">T (°C)</th><th class="pb-1">SatO₂ (%)</th>
+                                    </tr></thead>
+                                    <tbody class="text-slate-700 dark:text-slate-300">
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">RN (0-28 d)</td><td class="py-1 pr-2">100-180</td><td class="py-1 pr-2">30-60</td><td class="py-1 pr-2">60-90</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 90</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">1-12 m</td><td class="py-1 pr-2">90-160</td><td class="py-1 pr-2">25-50</td><td class="py-1 pr-2">70-100</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 92</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">1-3 a</td><td class="py-1 pr-2">80-140</td><td class="py-1 pr-2">20-30</td><td class="py-1 pr-2">80-110</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 94</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">3-6 a</td><td class="py-1 pr-2">70-120</td><td class="py-1 pr-2">20-25</td><td class="py-1 pr-2">90-115</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">6-12 a</td><td class="py-1 pr-2">60-110</td><td class="py-1 pr-2">16-22</td><td class="py-1 pr-2">95-120</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
+                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">> 12 a</td><td class="py-1 pr-2">60-100</td><td class="py-1 pr-2">12-20</td><td class="py-1 pr-2">100-130</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                                <p class="font-bold text-rose-600 dark:text-rose-400">Hipotensión: sistólica por debajo de</p>
+                                <p>Menor de 1 mes: 60. De 1 mes a 1 año: 70. Desde 1 año: 70 + 2 × edad en años (desde los 10 años: 90).</p>
+                                <p>La presión baja tarda. Antes suben la frecuencia cardíaca y el tiempo de llenado capilar. El llanto y la fiebre también aceleran el corazón.</p>
+                            </div>
+                            <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: PALS/AHA 2020, Nelson Textbook of Pediatrics. Revisado: 26 nov 2026.</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div id="ped-view-neonato" class="space-y-4 hidden">
+                        <div id="ped-guias-neonato" class="space-y-4"></div>
+                    </div>
+
+                    <div id="ped-view-sano" class="space-y-4 hidden">
+                        <details open class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                            <summary class="cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white"><i class="fa-solid fa-chart-line text-pink-500"></i> Crecimiento (OMS)</summary>
+                            <div class="space-y-3 mt-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                    <div><label for="ped-sexo" class="block font-medium text-slate-500 mb-0.5">Sexo</label>
+                                        <select id="ped-sexo" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="m">Masculino</option><option value="f">Femenino</option></select></div>
+                                    <div><label for="ped-edad" class="block font-medium text-slate-500 mb-0.5">Edad</label>
+                                        <input id="ped-edad" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 12" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-edad-u" class="block font-medium text-slate-500 mb-0.5">Unidad</label>
+                                        <select id="ped-edad-u" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"><option value="m">meses</option><option value="a">años</option></select></div>
+                                    <div><label for="ped-peso" class="block font-medium text-slate-500 mb-0.5">Peso (kg)</label>
+                                        <input id="ped-peso" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 9.5" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-talla" class="block font-medium text-slate-500 mb-0.5">Talla (cm)</label>
+                                        <input id="ped-talla" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 75" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-pc" class="block font-medium text-slate-500 mb-0.5">Perímetro cefálico (cm)</label>
+                                        <input id="ped-pc" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 45" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-mb" class="block font-medium text-slate-500 mb-0.5">Perímetro braquial (cm)</label>
+                                        <input id="ped-mb" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 14" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                    <div><label for="ped-eg" class="block font-medium text-slate-500 mb-0.5">Semanas al nacer, si fue prematuro</label>
+                                        <input id="ped-eg" type="number" inputmode="decimal" step="any" min="0" placeholder="Ej: 34" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                </div>
+                                <button onclick="calcCrecimiento()" class="w-full py-2 bg-pink-600 text-white font-bold rounded-xl">Evaluar crecimiento</button>
+                                <div id="ped-crec-res" class="hidden p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-300 space-y-2" aria-live="polite"></div>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Acostado hasta los 2 años y de pie después. Con edema, el peso engaña. Fuente: <a href="https://www.who.int/tools/child-growth-standards/standards" target="_blank" rel="noopener" class="underline">patrones de la OMS</a> y clasificación de la Resolución 2465 de 2016.</p>
+                            </div>
+                        </details>
+                        <details class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                            <summary class="cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white"><i class="fa-solid fa-syringe text-pink-500"></i> Vacunación PAI Colombia</summary>
+                            <div class="space-y-3 mt-3">
                             <div class="overflow-x-auto">
                                 <table class="w-full text-[11px]">
                                     <thead><tr class="text-slate-400 text-left border-b border-slate-200 dark:border-slate-700">
@@ -960,76 +987,12 @@
                                 <p class="text-[10px] leading-relaxed">• Contraindicaciones: inmunodeficiencia severa para vacunas vivas, alergia a componentes, enfermedad aguda grave.</p>
                             </div>
                             <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: MinSalud/PAI Colombia. Revisado: 26 nov 2026. Verificar actualizaciones del Ministerio de Salud.</p>
-                        </div>
-                    </div>
-
-                    <!-- Nutrición -->
-                    <div id="ped-view-nutricion" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Nutrición pediátrica</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Lactancia materna</strong>
-                                    <p class="mt-1">Exclusiva hasta los 6 meses. Continuar hasta los 2 años o más. Calostro: rica en IgA, factores de crecimiento. Frecuencia: a demanda (8-12 veces/día).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Alimentación complementaria</strong>
-                                    <p class="mt-1">Inicio a los 6 meses. Alimentos ricos en hierro (carnes, legumbres, cereales fortificados). Textura progresiva (puré → picado → trozos). Evitar miel, leche de vaca, sal, azúcar.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Desnutrición aguda (SAM/MAM) — Res. 2350/2020</strong>
-                                    <p class="mt-1">Los cortes son para 6-59 meses. SAM complicada (hospital): F-75 (fase 1), F-100 (fase 2), antibiótico, manejo de complicaciones. SAM no complicada (ambulatoria): RUTF (alimento terapéutico listo para usar), prueba de apetito. MAM: suplementación nutricional, consejería.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Zinc en EDA</strong>
-                                    <p class="mt-1">10 mg/día si < 6 meses, 20 mg/día si ≥ 6 meses, por 10-14 días. Reducir duración y severidad de la diarrea.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Micronutrientes</strong>
-                                    <p class="mt-1">Hierro: 1-2 mg/kg/día desde los 6 meses (lactantes) o 3-6 mg/kg/día (desnutrición). Vitamina A: 100.000 UI (6-11 meses), 200.000 UI (12-59 meses). Zinc: 10-20 mg/día en EDA.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-rose-600 dark:text-rose-400">Signos de alarma nutricional</strong>
-                                    <p class="mt-1">Pérdida de peso, edema bilateral, anorexia, apatía, infecciones recurrentes, diarrea persistente, retraso del desarrollo.</p>
-                                </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Recién nacido -->
-                    <div id="ped-view-neonato" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Cuidados del recién nacido</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Evaluación inicial</strong>
-                                    <p class="mt-1">APGAR (1 y 5 min), peso, talla, PC, signos vitales. Lactancia en la primera hora. Contacto piel a piel. Profilaxis: vitamina K (1 mg IM), eritromicina oftálmica, vacuna BCG + HepB.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Ictericia neonatal</strong>
-                                    <p class="mt-1">Fisiológica: inicio 2-3 días, pico día 3-5, resolución 1-2 semanas. Patológica: < 24 h, > 20 mg/dL, prolongada > 2 semanas. Fototerapia según nomograma de Bhutani.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Sepsis neonatal</strong>
-                                    <p class="mt-1">Precoz (< 72 h): S. agalactiae, E. coli. Tardía (≥ 72 h): S. aureus, Gram negativos. Antibióticos: ampicilina + gentamicina. Evaluar factores de riesgo.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Dificultad respiratoria (Silverman-Andersen)</strong>
-                                    <p class="mt-1">Retracciones, aleteo nasal, quejido espiratorio, cianosis. Causas: TTRN, SDR (surfactante), neumonía, sepsis. CPAP, surfactante si es necesario.</p>
-                                </div>
-                                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60">
-                                    <strong class="text-rose-700 dark:text-rose-300">Signos de alarma neonatal</strong>
-                                    <p class="mt-1">Letargia, rechazo del alimento, inestabilidad térmica, apnea, taquipnea, hipotensión, convulsiones, sangrado, ictericia < 24 h.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Desarrollo -->
-                    <div id="ped-view-desarrollo" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Hitos del desarrollo (Denver II simplificado)</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Marca los hitos que el niño ya alcanzó. Si no alcanza un hito esperado para su edad, evaluar.</p>
+                        </details>
+                        <details class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                            <summary class="cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white"><i class="fa-solid fa-child-reaching text-pink-500"></i> Hitos del desarrollo</summary>
+                            <div class="space-y-3 mt-3">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Guía rápida: marca lo que ya logró. No reemplaza la valoración oficial, que es la EAD-3 en cada control y el M-CHAT entre los 18 y 30 meses (Resolución 3280 de 2018).</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div class="space-y-2">
                                     <h4 class="font-bold text-sm text-pink-600 dark:text-pink-400">2 meses</h4>
@@ -1103,107 +1066,10 @@
                                 </div>
                             </div>
                             <div id="dev-progress" class="text-xs text-slate-500 dark:text-slate-400 text-center py-2">0 hitos marcados</div>
-                        </div>
-                    </div>
-
-
-
-
-                    <!-- Signos vitales por edad -->
-                    <div id="ped-view-signosvitales" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Signos vitales por edad (referencia)</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Valores normales por grupo etario. Fuente: PALS/AHA 2020, Nelson Textbook of Pediatrics.</p>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-[11px]">
-                                    <thead><tr class="text-slate-400 text-left border-b border-slate-200 dark:border-slate-700">
-                                        <th class="pb-1 pr-2">Edad</th><th class="pb-1 pr-2">FC (lpm)</th><th class="pb-1 pr-2">FR (rpm)</th><th class="pb-1 pr-2">PAS (mmHg)</th><th class="pb-1 pr-2">T (°C)</th><th class="pb-1">SatO₂ (%)</th>
-                                    </tr></thead>
-                                    <tbody class="text-slate-700 dark:text-slate-300">
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">RN (0-28 d)</td><td class="py-1 pr-2">100-180</td><td class="py-1 pr-2">30-60</td><td class="py-1 pr-2">60-90</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 90</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">1-12 m</td><td class="py-1 pr-2">90-160</td><td class="py-1 pr-2">25-50</td><td class="py-1 pr-2">70-100</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 92</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">1-3 a</td><td class="py-1 pr-2">80-140</td><td class="py-1 pr-2">20-30</td><td class="py-1 pr-2">80-110</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 94</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">3-6 a</td><td class="py-1 pr-2">70-120</td><td class="py-1 pr-2">20-25</td><td class="py-1 pr-2">90-115</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">6-12 a</td><td class="py-1 pr-2">60-110</td><td class="py-1 pr-2">16-22</td><td class="py-1 pr-2">95-120</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
-                                        <tr class="border-t border-slate-100 dark:border-slate-700/60"><td class="py-1 pr-2 font-bold">> 12 a</td><td class="py-1 pr-2">60-100</td><td class="py-1 pr-2">12-20</td><td class="py-1 pr-2">100-130</td><td class="py-1 pr-2">36.5-37.5</td><td class="py-1">≥ 95</td></tr>
-                                    </tbody>
-                                </table>
                             </div>
-                            <div class="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60 space-y-1.5">
-                                <p class="font-bold text-rose-700 dark:text-rose-300 text-xs">Signos de alerta por edad</p>
-                                <p class="text-[10px] leading-relaxed"><strong>RN:</strong> FC < 100 o > 180, FR < 30 o > 60, PAS < 60, SatO₂ < 90, T < 36 o > 38.</p>
-                                <p class="text-[10px] leading-relaxed"><strong>Lactante:</strong> FC < 90 o > 160, FR < 25 o > 50, PAS < 70, SatO₂ < 92, T < 36 o > 38.</p>
-                                <p class="text-[10px] leading-relaxed"><strong>Niño:</strong> FC < 60 o > 140, FR < 16 o > 30, PAS < 80, SatO₂ < 94, T < 36 o > 38.</p>
-                                <p class="text-[10px] leading-relaxed"><strong>Adolescente:</strong> FC < 60 o > 100, FR < 12 o > 20, PAS < 90, SatO₂ < 95, T < 36 o > 38.</p>
-                            </div>
-                            <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: PALS/AHA 2020, Nelson Textbook of Pediatrics. Revisado: 26 nov 2026.</p>
-                        </div>
+                        </details>
+                        <div id="ped-guias-sano" class="space-y-4"></div>
                     </div>
-
-                    <!-- Tamizaje neonatal -->
-                    <div id="ped-view-tamizajeneonatal" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Tamizaje neonatal (Colombia)</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje metabólico (toma de muestra en tarjeta)</strong>
-                                    <p class="mt-1">Hipotiroidismo congénito, fenilcetonuria, galactosemia, déficit de biotinidasa, hiperplasia suprarrenal congénita, fibrosis quística. Toma: 24-72 h de vida (idealmente antes del alta). Repetir si la primera muestra fue antes de 24 h.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje auditivo</strong>
-                                    <p class="mt-1">Otoemisiones acústicas (OEA) o potenciales evocados auditivos (PEA). Antes del alta hospitalaria. Repetir a los 3-6 meses si falla.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje visual</strong>
-                                    <p class="mt-1">Reflejo rojo (test de Brückner) antes del alta. Detecta catarata congénita, retinoblastoma, glaucoma.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje cardíaco</strong>
-                                    <p class="mt-1">Oximetría de pulso pre y post-ductal (SpO₂). Diferencia > 3% o SpO₂ < 95% → ecocardiograma. Detecta cardiopatías congénitas críticas.</p>
-                                </div>
-                                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60">
-                                    <strong class="text-rose-700 dark:text-rose-300">Signos de alarma neonatal</strong>
-                                    <p class="mt-1">Letargia, rechazo del alimento, inestabilidad térmica, apnea, taquipnea, hipotensión, convulsiones, sangrado, ictericia < 24 h, vómito bilioso.</p>
-                                </div>
-                            </div>
-                            <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: MinSalud/Res. 2465/2016 y protocolos de tamizaje neonatal. Revisado: 26 nov 2026.</p>
-                        </div>
-                    </div>
-
-                    <!-- Lactancia y alimentación -->
-                    <div id="ped-view-lactancia" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Lactancia materna y alimentación complementaria</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Lactancia materna exclusiva (0-6 meses)</strong>
-                                    <p class="mt-1">Exclusiva hasta los 6 meses. Calostro: rico en IgA, factores de crecimiento, laxante. Frecuencia: a demanda (8-12 veces/día). Posición: areola completa en boca del bebé. Signos de buena succión: deglución audible, satisfacción post-toma, ganancia de peso.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Problemas comunes de lactancia</strong>
-                                    <p class="mt-1">Ingurgitación: masaje, compresas frías, extracción. Grietas: corregir agarre, lanolina. Mastitis: antibiótico (dicloxacilina/cefalexina), continuar lactancia. Baja producción: aumentar frecuencia, evitar biberón/chupete.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Alimentación complementaria (6-24 meses)</strong>
-                                    <p class="mt-1">Inicio a los 6 meses. Alimentos ricos en hierro (carnes, legumbres, cereales fortificados). Textura progresiva (puré → picado → trozos). Evitar: miel (< 1 año), leche de vaca (< 1 año), sal, azúcar, alimentos procesados. Ofrecer 2-3 comidas + 1-2 meriendas.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Desnutrición aguda (SAM/MAM) — Res. 2350/2020</strong>
-                                    <p class="mt-1">SAM (severa): MUAC < 11.5 cm o peso/talla < -3 DE o edema bilateral. MAM (moderada): MUAC 11.5-12.5 cm o peso/talla -2 a -3 DE. SAM complicada (hospital): F-75 (fase 1), F-100 (fase 2), antibiótico. SAM no complicada (ambulatoria): RUTF, prueba de apetito. MAM: suplementación nutricional.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Micronutrientes</strong>
-                                    <p class="mt-1">Hierro: 1-2 mg/kg/día desde los 6 meses (lactantes) o 3-6 mg/kg/día (desnutrición). Vitamina A: 100.000 UI (6-11 meses), 200.000 UI (12-59 meses). Zinc: 10 mg/día si < 6 m, 20 mg/día si ≥ 6 m, por 10-14 días en EDA.</p>
-                                </div>
-                                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60">
-                                    <strong class="text-rose-700 dark:text-rose-300">Signos de alarma nutricional</strong>
-                                    <p class="mt-1">Pérdida de peso, edema bilateral, anorexia, apatía, infecciones recurrentes, diarrea persistente, retraso del desarrollo.</p>
-                                </div>
-                            </div>
-                            <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: OMS, MinSalud Res. 2350/2020, guías de lactancia materna. Revisado: 26 nov 2026.</p>
-                        </div>
-                    </div>
-
                 </section>
 
                 <!-- SECTION: OBSTETRICIA & GINECOLOGÍA -->
@@ -2767,6 +2633,8 @@
     <!-- CORE JAVASCRIPT LOGIC -->
         <script defer src="./js/data.js"></script>
     <script defer src="./js/dosis-ped.js"></script>
+    <script defer src="./js/oms-datos.js"></script>
+    <script defer src="./js/pediatria.js"></script>
     <script defer src="./js/app.js"></script>
     <script defer src="./js/antibiograma.js"></script>
     <script defer src="./js/infecto.js"></script>
