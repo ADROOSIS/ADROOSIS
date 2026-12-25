@@ -319,6 +319,44 @@
         ['Paciente con basal y bolo que queda en ayuno por un examen. ¿Qué haces?', ['Mantener la basal ajustada y omitir la de la comida', 'Suspender todo', 'Poner la dosis completa', 'Solo escala móvil'], 'La basal cubre el ayuno. Sin ella, en diabetes tipo 1 llega la cetoacidosis.'],
         ['Persona de 78 años, 60 kg, filtrado de 40. ¿Dosis total inicial al día?', ['12 a 18 U', '24 a 30 U', '40 a 50 U', '6 U'], 'Con edad avanzada o falla renal se empieza con 0,2 a 0,3 U/kg: dura más y el riesgo sube.']
       ]
+    },
+    {
+      id: 'arbovirosis', area: 'interna', icono: 'fa-mosquito', titulo: 'Dengue, chikungunya y Zika: día a día', gancho: 'Baja la fiebre y mira empezar el peligro',
+      fuente: 'OMS, guía de arbovirosis 2025. Curvas ilustrativas: enseñan el orden de los cambios, no valores de un paciente',
+      controles: [
+        { k: 'd', label: 'Día de enfermedad', min: 1, max: 10, step: 1, val: 1, u: '' }, { k: 'v', label: 'Virus', val: 'den', ops: [['den', 'Dengue'], ['chi', 'Chikungunya'], ['zik', 'Zika']] },
+        { k: 'a', label: 'Signos de alarma', val: 'no', ops: [['no', 'No'], ['si', 'Sí']] }
+      ],
+      presets: [['Fiebre', { d: 2, v: 'den', a: 'no' }], ['Cae la fiebre', { d: 5, v: 'den', a: 'no' }], ['Con alarma', { d: 5, v: 'den', a: 'si' }], ['Se recupera', { d: 9, v: 'den', a: 'no' }]],
+      auto: 'd',
+      dibuja: s => {
+        const g = (d, m, w) => Math.exp(-Math.pow((d - m) / w, 2) / 2), den = s.v === 'den', X = d => 24 + (d - 1) / 9 * 352, D = x => 1 + (x - 24) / 352 * 9;
+        const C = { rosa: d => .9 / (1 + Math.exp((d - 4) * 2.4)) + .06, ambar: d => den ? .85 - .7 * g(d, 5.6, 1.5) : .8, azul: d => den ? .36 + .5 * g(d, 5.2, 1) : .36 }, Y = v => 128 - v * 92;
+        const fuga = den && s.d > 3 && s.d < 7, x = X(s.d), ley = [['Fiebre', 'rosa', 40], ['Plaquetas', 'ambar', 130], ['Hematocrito', 'azul', 250]].map(l => `<circle cx="${l[2]}" cy="12" r="4" class="lec-punto ${l[1]}"/>${txt(l[2] + 8, 16, l[0], 'lec-chico', 'start')}`).join('');
+        return ley + (den ? `<rect x="${X(3.5)}" y="24" width="${X(6.5) - X(3.5)}" height="108" rx="6" class="lec-f-rojo" opacity=".22"/>${txt(X(5), 144, 'Fase crítica', 'lec-chico')}` : '') +
+          Object.keys(C).map(k => `<path class="lec-linea ${k}" d="${curva(p => Y(C[k](D(p))), 24, 376)}"/><circle cx="${x}" cy="${Y(C[k](s.d))}" r="4" class="lec-punto ${k}"/>`).join('') + `<path class="lec-cursor" d="M${x} 22V132"/>` +
+          `<rect x="40" y="162" width="320" height="26" rx="13" class="lec-f-rojo" opacity=".55"/>` + [0, 1, 2, 3, 4].map(i => `<circle cx="60" cy="175" r="7" class="lec-f-rojo">${anima('cx', '56;344', fuga ? 6 : 3).replace('/>', ` begin="-${(i * (fuga ? 1.2 : .6)).toFixed(1)}s"/>`)}</circle>`).join('') +
+          (fuga ? [90, 150, 210, 270, 330].map((c, i) => `<circle cx="${c}" cy="186" r="4" class="lec-f-celeste">${anima('cy', '184;214', 1.4 + i * .2)}${anima('opacity', '1;0', 1.4 + i * .2)}</circle>`).join('') : '') +
+          txt(376, 222, 'Día ' + s.d, 'lec-cap', 'end') + txt(24, 222, fuga ? 'El plasma se escapa del vaso' : 'Vaso sin fuga', 'lec-chico' + (fuga ? ' rojo' : ''), 'start');
+      },
+      lee: s => {
+        const f = s.d < 4 ? 0 : s.d < 7 ? 1 : 2, no = ' En las tres: acetaminofén y líquidos; nada de aspirina, ibuprofeno ni naproxeno.';
+        if (s.v !== 'den') return {
+          t: s.a === 'si' ? 'Trátalo como dengue hasta descartarlo' : s.v === 'chi' ? 'Chikungunya: manda el dolor articular' : 'Zika: piensa en el embarazo',
+          f: [['Pista', s.v === 'chi' ? 'Artralgia intensa' : 'Brote y ojo rojo'], ['Riesgo', s.v === 'chi' ? 'Dolor que dura meses' : 'Daño al feto'], ['Fuga de plasma', 'No es lo habitual']],
+          n: (s.v === 'chi' ? 'El dolor de manos, muñecas y tobillos puede incapacitar y durar meses.' : 'Suele ser leve, pero en embarazo exige control del feto.') + ' Al inicio las tres se parecen: si no puedes probar, vigila como dengue.' + no
+        };
+        return {
+          t: s.a === 'si' ? 'Con alarma: hospitaliza y pasa líquidos' : ['Fase febril', 'Fase crítica: bajó la fiebre, sube el riesgo', 'Recuperación: el líquido regresa'][f],
+          f: [['Días', ['1 a 3', '4 a 6', '7 a 10'][f]], ['Hematocrito', f === 1 ? 'Sube' : 'Normal'], ['Plaquetas', ['Empiezan a bajar', 'En lo más bajo', 'Se recuperan'][f]]],
+          n: (s.a === 'si' ? 'Dolor abdominal fuerte, vómito que no para, hígado grande, letargia o inquietud, plaquetas que caen mientras sube el hematocrito. Guíate por llenado capilar, lactato y respuesta a los líquidos.' : ['Hidrata por boca, controla el hemograma y enseña los signos de alarma.', 'Sentirse sin fiebre engaña: es cuando el plasma se fuga y puede llegar el choque. Contrólalo a diario.', 'Baja los líquidos: ahora el riesgo es la sobrecarga.'][f]) + ' No des corticoides, inmunoglobulinas ni plaquetas preventivas.' + no
+        };
+      },
+      quiz: [
+        ['Dengue, día 5. Ya no tiene fiebre y le duele mucho el abdomen. ¿Qué haces?', ['Hospitalizar: es un signo de alarma en fase crítica', 'Dar de alta: ya mejoró', 'Ibuprofeno y control en una semana', 'Antibiótico'], 'La caída de la fiebre abre la fase crítica. El dolor abdominal intenso es alarma.'],
+        ['Dengue con 18.000 plaquetas y sin sangrado. ¿Qué indicas?', ['Vigilar, sin transfundir plaquetas', 'Transfundir plaquetas ya', 'Dexametasona', 'Inmunoglobulina'], 'La OMS desaconseja la transfusión preventiva, los corticoides y la inmunoglobulina.'],
+        ['Parece chikungunya, con mucho dolor articular, y no hay prueba para dengue. ¿Qué le das?', ['Acetaminofén', 'Naproxeno', 'Aspirina', 'Diclofenaco'], 'Los antiinflamatorios se evitan en todas las arbovirosis: pueden favorecer el sangrado.']
+      ]
     }
   );
 })();

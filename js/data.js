@@ -1771,9 +1771,9 @@ const novedadesData = [
                         ahora: 'Se desaconsejan tratamientos sin respaldo: esteroides, inmunoglobulinas y transfusión profiláctica de plaquetas.'
                     }
                 ],
-                detalle: 'Es una de las fuentes más útiles para el rural en zonas con transmisión. En Adroosis falta agregar dengue al módulo de Infectología: usa esta guía junto con el protocolo vigente del INS y del Ministerio de Salud.',
+                detalle: 'Es una de las fuentes más útiles para el rural en zonas con transmisión. En ADROOSIS, el manejo está en el módulo de Dengue y la lección animada en Estudio. Úsalos junto con el protocolo vigente del INS y del Ministerio de Salud.',
                 fuente: { texto: 'OMS: guía clínica de arbovirosis 2025', url: 'https://www.who.int/publications/i/item/9789240111110' },
-                aplica: { label: 'Ir a Infectología', tipo: 'tab', id: 'infectologia' },
+                aplica: { label: 'Ir a Dengue', tipo: 'tab', id: 'dengue' },
                 revisado: '29 oct 2026',
                 verificado: false
             },
