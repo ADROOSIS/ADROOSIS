@@ -25,7 +25,7 @@ const documento = (getElementById, querySelectorAll) => new Proxy(falso(), {
 ctx.window = ctx;
 ctx.document = documento((id) => (id === 'calc-search-input' ? { value: '' } : falso()), () => []);
 vm.createContext(ctx);
-for (const f of ['data.js', 'dosis-ped.js', 'app.js', 'antibiograma.js', 'infecto.js', 'algo-live.js']) {
+for (const f of ['data.js', 'dosis-ped.js', 'app.js', 'antibiograma.js', 'infecto.js', 'plantillas-datos.js', 'algo-live.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), ctx, { filename: f, timeout: 15000 });
 }
 vm.runInContext('renderCalculators(); window.algoritmosApp = ALG_DATA;', ctx);
