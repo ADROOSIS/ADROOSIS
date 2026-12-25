@@ -38,11 +38,6 @@
         <i class="fa-solid fa-play lec-card-play"></i></button>`;
   };
 
-  /* Llena cada contenedor data-lecciones="id id…" que haya en la app */
-  window.estudioLecTarjetas = () => document.querySelectorAll('[data-lecciones]').forEach((box) => {
-    box.innerHTML = box.dataset.lecciones.split(' ').map((id) => tarjeta(L.find((l) => l.id === id))).join('');
-  });
-
   window.estudioLeccionesPintar = function (area) {
     const box = $('estudio-lecciones');
     if (!box) return;
@@ -71,7 +66,6 @@
       ronda = null;
       document.body.style.overflow = '';
       if (window.renderEstudio) window.renderEstudio();
-      window.estudioLecTarjetas();
     });
   }
 
@@ -327,10 +321,10 @@
 
   window.estudioLecQuiz = () => empezar(preguntas().filter((p) => p.l === lec), lec.titulo + ' · prueba');
 
-  /* Primero lo vencido, después lo nuevo y al final lo más próximo a vencer. Con ids, solo esas lecciones. */
-  window.estudioRepaso = function (ids, titulo) {
+  /* Primero lo vencido, después lo nuevo y al final lo más próximo a vencer. */
+  window.estudioRepaso = function () {
     const ahora = Date.now(), peso = (p) => prog[p.id] ? prog[p.id].vence : ahora;
-    empezar(barajar(preguntas().filter((p) => !ids || ids.includes(p.l.id))).sort((x, y) => peso(x) - peso(y)).slice(0, 10), titulo || 'Repaso del día');
+    empezar(barajar(preguntas()).sort((x, y) => peso(x) - peso(y)).slice(0, 10), 'Repaso del día');
   };
 
   function empezar(lista, titulo) {
