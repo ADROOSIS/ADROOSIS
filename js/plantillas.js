@@ -51,16 +51,16 @@
       + paso('3. Antecedentes', P.ANT.map(([k, l, ops]) => (ops ? grupo(l, chips('a_' + k, [...ops, 'niega'], 'm') + `<input type="text" data-k="a_${k}_t" data-t="t" placeholder="Otro" aria-label="${l}: otro" autocomplete="off">`) : grupo(l, chips('a_' + k, ['niega'], 'm') + `<input type="text" data-k="a_${k}_t" data-t="t" placeholder="Escríbelos" aria-label="${l}" autocomplete="off">`))).join(''))
       + paso('4. Signos vitales', signos(), true)
       + paso('5. Examen físico', examen(m.ef))
-      + paso('6. Ayudas diagnósticas', grupo('Pide solo lo que cambie tu conducta', chips('est', m.est, 'm')) + area('res', 'Resultados'))
+      + paso('6. Ayudas diagnósticas', grupo('Pide solo lo que cambie tu conducta', chips('est', m.est, 'm')) + (m.cu ? `<p class="plt-ayuda plt-ancho">${esc(m.cu)}.</p>` : '') + texto('est_t', 'Otra ayuda') + area('res', 'Resultados'))
       + paso('7. Análisis y diagnóstico', area('ana', 'Tu análisis') + (m.dx.length ? grupo('Impresión diagnóstica', chips('dx', m.dx, 'm')) : '') + area('dx_t', 'Otro diagnóstico (uno por línea)') + (P.descarta(m).length ? grupo('Por descartar', chips('des', P.descarta(m), 'm')) : ''))
       + paso('8. Plan', grupo('Conducta', chips('plan', P.PLAN, 'm')) + area('plan_t', 'Órdenes en detalle'));
   }
 
   /* ---------- Pintar ---------- */
   function pinta() {
-    const m = ficha(R), src = m.src ? `<a href="${P.MSD + m.src}" target="_blank" rel="noopener noreferrer">Manual MSD para profesionales</a>` : P.MOTIVOS[R] && R !== 'general' ? 'La fuente está en el algoritmo enlazado.' : '';
+    const m = ficha(R), src = [...(m.src ? [['Manual MSD para profesionales', P.MSD + m.src]] : []), ...(m.fue || [])].map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join('; ');
     $('plt-pienso').innerHTML = `<details class="plt-paso plt-pienso" ${matchMedia('(min-width:1024px)').matches ? 'open' : ''}><summary><i class="fa-solid fa-shield-heart"></i> Que no se te pase</summary><ul>${m.no.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}.</li>`).join('')}</ul>
-      <div class="plt-chips">${(m.link || []).map((x, i) => `<button type="button" class="plt-chip plt-ir" data-ir="${i}"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${esc(x[2])}</button>`).join('')}</div><p class="plt-ayuda">Esto no se copia.${src ? ' Fuente: ' + src : ''}</p></details>`;
+      <div class="plt-chips">${(m.link || []).map((x, i) => `<button type="button" class="plt-chip plt-ir" data-ir="${i}"><i class="fa-solid fa-arrow-up-right-from-square"></i> ${esc(x[2])}</button>`).join('')}</div><p class="plt-ayuda">Esto no se copia.${src ? ' Fuentes: ' + src + '.' : ''}</p></details>`;
     $('plt-docs').innerHTML = P.MOTIVOS[R] ? P.DOCS.map(([k, l]) => `<button type="button" class="plt-chip" data-doc="${k}" aria-pressed="${k === doc}">${l}</button>`).join('') : '';
     $('plt-form').innerHTML = formulario();
     (V.efx || []).forEach((k) => $('plt-efx')?.insertAdjacentHTML('beforeend', sistema(k)));

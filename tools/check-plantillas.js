@@ -53,6 +53,10 @@ assert.strictEqual(sec('fiebre_ped', { edad: '1', edadu: 'meses' }).ea, 'Pacient
 const hombre = { sexo: 'M', edad: '40', sin: { 'sangrado vaginal': -1, fiebre: -1 }, est: ['prueba de embarazo', 'lipasa'], e_gine: ['cérvix cerrado'] };
 assert(!/vaginal|embarazo|cérvix/.test(JSON.stringify(redacta('abdomen', hombre))), 'un hombre no lleva datos ginecológicos');
 
+/* ---- La nota no lleva siglas; el motivo queda como lo dijo el paciente ---- */
+const sg = sec('dolor_toracico', { motivo: 'PA alta', pas: '120', pad: '80', fc: '80', est: ['ECG de 12 derivaciones'], est_t: 'TAC de tórax', dx_t: 'ACV isquémico' });
+assert.deepStrictEqual([sg.mc, sg.sv, sg.ay, sg.dx], ['«PA alta»', 'Presión arterial 120/80 mmHg, frecuencia cardíaca 80 lpm.', 'Se solicita electrocardiograma de 12 derivaciones y tomografía de tórax.', '1. Ataque cerebrovascular isquémico']);
+
 /* ---- Signos vitales ---- */
 assert.deepStrictEqual(avisosVitales({ edad: '62', pas: '120', pad: '80', fc: '80', fr: '16', sat: '96', temp: '36.5' }), []);
 assert(avisosVitales({ sat: '980' })[0].startsWith('Revisa el dato'));
@@ -70,6 +74,9 @@ for (const [id, m] of Object.entries({ ...MOTIVOS, ...NOTAS })) {
   // Un síntoma con verbo daría «Niega no tolera líquidos»: siempre van como sustantivo.
   (m.sin || m.secs.flatMap((s) => s.tri || [])).forEach((x) => assert(!/(^| o )(no|tiene|es|se|duró|orina(?! )|siente|puede) /.test(x), `${id}: «${x}» debe ser un sustantivo`));
   (m.link || []).forEach(([t, x]) => assert(t === 'a' ? alg.has(x) : t === 'c' ? cal.has(x) : t === 'p' ? NOTAS[x] : t === 't' ? html.includes(`id="tab-${x}"`) : true, `${id}: enlace roto ${t} ${x}`));
+  assert(id === 'general' || m.src || (m.fue || []).length, id + ' sin fuente');
+  (m.fue || []).forEach(([t, u]) => assert(t && /^https:\/\/\S+$/.test(u), id + ': fuente mal escrita ' + u));
+  assert(!m.est || id === 'general' || m.cu, id + ' no dice cuándo pedir los exámenes');
   const sis = m.ef || m.secs.flatMap((s) => s.ef || []);
   sis.forEach((k) => assert(EF[k], `${id}: examen ${k}`));
   assert.deepStrictEqual(redacta(id, {}).filter((s) => s[2]), [], id + ' vacía no debe escribir nada');
@@ -82,7 +89,7 @@ for (const [id, m] of Object.entries({ ...MOTIVOS, ...NOTAS })) {
   for (const d of m.secs ? ['nota'] : P.DOCS.map((x) => x[0])) {
     const r = redacta(id, L, d); n++;
     assert(r.length, id + ' ' + d);
-    r.forEach(([, t, x]) => assert(!roto.test(x), `${id}/${d}/${t}: ${x}`));
+    r.forEach(([k, t, x]) => { assert(!roto.test(x), `${id}/${d}/${t}: ${x}`); assert(k === 'mc' || !/\b(PA|FC|FR|SatO|TAC|ECG|ACV|EPOC|VIH|ITS|IECA|AINE|VSG|PCR|BNP|TSH|UCI)\b/.test(x), `${id}/${d}/${t} lleva siglas: ${x}`); });
   }
   if (process.argv[2] === id) console.log(redacta(id, L).map((s) => s[1].toUpperCase() + '\n' + s[2]).join('\n\n'));
 }
