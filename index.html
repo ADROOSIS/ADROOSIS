@@ -428,7 +428,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-slate-900 dark:text-white text-base">Infectología & Terapéutica</h4>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Guías por Síndromes, Antibiograma interactivo con CMI (EUCAST) y Fichas por Germen.</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Qué dar en cada infección. Pega el antibiograma y recibe fármaco, dosis y qué evitar.</p>
                                 </div>
                             </div>
                             
@@ -537,7 +537,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-bold text-slate-900 dark:text-white text-base flex flex-wrap items-center gap-2">Estudio · Biblioteca médica
-                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">87 lecciones · 24 hojas</span>
+                                        <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[9px] font-extrabold">88 lecciones · 24 hojas</span>
                                     </h4>
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Lecciones animadas para entender lo difícil, preguntas con repaso espaciado y hojas de repaso. Disponible sin conexión.</p>
                                 </div>
@@ -631,191 +631,86 @@
 </section>
 
                 <!-- SECTION 1: INFECTOLOGÍA -->
-                <section id="tab-infectologia" class="tab-content space-y-6 hidden">
-                    <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                <i class="fa-solid fa-bugs text-rose-500"></i> Módulo de Infectología & Terapéutica
-                            </h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Guía práctica de guardia y estudio: Síndromes, Antibiograma, Germen y Tratamiento empírico.</p>
-                        </div>
-                        <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-900/80 dark:text-rose-300 w-fit shrink-0">
-                            ⚠ Nota: Ajustar según antibiograma local
-                        </span>
+                <section id="tab-infectologia" class="tab-content space-y-5 hidden">
+                    <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4">
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bugs text-rose-500"></i> Infectología sin infectólogo cerca
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Qué dar ya, cómo leer el antibiograma y cuándo remitir. Ajusta a la resistencia de tu hospital.</p>
                     </div>
 
-                    <!-- Infectology Sub-Navigation Tabs Bar -->
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
-                        <button onclick="switchInfectoSubTab('sindrome')" id="btn-infsub-sindrome" class="infsub-btn px-4 py-2 rounded-xl font-bold bg-rose-600 text-white shadow transition-all shrink-0">
-                            <i class="fa-solid fa-disease"></i> Por Síndrome
-                        </button>
-                        <button onclick="switchInfectoSubTab('germen')" id="btn-infsub-germen" class="infsub-btn px-4 py-2 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-500 hover:text-white transition-all shrink-0">
-                            <i class="fa-solid fa-microscope"></i> Por Germen
-                        </button>
-                        <button onclick="switchInfectoSubTab('antibiograma')" id="btn-infsub-antibiograma" class="infsub-btn px-4 py-2 rounded-xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md transition-all shrink-0">
-                            <i class="fa-solid fa-vial-virus text-amber-300"></i> Interpretar Antibiograma
-                        </button>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                        <button type="button" onclick="switchInfectoSubTab('sindrome')" id="btn-infsub-sindrome" class="px-3 py-3 rounded-xl font-bold bg-rose-600 text-white shadow transition-colors"><i class="fa-solid fa-disease mr-1"></i> Qué le doy</button>
+                        <button type="button" onclick="switchInfectoSubTab('antibiograma')" id="btn-infsub-antibiograma" class="px-3 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"><i class="fa-solid fa-vial-virus mr-1"></i> Antibiograma</button>
+                        <button type="button" onclick="switchInfectoSubTab('germen')" id="btn-infsub-germen" class="px-3 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"><i class="fa-solid fa-microscope mr-1"></i> Llamó el laboratorio</button>
+                        <button type="button" onclick="switchInfectoSubTab('tiempo')" id="btn-infsub-tiempo" class="px-3 py-3 rounded-xl font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"><i class="fa-solid fa-clock mr-1"></i> Primeras 72 horas</button>
                     </div>
 
-                    <!-- SUB-VIEW: POR SÍNDROME -->
                     <div id="inf-view-sindrome" class="space-y-4">
-        
-                    <!-- MÓDULO EXPRÉS: ARBOVIROSIS (OMS 2025) -->
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 shadow-sm overflow-hidden mb-4">
-                        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <span class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg"><i class="fa-solid fa-virus"></i></span>
-                                <div>
-                                    <h3 class="font-extrabold text-base">Manejo Integrado de Arbovirosis (Dengue, Zika, Chikungunya)</h3>
-                                    <p class="text-xs text-emerald-100">Basado en la Guía Global unificada OMS 2025</p>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white/20">Urgencias / Rural</span>
+                        <div class="relative max-w-xl">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="search" id="inf-sindrome-search" aria-label="Buscar síndrome" oninput="runDebounced('inf-sd', renderInfectoSindromes)" placeholder="Sepsis, orina, mordedura, sífilis..." class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                         </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">En verde, lo que das ya. Toca la ficha para ver el resto. Dosis de adulto con función renal normal.</p>
+                        <div id="inf-sindromes-container" class="space-y-6"></div>
+                    </div>
 
-                        <div class="p-4 sm:p-6 space-y-4">
-                            <!-- Fases del Dengue -->
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Días 1 - 3</span>
-                                    <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-0.5">Fase Febril</h4>
-                                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Fiebre alta repentina, cefalea, mialgias, artralgias y exantema. Hidratación oral enérgica y seguimiento de hemograma.</p>
+                    <div id="inf-view-antibiograma" class="hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                            <div class="space-y-4">
+                                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white"><span class="text-rose-600 dark:text-rose-400">1.</span> Pega el resultado del laboratorio</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cópialo del PDF. Si es papel, tómale una foto: el celular o el iPad dejan seleccionar el texto y copiarlo. También puedes marcarlo a mano abajo.</p>
+                                    <textarea id="abg-texto" aria-label="Texto del antibiograma" rows="5" placeholder="Escherichia coli&#10;Ceftriaxona ≥64 R&#10;Meropenem ≤0,25 S..." class="w-full mt-2 p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"></textarea>
+                                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                                        <button type="button" onclick="abgLeer()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Leer</button>
+                                        <button type="button" onclick="abgEjemplo()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 font-bold text-xs">Ver ejemplo</button>
+                                        <button type="button" onclick="abgBorrar()" class="px-3 py-2.5 rounded-xl text-slate-500 dark:text-slate-400 font-bold text-xs">Borrar todo</button>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Se lee en tu equipo, sin internet: nada se envía. Aun así, no pegues el nombre del paciente.</p>
                                 </div>
-                                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Días 3 - 6 (Crítica)</span>
-                                    <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-0.5">Fase Crítica ⚠️</h4>
-                                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Coincide con la caída de la fiebre. Mayor riesgo de extravasación de plasma y choque. Vigilar signos de alarma.</p>
-                                </div>
-                                <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Días 6 - 10</span>
-                                    <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-0.5">Fase de Recuperación</h4>
-                                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Reabsorción de líquidos, estabilización hemodinámica, diuresis normal y recuperación del conteo plaquetario.</p>
-                                </div>
+                                <div id="abg-datos" class="space-y-4"></div>
                             </div>
-
-                            <!-- Signos de Alarma y Advertencias Clínicas -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-500 space-y-2">
-                                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Signos de Alarma (Criterio de Internación)</h4>
-                                    <ul class="text-xs text-slate-700 dark:text-slate-200 space-y-1 list-disc list-inside">
-                                        <li>Dolor abdominal intenso y continuo.</li>
-                                        <li>Vómito persistente o incoercible (> 3 en 6h).</li>
-                                        <li>Hepatomegalia dolorosa (> 2 cm debajo del reborde).</li>
-                                        <li>Letargia, inquietud o lipotimia.</li>
-                                        <li>Caída abrupta de plaquetas asociada a hemoconcentración.</li>
-                                    </ul>
-                                </div>
-
-                                <div class="p-4 rounded-xl bg-rose-500/10 border-l-4 border-rose-500 space-y-2">
-                                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-rose-700 dark:text-rose-400"><i class="fa-solid fa-ban mr-1.5"></i> Lo que la OMS 2025 DESACONSEJA</h4>
-                                    <ul class="text-xs text-slate-700 dark:text-slate-200 space-y-1 list-disc list-inside">
-                                        <li><strong class="text-rose-600 dark:text-rose-400">Cero AINEs</strong> (ibuprofena, naproxeno, aspirina): riesgo alto de sangrado.</li>
-                                        <li>Uso rutinario de corticoides sistémicos.</li>
-                                        <li>Inmunoglobulinas sin indicación específica.</li>
-                                        <li>Transfusión profiláctica de plaquetas en ausencia de sangrado activo grave.</li>
-                                    </ul>
-                                </div>
-                            </div>
+                            <div id="abg-result-box"></div>
                         </div>
                     </div>
 
-                    <!-- Buscador y contenedor dinámico de síndromes ya existente -->
-                    <div class="relative max-w-xl">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="inf-sindrome-search" onkeyup="runDebounced('inf-sd', renderInfectoSindromes)" placeholder="Buscar síndrome (ej: sepsis, NAC, ITU, celulitis, meningitis)..." class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                    <div id="inf-view-germen" class="space-y-6 hidden">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4 space-y-3">
+                            <div>
+                                <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">«Doctor, el hemocultivo está creciendo…»</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Toca lo que te dijeron del Gram.</p>
+                            </div>
+                            <div id="inf-gram"></div>
                         </div>
-                        <div id="inf-sindromes-container" class="space-y-4"></div>
-                    </div>
-
-                    <!-- SUB-VIEW: POR GERMEN -->
-                    <div id="inf-view-germen" class="space-y-4 hidden">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" id="inf-germen-search" onkeyup="runDebounced('inf-gm', renderInfectoGermenes)" placeholder="Buscar germen (ej: E. coli, S. aureus, Pseudomonas, Klebsiella)..." class="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ya tengo el nombre del germen</h3>
+                            <input type="search" id="inf-germen-search" aria-label="Buscar germen" oninput="runDebounced('inf-gm', renderInfectoGermenes)" placeholder="E. coli, Klebsiella, orina..." class="w-full max-w-xl px-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+                            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                                <button type="button" data-cat="all" onclick="filterGermsCategory('all')" class="germ-cat-btn px-3 py-2 rounded-lg bg-rose-600 text-white">Todos</button>
+                                <button type="button" data-cat="gram_pos" onclick="filterGermsCategory('gram_pos')" class="germ-cat-btn px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Gram +</button>
+                                <button type="button" data-cat="gram_neg" onclick="filterGermsCategory('gram_neg')" class="germ-cat-btn px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Gram −</button>
+                                <button type="button" data-cat="anaerobios" onclick="filterGermsCategory('anaerobios')" class="germ-cat-btn px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Anaerobios</button>
+                                <button type="button" data-cat="atipicos" onclick="filterGermsCategory('atipicos')" class="germ-cat-btn px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Atípicos</button>
                             </div>
-                            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar text-[11px] font-bold">
-                                <button onclick="filterGermsCategory('all')" class="germ-cat-btn px-2.5 py-1.5 rounded-lg bg-rose-600 text-white">Todos</button>
-                                <button onclick="filterGermsCategory('gram_pos')" class="germ-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Gram +</button>
-                                <button onclick="filterGermsCategory('gram_neg')" class="germ-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Gram -</button>
-                                <button onclick="filterGermsCategory('anaerobios')" class="germ-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Anaerobios</button>
-                                <button onclick="filterGermsCategory('atipicos')" class="germ-cat-btn px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Atípicos</button>
-                            </div>
-                        </div>
-                        <div id="inf-germenes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                    </div>
-
-                    <!-- SUB-VIEW: INTERPRETAR ANTIBIOGRAMA -->
-                    <div id="inf-view-antibiograma" class="space-y-6 hidden">
-                        <div class="bg-amber-500/10 border-l-4 border-amber-500 p-3.5 rounded-r-xl text-xs flex items-center gap-3">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg shrink-0"></i>
-                            <div class="text-amber-900 dark:text-amber-200">
-                                <strong>Aviso legal y clínico:</strong> Herramienta de apoyo a la decisión basada en <em>EUCAST v16.1 (2026)</em>. Si tu laboratorio usa CLSI, interpreta el S/I/R del informe. Prevalecen el informe del laboratorio de microbiología y el juicio clínico.
-                            </div>
-                        </div>
-
-                        <!-- Intérprete Form -->
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-md space-y-5">
-                            <div class="grid sm:grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">1. Microorganismo aislado:</label>
-                                    <select id="abg-germ-select" onchange="loadAbgGermPanel()" class="w-full p-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
-                                        <option value="ecoli">Escherichia coli</option>
-                                        <option value="klebsiella">Klebsiella pneumoniae</option>
-                                        <option value="proteus">Proteus mirabilis</option>
-                                        <option value="enterobacter">Enterobacter cloacae complex</option>
-                                        <option value="paeruginosa">Pseudomonas aeruginosa</option>
-                                        <option value="acinetobacter">Acinetobacter baumannii</option>
-                                        <option value="saureus">Staphylococcus aureus</option>
-                                        <option value="sepidermidis">Staphylococcus epidermidis / CoNS</option>
-                                        <option value="efaecalis">Enterococcus faecalis</option>
-                                        <option value="efaecium">Enterococcus faecium</option>
-                                        <option value="spneumoniae">Streptococcus pneumoniae</option>
-                                    </select>
-                                </div>
-                                <div class="space-y-1.5">
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Sitio de infección (opcional):</label>
-                                    <select id="abg-site-select" onchange="loadAbgGermPanel()" class="w-full p-2.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white">
-                                        <option value="otro">No especificado</option>
-                                        <option value="urinario">Urinario</option>
-                                        <option value="abdominal">Intraabdominal</option>
-                                        <option value="pulmonar">Pulmonar</option>
-                                        <option value="bacteriemia">Bacteriemia</option>
-                                        <option value="piel">Piel y partes blandas</option>
-                                        <option value="snc">SNC / meningitis</option>
-                                        <option value="hueso">Hueso y articulación</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="space-y-3">
-                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">2. Marca S / I / R o ingresa la CMI (mg/L):</label>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">La CMI es opcional: si la escribes, la app calcula S/I/R con el punto de corte EUCAST y muestra el corte usado. Si tu laboratorio ya informa S/I/R, marca la casilla. <strong>NR</strong> = no reportado.</p>
-                                <div id="abg-drugs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
-                                <div id="abg-live-count" class="text-xs text-slate-500 dark:text-slate-400 text-center py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900/60">Sin resultados marcados</div>
-                                <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400">
-                                    <span><strong class="text-emerald-600 dark:text-emerald-400">S</strong> sensible</span>
-                                    <span><strong class="text-amber-600 dark:text-amber-400">I</strong> susceptible con exposición aumentada (EUCAST)</span>
-                                    <span><strong class="text-rose-600 dark:text-rose-400">R</strong> resistente</span>
-                                    <span><strong>NR</strong> no reportado</span>
-                                </div>
-                            </div>
-
-                            <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-700">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button onclick="runAntibiogramAnalysis()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analizar Fenotipo & Recomendar
-                                    </button>
-                                    <button onclick="loadAbgExample()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2">
-                                        <i class="fa-solid fa-lightbulb"></i> Ejemplo
-                                    </button>
-                                </div>
-                                <button onclick="resetAntibiogramForm()" class="text-xs text-slate-400 hover:text-slate-600">Restablecer</button>
-                            </div>
-
-                            <div id="abg-result-box" class="hidden p-5 rounded-2xl bg-slate-900 text-white space-y-4 text-xs border border-rose-800/60 shadow-xl"></div>
+                            <div id="inf-germenes-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start"></div>
                         </div>
                     </div>
+
+                    <div id="inf-view-tiempo" class="hidden"><div id="inf-tiempo"></div></div>
+
+                    <details class="text-xs text-slate-500 dark:text-slate-400">
+                        <summary class="cursor-pointer font-bold py-2">Fuentes de este módulo</summary>
+                        <ul class="list-disc pl-5 space-y-1 leading-relaxed">
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://www.who.int/publications/i/item/9789240062382">OMS: libro AWaRe de antibióticos</a></li>
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">Surviving Sepsis Campaign 2026</a></li>
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://www.eucast.org/clinical_breakpoints">EUCAST v16.1: cortes y dosis</a> y <a class="underline" target="_blank" rel="noopener" href="https://www.eucast.org/expert_rules_and_expected_phenotypes">resistencias esperadas v1.2</a></li>
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://www.idsociety.org/practice-guideline/amr-guidance/">IDSA 2026: gramnegativos resistentes</a> y <a class="underline" target="_blank" rel="noopener" href="https://www.idsociety.org/practice-guideline/complicated-urinary-tract-infections/">2025: infección urinaria complicada</a></li>
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://doi.org/10.1001/jama.2025.4288">JAMA 2025: S. aureus en sangre</a> (PubMed)</li>
+                            <li><a class="underline" target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/">ATS/IDSA 2019: neumonía de la comunidad</a>, <a class="underline" target="_blank" rel="noopener" href="https://doi.org/10.1093/cid/ciab549">IDSA/SHEA 2021: C. difficile</a> e <a class="underline" target="_blank" rel="noopener" href="https://www.idsociety.org/practice-guideline/candidiasis/">IDSA 2016: Candida</a></li>
+                            <li>CDC: <a class="underline" target="_blank" rel="noopener" href="https://www.cdc.gov/std/treatment-guidelines/default.htm">ITS 2021</a>, <a class="underline" target="_blank" rel="noopener" href="https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html">faringitis</a>, <a class="underline" target="_blank" rel="noopener" href="https://www.cdc.gov/malaria/hcp/clinical-guidance/appendix-a-treatment-tables.html">malaria 2026</a>, leptospirosis, rickettsiosis, tétanos y <a class="underline" target="_blank" rel="noopener" href="https://www.cdc.gov/nhsn/pdfs/pscmanual/4psc_clabscurrent.pdf">hemocultivos (NHSN)</a></li>
+                        </ul>
+                    </details>
                 </section>
 
                 <!-- SECTION: DENGUE & ARBOVIRUS -->
@@ -2943,6 +2838,8 @@
         <script defer src="./js/data.js"></script>
     <script defer src="./js/dosis-ped.js"></script>
     <script defer src="./js/app.js"></script>
+    <script defer src="./js/antibiograma.js"></script>
+    <script defer src="./js/infecto.js"></script>
 
     <script defer src="./js/pwa.js"></script>
 
