@@ -7539,27 +7539,6 @@ function renderVademecum() {
             `).join('');
         }
 
-        function switchCardioSubTab(subTab) {
-            const views = ['ecg', 'arritmias', 'valvulas', 'ic', 'sca'];
-            if (window.estudioLecTarjetas) window.estudioLecTarjetas();
-            views.forEach(v => {
-                const viewEl = document.getElementById(`cardio-view-${v}`);
-                if (viewEl) viewEl.classList.add('hidden');
-                const btnEl = document.getElementById(`btn-cardiosub-${v}`);
-                if (btnEl) {
-                    btnEl.classList.remove('bg-rose-600', 'text-white', 'shadow');
-                    btnEl.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                }
-            });
-            const targetView = document.getElementById(`cardio-view-${subTab}`);
-            if (targetView) targetView.classList.remove('hidden');
-            const targetBtn = document.getElementById(`btn-cardiosub-${subTab}`);
-            if (targetBtn) {
-                targetBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                targetBtn.classList.add('bg-rose-600', 'text-white', 'shadow');
-            }
-        }
-
         function switchDengueSubTab(subTab) {
             const views = ['dengue', 'zika', 'chik', 'ama'];
             views.forEach(v => {
@@ -7906,7 +7885,6 @@ function switchTab(tabId) {
             if (tabId === 'hc') hcOpen();
             if (tabId === 'notas') window.notasAbrir?.();
             if (tabId === 'infectologia') switchInfectoSubTab('sindrome');
-            if (tabId === 'cardiologia') switchCardioSubTab('ecg');
             if (tabId === 'dengue') switchDengueSubTab('dengue');
             if (tabId === 'pediatria') {
                 switchPedSubTab('crecimiento');
@@ -8359,6 +8337,8 @@ function gsBuildIndex() {
         g: 'gen', title: 'Módulo: ' + m.label, sub: 'Abrir sección', keys: m.id, body: '',
         go: () => switchTab(m.id)
     }));
+    add({ g: 'gen', title: 'Módulo: Notas', sub: 'Cuaderno para escribir a mano', keys: 'notas cuaderno apuntes lapiz ronda soap turno sbar', body: '', go: () => switchTab('notas') });
+    add({ g: 'gen', title: 'Módulo: Cardiología (Estudio)', sub: 'Lecciones animadas', keys: 'cardiologia ecg electrocardiograma arritmias insuficiencia cardiaca sca infarto', body: '', go: () => { switchTab('estudio'); estudioSetArea('cardio'); } });
 
     _gsIndex = idx;
 }
