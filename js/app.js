@@ -5827,194 +5827,6 @@ function renderVademecum() {
             renderVademecum();
         }
 
-        // SALUD PÚBLICA, SIVIGILA & RIAS LOGIC
-        let spPoblacion = 'pediatria';
-        let spSubTab = 'tamizaje';
-
-        function setSpPoblacion(pob) {
-            spPoblacion = pob;
-            const btnPed = document.getElementById('sp-btn-pediatria');
-            const btnAdu = document.getElementById('sp-btn-adultos');
-
-            if (pob === 'pediatria') {
-                btnPed?.classList.add('bg-teal-600', 'text-white', 'shadow');
-                btnPed?.classList.remove('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-                btnAdu?.classList.remove('bg-teal-600', 'text-white', 'shadow');
-                btnAdu?.classList.add('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-                document.getElementById('tam-edad').value = 10;
-            } else {
-                btnAdu?.classList.add('bg-teal-600', 'text-white', 'shadow');
-                btnAdu?.classList.remove('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-                btnPed?.classList.remove('bg-teal-600', 'text-white', 'shadow');
-                btnPed?.classList.add('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-                document.getElementById('tam-edad').value = 45;
-            }
-            calculateTamizajes();
-        }
-
-        function switchSpSubTab(sub) {
-            spSubTab = sub;
-            ['tamizaje', 'rias', 'sivigila'].forEach(s => {
-                const view = document.getElementById(`sp-view-${s}`);
-                const btn = document.getElementById(`btn-spsub-${s}`);
-                if (view) view.classList.add('hidden');
-                if (btn) {
-                    btn.classList.remove('bg-teal-600', 'text-white', 'shadow');
-                    btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                }
-            });
-
-            const targetView = document.getElementById(`sp-view-${sub}`);
-            const targetBtn = document.getElementById(`btn-spsub-${sub}`);
-            if (targetView) targetView.classList.remove('hidden');
-            if (targetBtn) {
-                targetBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                targetBtn.classList.add('bg-teal-600', 'text-white', 'shadow');
-            }
-
-            if (sub === 'tamizaje') calculateTamizajes();
-            if (sub === 'rias') filterRiasLifecycle('adultez');
-            if (sub === 'sivigila') renderSivigilaDirectory();
-        }
-
-        function calculateTamizajes() {
-            const edad = parseInt(document.getElementById('tam-edad')?.value || 35);
-            const genero = document.getElementById('tam-genero')?.value || 'F';
-            const container = document.getElementById('tamizajes-output-grid');
-            if (!container) return;
-
-            let tests = [];
-
-            if (genero === 'F') {
-                if (edad >= 25 && edad <= 29) tests.push({ name: 'Citología Cervicouterina', freq: 'Esquema 1-1-3 (Anual x 2 consecutivas, luego c/3 años)', goal: 'Detección temprana de cáncer de cuello uterino', calcId: null });
-                if (edad >= 30 && edad <= 65) tests.push({ name: 'Tamizaje ADN-VPH', freq: 'Cada 5 años si resulta negativo', goal: 'Detección de genotipos de VPH de alto riesgo', calcId: null });
-                if (edad >= 50 && edad <= 69) tests.push({ name: 'Mamografía Bilateral', freq: 'Cada 2 años', goal: 'Tamizaje de cáncer de mama', calcId: null });
-            }
-
-            if (genero === 'M') {
-                if (edad >= 50 && edad <= 75) tests.push({ name: 'PSA + Tacto Rectal', freq: 'Cada 5 años con oportunidad de decisión compartida', goal: 'Tamizaje de cáncer de próstata', calcId: null });
-            }
-
-            if (edad >= 50 && edad <= 75) {
-                tests.push({ name: 'Sangre Oculta en Materia Fecal (FIT)', freq: 'Cada 2 años (Colonoscopia si es positivo)', goal: 'Tamizaje de cáncer colorrectal', calcId: null });
-            }
-
-            if (edad >= 18) {
-                tests.push({ name: 'Perfil Lipídico / Riesgo CV (Framingham)', freq: 'Cada 5 años', goal: 'Riesgo cardiovascular y cardiometabólico', calcId: 'framingham', calcLabel: 'Abrir Framingham' });                tests.push({ name: 'Tamizaje de Diabetes (FINDRISC)', freq: 'Cada 3-5 años según riesgo', goal: 'Detección temprana de Diabetes Mellitus Tipo 2', calcId: 'findrisc', calcLabel: 'Abrir Test FINDRISC' });
-            } else {
-                tests.push({ name: 'Valoración del Crecimiento y Desarrollo', freq: 'Según esquema de control RIAS primera infancia/infancia', goal: 'Monitoreo pondero-estatural y nutricional', calcId: null });
-                tests.push({ name: 'Tamizaje de Agudeza Visual', freq: 'A los 3, 5, 7, 11, 16 años', goal: 'Detección temprana de ambliopía y vicios de refracción', calcId: null });
-            }
-
-            container.innerHTML = tests.map(t => `
-                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2 text-xs flex flex-col justify-between">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between border-b pb-2">
-                            <h4 class="font-extrabold text-slate-900 dark:text-white text-sm">${t.name}</h4>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">Res. 3280</span>
-                        </div>
-                        <p><strong class="text-teal-600 dark:text-teal-400">Frecuencia:</strong> ${t.freq}</p>
-                        <p><strong class="text-slate-500">Objetivo Clínico:</strong> ${t.goal}</p>
-                    </div>
-                    ${t.calcId ? `
-                        <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
-                            <button onclick="openCalc('${t.calcId}')" class="w-full py-1.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px] shadow transition-all flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-calculator"></i> ${t.calcLabel}
-                            </button>
-                        </div>
-                    ` : ''}
-                </div>
-            `).join('');
-        }
-
-        const riasLifecycles = {
-            primera_infancia: { 
-                title: 'Primera Infancia (0 - 5 Años)', 
-                focus: 'Escala Abreviada de Desarrollo (EAD-3), Vacunación PAI, Tamizaje de Anemia y Valoración del Crecimiento.', 
-                interventions: ['Atención en salud por medicina general o pediatría (1, 3, 6, 9, 12, 18, 24, 30, 36 meses).', 'Tamizaje de Hemoglobina a los 6 y 18 meses.', 'Aplicación de barniz de flúor desde los 1-2 años.'],
-                calculators: []
-            },
-            infancia: { 
-                title: 'Infancia (6 - 11 Años)', 
-                focus: 'Salud Escolar, Agudeza Visual, Salud Oral y Tamizaje Cardiometabólico Temprano.', 
-                interventions: ['Atención integral cada 2 años.', 'Valoración de agudeza visual a los 7 y 11 años.', 'Atención en salud oral cada año.'],
-                calculators: []
-            },
-            adolescencia: { 
-                title: 'Adolescencia (12 - 17 Años)', 
-                focus: 'Salud Sexual y Reproductiva, Tamizaje de Salud Mental (AUDIT / CRAFFT) y Anticoncepción.', 
-                interventions: ['Valoración por medicina general cada 2 años.', 'Asesoría en salud sexual y anticoncepción.', 'Vacunación VPH según esquema vigente.'],
-                calculators: []
-            },
-            juventud: { 
-                title: 'Juventud (18 - 28 Años)', 
-                focus: 'Estilo de Vida Saludable, Prevención de ITS/VIH, Tamizaje de Salud Mental y Planificación.', 
-                interventions: ['Valoración integral por medicina general cada 3 años.', 'Prueba rápida VIH / Sífilis.', 'Citología o ADN-VPH desde los 25 años.'],
-                calculators: []
-            },
-            adultez: { 
-                title: 'Adultez (29 - 59 Años)', 
-                focus: 'Riesgo Cardiovascular, Tamizaje Cáncer de Cérvix, Mama, Próstata y Colorrectal.', 
-                interventions: ['Valoración de riesgo cardiovascular cada 5 años.', 'Mamografía cada 2 años (50-69 años).', 'PSA + Tacto rectal cada 5 años (50-75 años).'],
-                calculators: [
-                    { label: 'Riesgo Diabetes (FINDRISC)', id: 'findrisc' },
-                    { label: 'Índice de Tabaquismo', id: 'tabaquismo' },
-                    { label: 'Tasa Filtración Glomerular (eTFG)', id: 'tfg' }
-                ]
-            },
-            vejez: { 
-                title: 'Vejez (60 Años o Más)', 
-                focus: 'Valoración Gerontológica Multidimensional (VGI), Capacidad Funcional y Fragilidad.', 
-                interventions: ['Atención integral en salud por medicina general cada año.', 'Valoración del riesgo de caídas y deterioro cognitivo.', 'Tamizaje poblacional ajustado a expectativa de vida.'],
-                calculators: [
-                    { label: 'Mini-Mental (MMSE)', id: 'mmse' },
-                    { label: 'Cuestionario Pfeffer (FAQ)', id: 'pfeffer' },
-                    { label: 'Riesgo CV (Framingham)', id: 'framingham' },
-                    { label: 'Tasa Filtración Glomerular (eTFG)', id: 'tfg' }
-                ]
-            }
-        };
-
-        function filterRiasLifecycle(cycle) {
-            const data = riasLifecycles[cycle];
-            const container = document.getElementById('rias-detail-card');
-            if (!data || !container) return;
-
-            document.querySelectorAll('.rias-cycle-btn').forEach(b => {
-                b.classList.remove('bg-teal-600', 'text-white', 'shadow');
-                b.classList.add('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-            });
-            if (event && event.target) {
-                event.target.classList.remove('bg-transparent', 'text-slate-600', 'dark:text-slate-300');
-                event.target.classList.add('bg-teal-600', 'text-white', 'shadow');
-            }
-
-            container.innerHTML = `
-                <div class="space-y-4">
-                    <h3 class="font-extrabold text-base text-slate-900 dark:text-white border-b pb-2">${data.title}</h3>
-                    <p class="p-3 bg-teal-50 dark:bg-teal-950/40 rounded-xl text-teal-900 dark:text-teal-200 font-semibold"><strong>Enfoque Principal:</strong> ${data.focus}</p>
-                    <div class="space-y-1">
-                        <strong class="text-slate-700 dark:text-slate-300">Intervenciones Obligatorias PyP:</strong>
-                        <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
-                            ${data.interventions.map(i => `<li>${i}</li>`).join('')}
-                        </ul>
-                    </div>
-                    ${data.calculators && data.calculators.length > 0 ? `
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
-                            <strong class="text-teal-600 dark:text-teal-400 block font-bold">Calculadoras & Escalas Aplicables en este Ciclo:</strong>
-                            <div class="flex flex-wrap items-center gap-2">
-                                ${data.calculators.map(c => `
-                                    <button onclick="openCalc('${c.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-teal-600 hover:text-white text-slate-800 dark:text-slate-200 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm">
-                                        <i class="fa-solid fa-calculator text-teal-500"></i> ${c.label}
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
-                </div>
-            `;
-        }
-
         // SEMIOLOGY CARDS RENDER (SÍNDROMES COMPLETOS & CONECTADOS)
 
         let currentSemiCat = 'all';
@@ -6510,25 +6322,24 @@ function switchTab(tabId) {
         }
 
 
-    // Agrega aquí los demás eventos, tomados del listado oficial del INS
-
-
         function renderSivigilaDirectory() {
             const container = document.getElementById('sivigila-directory-grid');
             if (!container) return;
-            const q = (document.getElementById('sivigila-search')?.value || '').toLowerCase().trim();
-            const list = sivigilaDirectory.filter(e => !q || e.name.toLowerCase().includes(q) || String(e.code).includes(q));
+            const plano = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const q = plano((document.getElementById('sivigila-search')?.value || '').trim());
+            const list = sivigilaDirectory.filter(e => !q || plano(e.name + ' ' + e.code + ' ' + (e.keys || '')).includes(q));
             container.innerHTML = list.length ? list.map(e => `
                 <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2 text-xs">
-                    <div class="flex items-center justify-between border-b pb-2">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-2">
                         <h4 class="font-bold text-slate-900 dark:text-white text-sm">${e.name}</h4>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">${e.code || 'Verificar'}</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100">${e.code}</span>
                     </div>
-                    <p><strong class="text-slate-500">Notificación:</strong> ${e.urgency || 'Verificar en protocolo INS'}</p>
-                    <p><strong class="text-slate-500">Ficha:</strong> ${e.ficha || '—'}</p>
-                    <p>${e.action || ''}</p>
+                    <p class="font-bold ${e.urgency === 'Inmediata' ? 'text-rose-700 dark:text-rose-300' : 'text-slate-700 dark:text-slate-300'}">${e.urgency === 'Inmediata' ? 'Inmediata: máximo 1 día' : 'Semanal'}</p>
+                    <p class="text-slate-600 dark:text-slate-300">Se notifica desde el caso ${e.desde}.</p>
+                    ${e.alerta ? `<p class="text-slate-600 dark:text-slate-300"><strong>Alerta automática del INS:</strong> ${e.alerta}</p>` : ''}
+                    ${e.action ? `<p class="text-slate-600 dark:text-slate-300">${e.action}</p>` : ''}
                 </div>`).join('')
-                : '<p class="text-xs text-slate-400 col-span-full">No hay eventos que coincidan.</p>';
+                : '<p class="text-xs text-slate-500 dark:text-slate-400 col-span-full">No hay eventos que coincidan.</p>';
         }
 
         /* =====================================================================   
@@ -6846,7 +6657,7 @@ function gsBuildIndex() {
     // SIVIGILA
     sivigilaDirectory.filter(e => e.name).forEach(e => add({
         g: 'sp', title: 'SIVIGILA: ' + e.name, sub: 'Evento de notificación obligatoria', keys: String(e.code || '') + ' sivigila notificacion',
-        body: [e.urgency, e.ficha, e.action].join(' '),
+        body: [e.urgency, e.keys, e.action].join(' '),
         go: () => {
             switchTab('sivigila'); switchSpSubTab('sivigila');
             const i = document.getElementById('sivigila-search'); if (i) i.value = e.name;
@@ -6854,28 +6665,18 @@ function gsBuildIndex() {
         }
     }));
 
-    // Rutas RIAS
-    Object.entries(riasLifecycles).forEach(([key, r]) => add({
-        g: 'sp', title: 'RIAS: ' + r.title, sub: r.focus, keys: 'rias ruta ciclo de vida resolucion 3280', body: r.interventions.join(' '),
-        go: () => {
-            switchTab('sivigila'); switchSpSubTab('rias');
-            setTimeout(() => {
-                filterRiasLifecycle(key);
-                document.querySelectorAll('.rias-cycle-btn').forEach(b => {
-                    const on = (b.getAttribute('onclick') || '').includes("'" + key + "'");
-                    b.classList.toggle('bg-teal-600', on); b.classList.toggle('text-white', on); b.classList.toggle('shadow', on);
-                    b.classList.toggle('bg-transparent', !on);
-                });
-                gsScroll('rias-detail-card');
-            }, 0);
-        }
-    }));
+    // Rutas de la Resolución 3280
+    [['rias', riasLifecycles, 'RIAS: '], ['materna', SP_MATERNA, 'Ruta materna: '], ['resultados', SP_RESULTADOS, 'Qué hacer con el resultado: ']].forEach(([sub, datos, pre]) =>
+        Object.entries(datos).forEach(([key, r]) => add({
+            g: 'sp', title: pre + r.title, sub: r.focus, keys: 'rias ruta resolucion 3280 ' + (sub === 'rias' ? 'ciclo curso de vida' : sub === 'materna' ? 'materno perinatal' : 'tamizaje cancer'), body: spTexto(r),
+            go: () => { switchTab('sivigila'); spAbrir(sub, key); }
+        })));
 
-    // Tamizaje preventivo (módulo)
+    // Atenciones por edad (módulo)
     add({
-        g: 'sp', title: 'Tamizaje preventivo por edad y sexo (Res. 3280)', sub: 'Citología, ADN-VPH, mamografía, PSA, FIT, perfil lipídico',
-        keys: 'tamizaje citologia adn vph mamografia psa colon prostata cuello uterino cancer',
-        body: 'frecuencia objetivo clínico edad genero',
+        g: 'sp', title: 'Qué le toca hoy por edad y sexo (Res. 3280)', sub: 'Consulta, detección temprana y protección específica',
+        keys: 'tamizaje citologia adn vph mamografia psa sangre oculta colon prostata cuello uterino mama cancer desparasitacion micronutrientes hemoglobina',
+        body: 'edad meses años promocion y mantenimiento de la salud',
         go: () => { switchTab('sivigila'); switchSpSubTab('tamizaje'); gsScroll('sp-view-tamizaje'); }
     });
 
