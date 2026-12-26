@@ -6565,6 +6565,13 @@ function gsBuildIndex() {
             go: () => { switchTab('sivigila'); spAbrir(sub, key); }
         })));
 
+    // Simulador 3D
+    add({
+        g: 'gen', title: 'Simulador 3D: tubo de tórax', sub: 'Estudio: neumotórax a tensión, descompresión con aguja y sello de agua',
+        keys: 'simulador simulacion 3d tubo de torax toracostomia sonda a torax neumotorax a tension descompresion con aguja', body: 'triangulo de seguridad sello de agua practica procedimiento trauma',
+        go: () => { switchTab('estudio'); simuladorAbrir(); }
+    });
+
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({
         g: 'gen', title: (sub === 'ginecologia' ? 'Ginecología: ' : 'Obstetricia: ') + f.t, sub: f.l[0], keys: 'obstetricia ginecologia gestante embarazo ' + sub, body: f.l.join(' '),
