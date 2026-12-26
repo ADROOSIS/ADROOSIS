@@ -6116,161 +6116,6 @@ function renderVademecum() {
             }
         }
 
-        function switchObsSubTab(subTab) {
-            const views = ['calc', 'preeclampsia', 'hemorragia', 'parto', 'prenatal', 'ginecologia'];
-            views.forEach(v => {
-                const viewEl = document.getElementById(`obs-view-${v}`);
-                if (viewEl) viewEl.classList.add('hidden');
-                const btnEl = document.getElementById(`btn-obssub-${v}`);
-                if (btnEl) {
-                    btnEl.classList.remove('bg-rose-600', 'text-white', 'shadow');
-                    btnEl.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                }
-            });
-            const targetView = document.getElementById(`obs-view-${subTab}`);
-            if (targetView) targetView.classList.remove('hidden');
-            const targetBtn = document.getElementById(`btn-obssub-${subTab}`);
-            if (targetBtn) {
-                targetBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
-                targetBtn.classList.add('bg-rose-600', 'text-white', 'shadow');
-            }
-        }
-
-        function calcEdadGestacional() {
-            const g = id => document.getElementById(id);
-            const fum = g('obs-fum')?.value;
-            const eco = parseFloat(g('obs-eco')?.value || 0);
-            const res = g('obs-eg-res');
-            if (!res) return;
-            if (!fum) { res.innerHTML = '<div class="font-bold text-amber-600">Ingresa la FUM.</div>'; res.classList.remove('hidden'); return; }
-            const fumDate = new Date(fum);
-            const hoy = new Date();
-            const diffMs = hoy - fumDate;
-            const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-            const sem = Math.floor(diffDias / 7);
-            const dias = diffDias % 7;
-            const fpp = new Date(fumDate);
-            fpp.setDate(fpp.getDate() + 280);
-            let txt = `<div class="font-bold text-slate-800 dark:text-slate-200">EG: ${sem} semanas + ${dias} días</div>`;
-            txt += `<div class="text-[10px] text-slate-500 mt-1">FPP (Naegele): ${fpp.toLocaleDateString('es-CO')}</div>`;
-            if (eco > 0) txt += `<div class="text-[10px] text-slate-500">Ecografía: ${eco} semanas. Discrepancia: ${Math.abs(eco - sem)} semanas.</div>`;
-            res.innerHTML = txt;
-            res.classList.remove('hidden');
-        }
-
-        function calcBishop() {
-            const g = id => document.getElementById(id);
-            const dil = parseInt(g('bishop-dil')?.value || 0);
-            const bor = parseInt(g('bishop-bor')?.value || 0);
-            const cons = parseInt(g('bishop-cons')?.value || 0);
-            const pos = parseInt(g('bishop-pos')?.value || 0);
-            const alt = parseInt(g('bishop-alt')?.value || 0);
-            const total = dil + bor + cons + pos + alt;
-            const res = g('bishop-res');
-            if (!res) return;
-            let interp = '';
-            if (total >= 8) interp = 'Cuello favorable (≥ 8) — inducción probablemente exitosa';
-            else interp = 'Cuello no favorable (< 8) — considerar maduración cervical';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Bishop: ${total}/13 — ${interp}</div>`;
-            res.classList.remove('hidden');
-        }
-
-        function calcIndiceChoque() {
-            const g = id => document.getElementById(id);
-            const fc = parseFloat(g('ic-fc')?.value || 0);
-            const pas = parseFloat(g('ic-pas')?.value || 0);
-            const res = g('ic-res');
-            if (!res) return;
-            if (!fc || !pas) { res.innerHTML = '<div class="font-bold text-amber-600">Completa todos los campos.</div>'; res.classList.remove('hidden'); return; }
-            const ic = fc / pas;
-            let interp = '', clasif = '';
-            if (ic > 1.0) { interp = 'Choque severo (> 1.0)'; clasif = 'Shock hipovolémico o cardiogénico probable. Reanimación agresiva.'; }
-            else if (ic > 0.9) { interp = 'Choque (> 0.9)'; clasif = 'Shock en curso. Evaluar causa (hipovolémico, cardiogénico, séptico, obstructivo).'; }
-            else if (ic > 0.7) { interp = 'Riesgo elevado (0.7-0.9)'; clasif = 'Riesgo de deterioro. Monitorizar de cerca.'; }
-            else { interp = 'Normal (0.5-0.7)'; clasif = 'Sin signos de choque.'; }
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Índice de choque: ${ic.toFixed(2)} — ${interp}</div><div class="text-[10px] text-slate-500 mt-1">${clasif}</div>`;
-            res.classList.remove('hidden');
-        }
-
-        function calcMEOWS() {
-            const g = id => document.getElementById(id);
-            const ids = ['meows-fc','meows-fr','meows-pas','meows-pad','meows-t','meows-spo2','meows-avpu','meows-dolor'];
-            const vals = ids.map(id => (g(id)?.value || 'g'));
-            const rojos = vals.filter(v => v === 'r').length;
-            const amarillos = vals.filter(v => v === 'y').length;
-            const res = g('meows-res');
-            if (!res) return;
-            let interp = '', accion = '';
-            if (rojos >= 1 || amarillos >= 2) {
-                interp = `MEOWS DISPARADO (${rojos} rojo/s, ${amarillos} amarillo/s)`;
-                accion = 'Revisión médica obstétrica urgente y escalar según el plan local (valorar UCI).';
-            } else if (amarillos === 1) {
-                interp = 'MEOWS: 1 parámetro amarillo (no dispara)';
-                accion = 'Repetir observaciones pronto y avisar a enfermería/matrona si persiste.';
-            } else {
-                interp = 'MEOWS sin disparadores';
-                accion = 'Continuar monitorización según la frecuencia establecida.';
-            }
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">${interp}</div><div class="text-[10px] text-slate-500 mt-1">${accion}</div>`;
-            res.classList.remove('hidden');
-        }
-
-        function calcAlturaUterina() {
-            const g = id => document.getElementById(id);
-            const sem = parseFloat(g('au-sem')?.value || 0);
-            const cm = parseFloat(g('au-cm')?.value || 0);
-            const res = g('au-res');
-            if (!res) return;
-            if (!sem || !cm) { res.innerHTML = '<div class="font-bold text-amber-600">Completa todos los campos.</div>'; res.classList.remove('hidden'); return; }
-            // Johnson curve: AU (cm) = (semanas - 12) × 0.85 for ≥ 20 weeks
-            let johnson = 0;
-            if (sem >= 20) johnson = (sem - 12) * 0.85;
-            // McDonald rule: AU = semanas × 0.7 for 20-31 weeks, (semanas - 11) × 0.9 for ≥ 32 weeks
-            let mcdonald = 0;
-            if (sem >= 20 && sem <= 31) mcdonald = sem * 0.7;
-            else if (sem >= 32) mcdonald = (sem - 11) * 0.9;
-            const diff = Math.abs(cm - sem);
-            let interp = '';
-            if (diff <= 2) interp = 'Normal (± 2 cm)';
-            else if (cm < sem - 2) interp = 'Altura uterina baja — evaluar (RCIU, oligohidramnios)';
-            else interp = 'Altura uterina alta — evaluar (polihidramnios, macrosomía, embarazo múltiple)';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">AU: ${cm} cm vs esperado ${sem} cm — ${interp}</div><div class="text-[10px] text-slate-500 mt-1">Johnson: ${johnson.toFixed(1)} cm. McDonald: ${mcdonald.toFixed(1)} cm. Fórmula simple: semanas ± 2 cm.</div>`;
-            res.classList.remove('hidden');
-        }
-
-        function calcMgSO4() {
-            const g = id => document.getElementById(id);
-            const conc = parseFloat(g('mg-conc')?.value || 0);
-            const dosis = parseFloat(g('mg-dosis')?.value || 0);
-            const res = g('mg-res');
-            if (!res) return;
-            if (!conc || !dosis) { res.innerHTML = '<div class="font-bold text-amber-600">Completa todos los campos.</div>'; res.classList.remove('hidden'); return; }
-            const mlh = (dosis / conc) * 100;
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Goteo: ${mlh.toFixed(1)} mL/h</div><div class="text-[10px] text-slate-500 mt-1">Fórmula: (dosis g/h ÷ concentración g/100mL) × 100. Monitorear reflejo patelar, FR y diuresis.</div>`;
-            res.classList.remove('hidden');
-        }
-
-        function calcPerdidaSangre() {
-            const g = id => document.getElementById(id);
-            const peso = parseFloat(g('sang-peso')?.value || 0);
-            const hbBasal = parseFloat(g('sang-hb-basal')?.value || 0);
-            const hbActual = parseFloat(g('sang-hb-actual')?.value || 0);
-            const embarazada = g('sang-embarazada')?.checked;
-            const res = g('sang-res');
-            if (!res) return;
-            if (!peso || !hbBasal || !hbActual) { res.innerHTML = '<div class="font-bold text-amber-600">Completa todos los campos.</div>'; res.classList.remove('hidden'); return; }
-            const mlKg = embarazada ? 82.5 : 70;
-            const volSangre = peso * mlKg;
-            const perdida = volSangre * (hbBasal - hbActual) / hbBasal;
-            let interp = '';
-            if (perdida > 1500) interp = 'Hemorragia masiva (> 1500 mL) — activar código rojo';
-            else if (perdida > 1000) interp = 'Hemorragia mayor (1000-1500 mL) — transfundir';
-            else if (perdida > 500) interp = 'Hemorragia moderada (500-1000 mL) — observar';
-            else interp = 'Hemorragia leve (< 500 mL)';
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">Pérdida estimada: ${perdida.toFixed(0)} mL — ${interp}</div><div class="text-[10px] text-slate-500 mt-1">Volumen sanguíneo estimado: ${volSangre.toFixed(0)} mL (${mlKg} mL/kg${embarazada ? ' — embarazada' : ''}). Fórmula: VSE × (Hb basal - Hb actual) / Hb basal.</div>`;
-            res.classList.remove('hidden');
-        }
-
         // NAVIGATION & TAB SWITCHING
         /* ---------------------------------------------------------
    Utilidades de interfaz
@@ -6719,6 +6564,17 @@ function gsBuildIndex() {
             g: 'sp', title: pre + r.title, sub: r.focus, keys: 'rias ruta resolucion 3280 ' + (sub === 'rias' ? 'ciclo curso de vida' : sub === 'materna' ? 'materno perinatal' : 'tamizaje cancer'), body: spTexto(r),
             go: () => { switchTab('sivigila'); spAbrir(sub, key); }
         })));
+
+    // Obstetricia y ginecología
+    Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({
+        g: 'gen', title: (sub === 'ginecologia' ? 'Ginecología: ' : 'Obstetricia: ') + f.t, sub: f.l[0], keys: 'obstetricia ginecologia gestante embarazo ' + sub, body: f.l.join(' '),
+        go: () => obsAbrir(sub, i)
+    })));
+    add({
+        g: 'gen', title: 'Calculadoras obstétricas', sub: 'Edad gestacional, Bishop, índice de choque, MEOWS, sangrado y magnesio',
+        keys: 'edad gestacional fum fpp fecha probable de parto naegele bishop meows indice choque altura uterina sulfato de magnesio goteo perdida de sangre', body: 'ecografia embarazo',
+        go: () => switchTab('obstetricia')
+    });
 
     // Atenciones por edad (módulo)
     add({
@@ -8645,13 +8501,13 @@ const ALG_DATA = [
 },
 {
     id: 'hemorragia_posparto', titulo: 'Hemorragia posparto (código rojo)', area: 'Urgencias', pob: ['adulto'], peso: true,
-    fuente: { t: 'FIGO 2022 · Manejo de hemorragia posparto (ácido tranexámico: OMS 2017)', url: 'https://www.figo.org' },
-    revisado: '26 nov 2026',
+    fuente: { t: 'OMS, FIGO e ICM 2025 (diagnóstico y primera respuesta) y FIGO 2022', url: 'https://www.who.int/publications/i/item/9789240115637' },
+    revisado: '26 dic 2026',
     alcance: 'Reconocimiento, reanimación, uterotónicos y manejo quirúrgico.',
     kw: 'hemorragia posparto codigo rojo utero atonia oxitocina misoprostol tranexamico',
     nodos: {
         inicio: { tipo: 'q', corto: 'Reconocer hemorragia',
-            t: '¿Sangrado vaginal > 500 mL (parto vaginal) o > 1000 mL (cesárea) en las primeras 24 h?',
+            t: '¿Sangrado ≥ 500 mL, o ≥ 300 mL con signos vitales anormales (parto vaginal), o > 1000 mL (cesárea)?',
             det: ['Signos: taquicardia, hipotensión, palidez, sangrado vaginal abundante',
                   'Causas (4T): Tono (atonía), Trauma (desgarros), Tejido (retención placentaria), Trombina (coagulopatía)'],
             opts: [{ t: 'Sí: hemorragia posparto', to: 'reanimar' },
@@ -8678,7 +8534,7 @@ const ALG_DATA = [
                    { t: 'Trauma (desgarro)', to: 'trauma' }] },
         segunda_linea: { tipo: 'act', corto: 'Segunda línea',
             t: 'Uterotónicos de segunda línea',
-            det: ['Misoprostol 800-1000 mcg rectal o sublingual',
+            det: ['Misoprostol 800 mcg sublingual, dosis única, si no hay oxitocina ni metilergonovina',
                   'Metilergonovina 0.2 mg IM (evitar en HTA)',
                   'Carboprost 250 mcg IM (evitar en asma)',
                   'Ácido tranexámico: segunda dosis de 1 g IV si el sangrado sigue a los 30 min o reinicia en 24 h',
@@ -9117,13 +8973,13 @@ ALG_DATA.push(
 },
 {
     id: 'hpp', titulo: 'Hemorragia posparto (Código Rojo)', area: 'Obstetricia', pob: ['gestante'], peso: false,
-    fuente: { t: 'OMS 2017 · recomendación sobre ácido tranexámico en hemorragia posparto', url: 'https://www.rhsupplies.org/activities-resources/publications/updated-who-recommendation-on-tranexamic-acid-for-the-treatment-of-postpartum-haemorrhage-highlights-and-key-messages-from-the-world-health-organizations-2017-global-recommendation-8842/' },
-    revisado: '1 nov 2026',
-    alcance: 'Ácido tranexámico (OMS 2017), oxitocina (bolo e infusión) y misoprostol (800 mcg) verificados. Las medidas mecánicas siguen el consenso OMS/FIGO y no se contrastaron con el texto completo.',
+    fuente: { t: 'OMS, FIGO e ICM 2025 · Hemorragia posparto, y Resolución 3280 de 2018', url: 'https://www.who.int/publications/i/item/9789240115637' },
+    revisado: '26 dic 2026',
+    alcance: 'Criterio diagnóstico (OMS, FIGO e ICM 2025), ácido tranexámico, uterotónicos y medidas mecánicas (Resolución 3280 y FIGO 2022) verificados.',
     kw: 'hemorragia posparto HPP codigo rojo atonia uterina oxitocina misoprostol acido tranexamico sangrado parto puerperio',
     nodos: {
         inicio: { tipo: 'q', corto: 'Reconocer HPP',
-            t: '¿Hay sangrado posparto excesivo (> 500 mL en parto vaginal) o con signos de inestabilidad?',
+            t: '¿Sangrado posparto ≥ 500 mL, o ≥ 300 mL con signos vitales anormales?',
             det: ['Cuantifica el sangrado de forma objetiva (compresas pesadas, recipientes graduados)', 'Signos de inestabilidad: taquicardia, hipotensión, palidez, sudoración, alteración de conciencia'],
             opts: [{ t: 'Sí: hay hemorragia o inestabilidad', to: 'activar' }, { t: 'No: pérdida normal, sin inestabilidad', to: 'vigilar' }] },
         vigilar: { tipo: 'fin', tono: 'warn', corto: 'Vigilancia',
@@ -9154,7 +9010,7 @@ ALG_DATA.push(
                   'Metilergonovina / ergometrina: contraindicada en hipertensión o preeclampsia',
                   'Si no responde en pocos minutos: taponamiento con balón uterino (o equivalente), compresión bimanual o aórtica durante el traslado',
                   'Si persiste: cirugía (suturas compresivas, ligaduras o histerectomía) en un centro con capacidad'],
-            dosis: [fx('Misoprostol', '800 mcg sublingual (o rectal), dosis única', 'Si no hay oxitocina o no responde (fuentes secundarias: protocolo CMT y resumen perinatal).')],
+            dosis: [fx('Misoprostol', '800 mcg sublingual, dosis única', 'Si no hay oxitocina o no responde (Resolución 3280).'), fx('Metilergonovina', '0,2 mg IM', 'Puedes repetirla a los 20 minutos. No en hipertensión (Resolución 3280).')],
             links: [{ l: 'Ver Misoprostol', drug: 'Misoprostol' }],
             opts: [{ t: 'Sangrado controlado', to: 'ctrl' }, { t: 'Persiste el sangrado', to: 'refr' }] },
         tejido: { tipo: 'act', corto: 'Tejido retenido',

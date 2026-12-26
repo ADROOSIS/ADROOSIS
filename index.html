@@ -1078,7 +1078,7 @@
                         <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                             <i class="fa-solid fa-person-pregnant text-rose-500"></i> Obstetricia & Ginecología
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Edad gestacional, preeclampsia y sulfato de magnesio, hemorragia obstétrica, trabajo de parto, control prenatal y ginecología. Para la guardia y el rural.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Calculadoras y conducta para la guardia y el rural. El borde rojo marca lo urgente. Revisado: 26 dic 2026; confirma con la guía de tu institución.</p>
                     </div>
 
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
@@ -1104,434 +1104,193 @@
 
                     <!-- Calculadoras -->
                     <div id="obs-view-calc" class="space-y-4">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Calculadoras obstétricas</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Edad gestacional y FPP (Naegele)</strong>
+                        <div>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start text-xs text-slate-700 dark:text-slate-300">
+                                <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-xs text-slate-700 dark:text-slate-300">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Edad gestacional y fecha probable de parto</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">FUM (fecha):</label>
+                                        <div><label for="obs-fum" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Última menstruación:</label>
                                             <input id="obs-fum" type="date" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Ecografía (sem):</label>
-                                            <input id="obs-eco" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 12"></div>
+                                        <div><label for="obs-eco-fecha" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Fecha de la ecografía:</label>
+                                            <input id="obs-eco-fecha" type="date" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold"></div>
+                                        <div><label for="obs-eco" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Semanas ese día:</label>
+                                            <input id="obs-eco" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="12"></div>
+                                        <div><label for="obs-eco-dias" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Días ese día:</label>
+                                            <input id="obs-eco-dias" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="3"></div>
                                     </div>
-                                    <button onclick="calcEdadGestacional()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular EG y FPP</button>
-                                    <div id="obs-eg-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">Redating: si discrepancia > 7 días (≤ 13+6 sem), > 10 días (14-27+6 sem), > 14 días (≥ 28 sem). Fuente: ACOG/SMFM. Revisado: 26 nov 2026. ✓ Verificado.</p>
+                                    <button onclick="calcEdadGestacional()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular edad gestacional</button>
+                                    <div id="obs-eg-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Usa la primera ecografía. Compara con la FUM y dice cuál usar: límite de 5 días hasta la semana 8+6, 7 hasta la 15+6, 10 hasta la 21+6, 14 hasta la 27+6 y 21 después. Fuente: <a href="https://pubmed.ncbi.nlm.nih.gov/28426621/" target="_blank" rel="noopener" class="underline">ACOG 700</a>.</p>
                                 </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Índice de Bishop</strong>
+                                <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Índice de Bishop</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Dilatación (cm):</label>
+                                        <div><label for="bishop-dil" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Dilatación (cm):</label>
                                             <select id="bishop-dil" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="0">0 (cerrado)</option><option value="1">1-2</option><option value="2">3-4</option><option value="3">≥ 5</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Borramiento (%):</label>
+                                        <div><label for="bishop-bor" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Borramiento (%):</label>
                                             <select id="bishop-bor" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="0">0-30%</option><option value="1">40-50%</option><option value="2">60-70%</option><option value="3">≥ 80%</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Consistencia:</label>
+                                        <div><label for="bishop-cons" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Consistencia:</label>
                                             <select id="bishop-cons" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="0">Firme</option><option value="1">Intermedia</option><option value="2">Blanda</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Posición:</label>
+                                        <div><label for="bishop-pos" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Posición:</label>
                                             <select id="bishop-pos" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="0">Posterior</option><option value="1">Intermedia</option><option value="2">Anterior</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Altura de presentación:</label>
+                                        <div><label for="bishop-alt" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Altura de presentación:</label>
                                             <select id="bishop-alt" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="0">-3 (no encajado)</option><option value="1">-2</option><option value="2">-1, 0</option><option value="3">+1, +2</option>
                                             </select></div>
                                     </div>
                                     <button onclick="calcBishop()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular Bishop</button>
-                                    <div id="bishop-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">Bishop ≥ 8: cuello favorable. < 8: no favorable (considerar maduración cervical).</p>
+                                    <div id="bishop-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">8 o más: cuello favorable. Menos de 8: considera maduración cervical.</p>
                                 </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Índice de choque (FC/PAS)</strong>
+                                <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Índice de choque (FC/PAS)</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
+                                        <div><label for="ic-fc" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">FC (lpm):</label>
                                             <input id="ic-fc" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 100"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
+                                        <div><label for="ic-pas" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">PAS (mmHg):</label>
                                             <input id="ic-pas" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 100"></div>
                                     </div>
                                     <button onclick="calcIndiceChoque()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular índice de choque</button>
-                                    <div id="ic-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">IC = FC/PAS. Normal: 0.5-0.7. > 0.9: choque. > 1.0: choque severo.</p>
+                                    <div id="ic-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Frecuencia cardíaca dividida por la presión sistólica. En obstetricia lo normal es 0,7 a 0,9. Desde 0,9, remite; desde 1,4, intervén ya. En preeclampsia puede engañar: la presión alta lo baja. Fuentes: <a href="https://doi.org/10.1371/journal.pone.0148729" target="_blank" rel="noopener" class="underline">El Ayadi 2016</a> y <a href="https://doi.org/10.1002/ijgo.14116" target="_blank" rel="noopener" class="underline">FIGO 2022</a>.</p>
                                 </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">MEOWS (Modified Early Obstetric Warning Score)</strong>
+                                <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">MEOWS (Modified Early Obstetric Warning Score)</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">FC (lpm):</label>
+                                        <div><label for="meows-fc" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">FC (lpm):</label>
                                             <select id="meows-fc" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="r">&lt; 40 (rojo)</option>
                                                 <option value="y">40-50 (amarillo)</option>
-                                                <option value="g">51-99 (normal)</option>
+                                                <option value="g" selected>51-99 (normal)</option>
                                                 <option value="y">100-120 (amarillo)</option>
                                                 <option value="r">&gt; 120 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">FR (rpm):</label>
+                                        <div><label for="meows-fr" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">FR (rpm):</label>
                                             <select id="meows-fr" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="r">&lt; 10 (rojo)</option>
-                                                <option value="g">10-20 (normal)</option>
+                                                <option value="g" selected>10-20 (normal)</option>
                                                 <option value="y">21-30 (amarillo)</option>
                                                 <option value="r">&gt; 30 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">PAS (mmHg):</label>
+                                        <div><label for="meows-pas" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">PAS (mmHg):</label>
                                             <select id="meows-pas" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="r">&lt; 90 (rojo)</option>
                                                 <option value="y">90-100 (amarillo)</option>
-                                                <option value="g">101-149 (normal)</option>
+                                                <option value="g" selected>101-149 (normal)</option>
                                                 <option value="y">150-160 (amarillo)</option>
                                                 <option value="r">&gt; 160 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">PAD (mmHg):</label>
+                                        <div><label for="meows-pad" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">PAD (mmHg):</label>
                                             <select id="meows-pad" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="g">&lt; 90 (normal)</option>
                                                 <option value="y">90-100 (amarillo)</option>
                                                 <option value="r">&gt; 100 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Temp (°C):</label>
+                                        <div><label for="meows-t" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Temp (°C):</label>
                                             <select id="meows-t" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="r">&lt; 35.0 (rojo)</option>
                                                 <option value="y">35.0-36.0 (amarillo)</option>
-                                                <option value="g">36.1-38.0 (normal)</option>
+                                                <option value="g" selected>36.1-38.0 (normal)</option>
                                                 <option value="r">&gt; 38.0 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">SpO₂ (%):</label>
+                                        <div><label for="meows-spo2" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">SpO₂ (%):</label>
                                             <select id="meows-spo2" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="g">≥ 95 (normal)</option>
                                                 <option value="r">&lt; 95 (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Conciencia:</label>
+                                        <div><label for="meows-avpu" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Conciencia:</label>
                                             <select id="meows-avpu" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="g">Alerta (normal)</option>
                                                 <option value="y">Responde a la voz (amarillo)</option>
                                                 <option value="r">Responde al dolor (rojo)</option>
                                                 <option value="r">Inconsciente / no responde (rojo)</option>
                                             </select></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Dolor (0-3):</label>
+                                        <div><label for="meows-dolor" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Dolor (0-3):</label>
                                             <select id="meows-dolor" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold">
                                                 <option value="g">0-1 (normal)</option>
                                                 <option value="y">2-3 (amarillo)</option>
                                             </select></div>
                                     </div>
                                     <button onclick="calcMEOWS()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular MEOWS</button>
-                                    <div id="meows-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">Disparador MEOWS: 1 parámetro en rojo o ≥ 2 en amarillo (Singh 2012 / CEMACH).</p>
+                                    <div id="meows-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Alerta: 1 parámetro en rojo o 2 en amarillo. Fuente: Singh 2012, propuesta por CEMACH.</p>
                                 </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Altura uterina vs semanas</strong>
+                                <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Altura uterina vs semanas</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Semanas de gestación:</label>
+                                        <div><label for="au-sem" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Semanas de gestación:</label>
                                             <input id="au-sem" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 28"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Altura uterina (cm):</label>
+                                        <div><label for="au-cm" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Altura uterina (cm):</label>
                                             <input id="au-cm" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 28"></div>
                                     </div>
                                     <button onclick="calcAlturaUterina()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Evaluar altura uterina</button>
-                                    <div id="au-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                                    <p class="text-[10px] text-slate-500 mt-1">Altura uterina (cm) ≈ semanas de gestación ± 2 cm (desde la 20ª semana). Desviación > 2 cm: evaluar.</p>
+                                    <div id="au-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Entre las semanas 24 y 38 los centímetros se parecen a las semanas, con 3 de margen. La 3280 pide ecografía si está por debajo del percentil 10 o por encima del 90.</p>
                                 </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: ACOG, guías de obstetricia; MEOWS de Singh et al. 2012 (CEMACH). Revisado: 26 nov 2026. Confirma con la guía de tu institución.</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Preeclampsia -->
                     <div id="obs-view-preeclampsia" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Preeclampsia y sulfato de magnesio</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Clasificación</strong>
-                                    <p class="mt-1 leading-relaxed">Hipertensión gestacional: PA ≥ 140/90 sin proteinuria. Preeclampsia sin criterios de severidad: PA ≥ 140/90 + proteinuria. Preeclampsia con criterios de severidad: PA ≥ 160/110, plaquetas < 100.000, creatinina > 1.1, transaminasas 2×, edema pulmonar, síntomas neurológicos/visuales. Eclampsia: convulsión. HELLP: hemólisis + enzimas hepáticas elevadas + plaquetas bajas.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Crisis hipertensiva (antihipertensivos)</strong>
-                                    <p class="mt-1 leading-relaxed">Labetalol 20 mg IV (repetir 40-80 mg c/10 min, máx 300 mg). Hidralazina 5-10 mg IV c/20 min. Nifedipina 10 mg VO. Meta: PAS 140-150, PAD 90-100 mmHg. NO usar IECA/ARA II.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Sulfato de magnesio</strong>
-                                    <p class="mt-1 leading-relaxed">Bolo: 4-6 g IV en 15-20 min. Mantenimiento: 1-2 g/h IV. Monitoreo: reflejo patelar, FR, diuresis. Toxicidad: arreflexia, FR < 12, oliguria. Antídoto: gluconato de calcio 1 g IV (10 mL al 10%). Duración posparto: 24 h. Ajuste renal: reducir dosis si CrCl < 30.</p>
-                                    <p class="text-[9px] text-emerald-600 dark:text-emerald-400 mt-1">✓ Verificado: ACOG 2023, guías de preeclampsia. Revisado: 26 nov 2026.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Criterios de finalización del embarazo</strong>
-                                    <p class="mt-1 leading-relaxed">Preeclampsia con criterios de severidad: ≥ 34 semanas → parto. < 34 semanas: estabilizar, corticoides, parto si deterioro. Eclampsia: parto después de estabilizar. HELLP: parto.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Prevención</strong>
-                                    <p class="mt-1 leading-relaxed">Aspirina 75-150 mg/día desde la semana 12-16 en mujeres de riesgo (HTA, DM, ERC, obesidad, antecedente de preeclampsia). Calcio 1.0-1.5 g/día en mujeres con bajo consumo de calcio.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Hipertensión crónica en el embarazo</strong>
-                                    <p class="mt-1 leading-relaxed">HTA previa al embarazo o < 20 semanas. Objetivo: PAS 130-140, PAD 80-90. Fármacos: labetalol, nifedipina, metildopa. Evitar IECA/ARA II. Preeclampsia sobreagregada: HTA crónica + proteinuria nueva o deterioro. Manejo: hospitalizar, sulfato de Mg, parto según gravedad.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Calculadora de goteo de sulfato de magnesio</strong>
+                        <div id="obs-fichas-preeclampsia" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
+                        <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-xs text-slate-700 dark:text-slate-300">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Goteo de sulfato de magnesio</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Concentración (g/100mL):</label>
-                                            <input id="mg-conc" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 10"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Dosis (g/h):</label>
-                                            <input id="mg-dosis" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 1"></div>
+                                        <div><label for="mg-g" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Gramos en la mezcla:</label>
+                                            <input id="mg-g" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="8"></div>
+                                        <div><label for="mg-ml" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Volumen total (mL):</label>
+                                            <input id="mg-ml" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="540"></div>
+                                        <div><label for="mg-dosis" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Dosis (g por hora):</label>
+                                            <input id="mg-dosis" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="1"></div>
                                     </div>
                                     <button onclick="calcMgSO4()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular goteo</button>
-                                    <div id="mg-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+                                    <div id="mg-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Mezcla de la 3280: 4 ampollas al 20 % (8 g en 40 mL) en 500 mL. Cuenta el volumen de las ampollas: 540 mL.</p>
                                 </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: ACOG 2023, GPC Colombia (complicaciones del embarazo). Revisado: 26 nov 2026. Verificar dosis con la guía de tu institución.</p>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Hemorragia -->
                     <div id="obs-view-hemorragia" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Hemorragia obstétrica</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60">
-                                    <strong class="text-rose-700 dark:text-rose-300">Código Rojo (hemorragia posparto)</strong>
-                                    <p class="mt-1 leading-relaxed">Activar equipo multidisciplinario. Reanimación: cristaloides, transfusión. Uterotónicos: oxitocina 10 UI IV + infusión 20-40 UI/L. Si persiste: misoprostol 800-1000 mcg rectal, metilergonovina 0.2 mg IM (NO en HTA), carboprost 250 mcg IM (NO en asma). Ácido tranexámico 1 g IV en 10 min (ventana 3 h). Masaje uterino bimanual. Balón de Bakri. Cirugía si refractario.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Las 4 T</strong>
-                                    <p class="mt-1 leading-relaxed">Tono (atonía uterina) — más común. Trauma (desgarros, hematoma). Tejido (retención placentaria). Trombina (coagulopatía).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Hemorragia del 1er trimestre</strong>
-                                    <p class="mt-1 leading-relaxed">Aborto (amenaza, incompleto, completo, retenido, séptico). Embarazo ectópico. Mola hidatiforme. Conducta: estabilizar, β-hCG, ecografía, manejo según diagnóstico.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Hemorragia del 3er trimestre</strong>
-                                    <p class="mt-1 leading-relaxed">Placenta previa: sangrado indoloro, rojo brillante. Abruptio placentae: dolor abdominal, sangrado oscuro, útero rígido. Conducta: estabilizar, parto si hay compromiso fetal/maternal.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Cálculo de pérdida sanguínea</strong>
+                        <div id="obs-fichas-hemorragia" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
+                        <div class="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm text-xs text-slate-700 dark:text-slate-300">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Medir la sangre perdida</h3>
                                     <div class="grid grid-cols-2 gap-2 mt-2">
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Peso (kg):</label>
-                                            <input id="sang-peso" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 60"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Hb basal (g/dL):</label>
-                                            <input id="sang-hb-basal" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 12"></div>
-                                        <div><label class="block font-medium text-slate-500 mb-0.5">Hb actual (g/dL):</label>
-                                            <input id="sang-hb-actual" type="number" step="0.1" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 8"></div>
+                                        <div><label for="sang-hum" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Compresas con sangre (g):</label>
+                                            <input id="sang-hum" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="650"></div>
+                                        <div><label for="sang-sec" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Las mismas, secas (g):</label>
+                                            <input id="sang-sec" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="200"></div>
+                                        <div><label for="sang-ml" class="block font-medium text-slate-500 dark:text-slate-400 mb-0.5">Sangre en bolsa o recipiente (mL):</label>
+                                            <input id="sang-ml" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="100"></div>
                                     </div>
-                                    <label class="flex items-center gap-2 cursor-pointer text-[11px]"><input type="checkbox" id="sang-embarazada" class="cn-chk"> Embarazada (volumen sanguíneo 80-85 mL/kg)</label>
+                                    <label class="flex items-center gap-2 cursor-pointer mt-2"><input type="checkbox" id="sang-signos"> Tiene un signo vital anormal, como taquicardia o hipotensión</label>
                                     <button onclick="calcPerdidaSangre()" class="w-full py-2 bg-rose-600 text-white font-bold rounded-xl mt-2">Calcular pérdida</button>
-                                    <div id="sang-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
+                                    <div id="sang-res" aria-live="polite"></div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">1 gramo equivale a 1 mL. Criterio para parto vaginal: 500 mL o más, o 300 con un signo anormal. Fuente: <a href="https://www.who.int/publications/i/item/9789240115637" target="_blank" rel="noopener" class="underline">OMS, FIGO e ICM 2025</a>.</p>
                                 </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-amber-600 dark:text-amber-400">Conducta en sitio remoto</strong>
-                                    <p class="mt-1 leading-relaxed">Estabilizar: vía aérea, O₂, líquidos IV, uterotónicos. Remitir con: historial, signos vitales, Hb, grupo/Rh, productos transfundidos, tiempo de evolución. Comunicar al receptor.</p>
-                                </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: FIGO 2022, estrategia Código Rojo MinSalud. Revisado: 26 nov 2026. Verificar con la guía de tu institución.</p>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Parto -->
                     <div id="obs-view-parto" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Trabajo de parto y parto</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Fases del trabajo de parto</strong>
-                                    <p class="mt-1 leading-relaxed">Latente: hasta 5 cm, sin una duración estándar. Activa: 5-10 cm (OMS; ACOG la cuenta desde 6 cm); no suele pasar de 12 h en el primer parto ni de 10 h en los siguientes. Expulsivo: 10 cm a nacimiento; suele completarse en 3 h en el primer parto y en 2 h en los siguientes. Alumbramiento: nacimiento a expulsión de placenta.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Progreso del parto (guía de la OMS, 2020)</strong>
-                                    <p class="mt-1 leading-relaxed">Alerta si la dilatación no cambia:<br>En 5 cm: <strong>6 horas</strong> o más<br>En 6 cm: <strong>5 horas</strong> o más<br>En 7 cm: <strong>3 horas</strong> o más<br>En 8 cm: <strong>2,5 horas</strong> o más<br>En 9 cm: <strong>2 horas</strong> o más</p><p class="mt-1 leading-relaxed">Reemplaza la línea de 1 cm/h del partograma anterior, que no identifica bien a las mujeres en riesgo. Alerta no es cesárea: revisa contracciones, posición fetal, pelvis y vejiga, y corrige o remite. Actúa antes si hay alteración del bienestar fetal, descenso detenido o signos de infección.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Atención del parto vaginal (paso a paso)</strong>
-                                    <p class="mt-1 leading-relaxed">1. Preparar campo estéril. 2. Recibir la cabeza (controlar la velocidad). 3. Verificar circular de cordón. 4. Nacimiento de hombros (tracción suave). 5. Secar, abrigar y estimular al RN sobre la madre. No aspirar de rutina: solo si hay obstrucción o no respira bien. 6. Clampar y cortar el cordón después de 60 segundos (1-3 min); antes si necesita reanimación. 7. Alumbramiento (tracción controlada del cordón + masaje uterino).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Episiotomía</strong>
-                                    <p class="mt-1 leading-relaxed">Indicaciones: parto instrumental, distocia de hombros, sufrimiento fetal agudo, periné rígido. Tipos: mediolateral (más común), mediana. Reparación: anestesia local, sutura por planos (mucosa vaginal, músculo, piel). Evitar episiotomía rutinaria.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Manejo del cordón umbilical</strong>
-                                    <p class="mt-1 leading-relaxed">Clampar a los 1-3 min (pinzamiento tardío). Cortar entre las pinzas. Verificar 2 arterias y 1 vena. Cuidado del cordón: limpio y seco en contextos de baja mortalidad neonatal; clorhexidina al 4-7,1% una vez al día por 7 días solo en contextos de alta mortalidad neonatal (≥ 30/1000 nacidos vivos) o para reemplazar sustancias tradicionales nocivas (OMS). Signos de infección: ombligo rojo, mal olor, secreción.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Lactancia materna en el puerperio</strong>
-                                    <p class="mt-1 leading-relaxed">Inicio en la primera hora (contacto piel a piel). Lactancia exclusiva 6 meses. Frecuencia: a demanda (8-12 veces/día). Signos de buena succión: deglución audible, satisfacción post-toma, ganancia de peso. Problemas: ingurgitación, grietas, mastitis.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-rose-600 dark:text-rose-400">Distocia de hombros</strong>
-                                    <p class="mt-1 leading-relaxed">Maniobras en orden: McRoberts (flexión de muslos), presión suprapúbica, Rubin II (rotación interna), Wood's screw, entrega del brazo posterior, maniobra de Zavanelli (reintroducción cefálica). Activar código de emergencia.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Ruptura prematura de membranas (RPM)</strong>
-                                    <p class="mt-1 leading-relaxed">RPM a término: inducir parto. RPM pretérmino (PPROM): corticoides (betametasona 12 mg IM × 2 dosis, 24 h aparte), antibióticos (ampicilina + eritromicina), neuroprotección (sulfato de Mg si < 32 sem), vigilancia.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Parto pretérmino</strong>
-                                    <p class="mt-1 leading-relaxed">Corticoides: betametasona 12 mg IM × 2 dosis (24 h aparte) entre 24-34 semanas. Tocolisis: nifedipina 10-20 mg VO c/20-30 min (máx 3 dosis), luego 10-20 mg c/4-8 h hasta 48 h. Puede usarse junto con corticoides; precaución con dosis altas sostenidas y en RPM por riesgo de edema pulmonar. Evitar combinar con otros tocolíticos o sulfato de Mg por hipotensión. Neuroprotección: sulfato de Mg 4-6 g IV bolo + 1-2 g/h si < 32 semanas.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Puerperio inmediato</strong>
-                                    <p class="mt-1 leading-relaxed">Signos de alarma: sangrado > 500 mL, hipotensión, taquicardia, fiebre > 38°C, dolor abdominal intenso, cefalea, alteración visual. Revisar canal de parto, fondo uterino, loquios.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Atención inicial del recién nacido</strong>
-                                    <p class="mt-1 leading-relaxed">Secar, estimular, aspirar si es necesario. APGAR 1 y 5 min. Contacto piel a piel. Profilaxis: vitamina K 1 mg IM, eritromicina oftálmica, BCG + HepB. Ver módulo de Pediatría.</p>
-                                </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: OMS, guías de atención del parto y Guía de cuidados durante el trabajo de parto (2020). AHA/AAP 2025 (aspiración y cordón). Progreso y atención del parto revisados: 21 dic 2026; el resto: 26 nov 2026. Verificar con la guía de tu institución.</p>
-                            </div>
-                        </div>
+                        <div id="obs-fichas-parto" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
                     </div>
 
                     <!-- Control prenatal -->
                     <div id="obs-view-prenatal" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Control prenatal</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Cronograma (Res. 3280/2018)</strong>
-                                    <p class="mt-1 leading-relaxed">Res. 3280/2018: en gestación de curso normal se programan mínimo 10 controles en nulípara y mínimo 7 en multípara. Periodicidad mensual hasta la semana 36 y luego cada 15 días hasta la semana 40. Captación temprana ideal antes de la semana 10.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Paraclínicos</strong>
-                                    <p class="mt-1 leading-relaxed">Primera consulta: hemograma, hemoclasificación, glucemia, urocultivo, VIH, treponémica rápida, hepatitis B, toxoplasma IgG e IgM, y rubéola si no está vacunada. Ecografía entre 10+6 y 13+6 semanas, y de detalle entre 18 y 23+6. PTOG con 75 g entre 24 y 28. Hemograma a las 28. Cultivo para estreptococo del grupo B entre 35 y 37. VIH y treponémica se repiten en cada trimestre; IgM de toxoplasma, cada mes si es seronegativa.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Suplementos</strong>
-                                    <p class="mt-1 leading-relaxed">Ácido fólico: 0,4 mg al día hasta la semana 12; 4 mg si hay alto riesgo de defecto del tubo neural. Hierro: de rutina, salvo hemoglobina mayor de 14 g/dL. Calcio: 1.200 mg al día desde la semana 14. ASA 75 a 100 mg al día desde la semana 12 si hay riesgo de preeclampsia.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Vacunas de la gestante</strong>
-                                    <p class="mt-1 leading-relaxed">Influenza (1 dosis), Tdap (1 dosis en cada embarazo, semanas 27-36), VSR (semanas 28-36, temporada), COVID-19 (según esquema vigente). Ver módulo de Pediatría/PAI.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Signos de alarma por trimestre</strong>
-                                    <p class="mt-1 leading-relaxed">1er: sangrado, dolor abdominal, vómito persistente, fiebre. 2do: disminución de movimientos fetales, sangrado, dolor. 3er: cefalea, alteración visual, epigastralgia, edema, sangrado, contracciones, pérdida de líquido.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Clasificación de riesgo</strong>
-                                    <p class="mt-1 leading-relaxed">Bajo riesgo: embarazo normal, sin comorbilidades. Alto riesgo: HTA, DM, ERC, obesidad, edad < 15 o > 35, antecedente de preeclampsia, embarazo múltiple. Criterios de remisión a mayor nivel.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Sífilis gestacional</strong>
-                                    <p class="mt-1 leading-relaxed">Tamizaje con prueba treponémica rápida en cada trimestre y en el parto; si es positiva, VDRL o RPR en diluciones. Sin alergia a la penicilina, aplicar penicilina benzatínica 2.400.000 UI IM al conocer el resultado. Seguimiento serológico. Notificar a SIVIGILA.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Diabetes gestacional</strong>
-                                    <p class="mt-1 leading-relaxed">Tamizaje: PTOG 75 g (24-28 semanas). Criterios diagnósticos: ayunas ≥ 92, 1h ≥ 180, 2h ≥ 153 mg/dL. Manejo: dieta, ejercicio, insulina si no control.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">VIH en gestante</strong>
-                                    <p class="mt-1 leading-relaxed">Tamizaje con prueba rápida en cada trimestre y en el parto. Profilaxis: TARV (triple terapia). Vía del parto: vaginal si carga viral < 1000 copias/mL, cesárea si ≥ 1000. Profilaxis al RN: AZT 4-6 semanas.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Contracepción postparto</strong>
-                                    <p class="mt-1 leading-relaxed">LAM (lactancia): eficacia 98% si lactancia exclusiva, amenorrea, < 6 meses. POP: desde el parto. DIU: tras el alumbramiento o en las primeras 48 horas; si no, después de 4-6 semanas. Implante: desde el parto. Esterilización: en el posparto inmediato o diferida.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Infecciones en el embarazo</strong>
-                                    <p class="mt-1 leading-relaxed">ITU: amoxicilina, cefalexina, nitrofurantoína (evitar en 3er trimestre). Corioamnionitis: ampicilina + gentamicina + metronidazol. Sepsis: amplio espectro. TORCH: toxoplasma, rubéola, CMV, herpes, sífilis, VIH, hepatitis B.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Anemia en el embarazo</strong>
-                                    <p class="mt-1 leading-relaxed">Hb < 11 g/dL (1er/3er trimestre) o < 10.5 (2do trimestre). Suplementación: hierro 60-120 mg/día + ácido fólico 400 mcg/día. Si Hb < 7: transfusión. Evaluar causa (ferropénica, megaloblástica, hemolítica).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tromboprofilaxis en el embarazo</strong>
-                                    <p class="mt-1 leading-relaxed">HBPM (enoxaparina) en mujeres de alto riesgo: antecedente de TEV, trombofilia, inmovilización prolongada, obesidad mórbida. Dosis: 40 mg SC/día (profilaxis) o 1 mg/kg c/12h (tratamiento). Suspender 12-24 h antes del parto.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Embarazo múltiple</strong>
-                                    <p class="mt-1 leading-relaxed">Mayor riesgo de preeclampsia, parto pretérmino, hemorragia. Seguimiento más estrecho. Parto: vaginal si gemelo 1 cefálico, cesárea si gemelo 1 no cefálico o si hay complicaciones.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Embarazo en adolescentes</strong>
-                                    <p class="mt-1 leading-relaxed">Mayor riesgo de preeclampsia, anemia, parto pretérmino, bajo peso al nacer. Control prenatal más frecuente. Soporte psicosocial. Planificación familiar postparto.</p>
-                                </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: Res. 3280/2018, GPC Colombia, guías de control prenatal. Revisado: 26 nov 2026. Verificar con la guía de tu institución.</p>
-                            </div>
-                        </div>
+                        <div id="obs-fichas-prenatal" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
                     </div>
 
                     <!-- Ginecología -->
                     <div id="obs-view-ginecologia" class="space-y-4 hidden">
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-                            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Ginecología</h3>
-                            <div class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Planificación familiar</strong>
-                                    <p class="mt-1 leading-relaxed">Métodos: ACO (combinados), POP (solo progestágeno), DIU (cobre/levonorgestrel), implante, inyectable, condón, esterilización. Criterios de elegibilidad OMS (MEC). Anticoncepción de emergencia: levonorgestrel 1.5 mg dosis única (≤ 72 h) o acetato de ulipristal 30 mg (≤ 120 h). Posparto: LAM (lactancia), POP, DIU (después de 4-6 semanas).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Sangrado uterino anormal (PALM-COEIN)</strong>
-                                    <p class="mt-1 leading-relaxed">PALM: Polipos, Adenomiosis, Leiomiomas, Malignidad. COEIN: Coagulopatía, Ovulatorio, Endometrial, Iatrogénico, No clasificado. Aproximación: historia, examen, ecografía, biopsia endometrial.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Flujo vaginal e ITS (manejo sindrómico)</strong>
-                                    <p class="mt-1 leading-relaxed">Vaginosis bacteriana: metronidazol 500 mg c/12h × 7 d. Candidiasis: fluconazol 150 mg dosis única. Tricomoniasis: metronidazol 2 g dosis única. Gonorrea: ceftriaxona 500 mg IM + azitromicina 1 g VO. Clamidia: doxiciclina 100 mg c/12h × 7 d. Notificar a SIVIGILA.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje de cáncer de cuello uterino</strong>
-                                    <p class="mt-1 leading-relaxed">OMS 2026: cribado con prueba de alta sensibilidad cada 5-10 años a partir de los 30 años (25 años si VIH). Colombia (Res. 3280/2018): citología de 25 a 29 años, esquema 1-3-3; ADN-VPH de 30 a 65 años, esquema 1-5-5, con citología solo si el VPH es positivo. La OMS promueve al menos 2 pruebas en la vida (antes de los 35 y antes de los 45). Tratamiento de lesiones precancerosas: ablación térmica, crioterapia, LEEP/LLETZ, conización.</p>
-                                    <p class="text-[9px] text-emerald-600 dark:text-emerald-400 mt-1">✓ Verificado: OMS 2026, Res. 3280/2018. Revisado: 26 nov 2026.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Tamizaje de cáncer de mama</strong>
-                                    <p class="mt-1 leading-relaxed">Mamografía cada 2 años de 50 a 69 años y examen clínico anual desde los 40, según la Res. 3280/2018. El autoexamen no reemplaza a ninguno de los dos. La OMS recomienda mamografía cada 2 años (50-69 años) en países con recursos suficientes.</p>
-                                    <p class="text-[9px] text-emerald-600 dark:text-emerald-400 mt-1">✓ Verificado: Res. 3280/2018, OMS 2026. Revisado: 26 nov 2026.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-rose-400">Violencia sexual</strong>
-                                    <p class="mt-1 leading-relaxed">Atención inicial: profilaxis ITS/VIH (TARV 28 días), anticoncepción de emergencia (levonorgestrel 1.5 mg dosis única ≤ 72 h o acetato de ulipristal 30 mg ≤ 120 h), hepatitis B (vacuna + inmunoglobulina). Ruta legal y notificación (Res. 459/2012 y normas posteriores). Certificado médico legal. Acompañamiento psicosocial.</p>
-                                    <p class="text-[9px] text-emerald-600 dark:text-emerald-400 mt-1">✓ Verificado: Res. 459/2012, guías de atención a víctimas de violencia sexual. Revisado: 26 nov 2026.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">IVE (interrupción voluntaria del embarazo)</strong>
-                                    <p class="mt-1 leading-relaxed">Sentencia C-055 de 2022: hasta la semana 24 basta la decisión de la mujer; después, solo por violación o incesto, malformación incompatible con la vida o riesgo para la vida o salud. La Res. 1575 de 2026 fija máximo 5 días calendario entre la solicitud y el procedimiento. Ruta completa en Salud pública, Ruta materna.</p>
-                                    <p class="text-[9px] text-emerald-600 dark:text-emerald-400 mt-1">✓ Verificado: Sentencia C-055/2022, Res. 1575/2026. Revisado: 26 dic 2026.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Examen ginecológico</strong>
-                                    <p class="mt-1 leading-relaxed">Inspección: genitales externos, vello púbico (Tanner), lesiones. Especuloscopia: cuello uterino (color, forma, lesiones, secreción), vagina. Tacto vaginal: tamaño y posición uterina, anexos, fondo de saco, dolor. Tacto rectal si es necesario.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Papanicolau / citología cervicouterina</strong>
-                                    <p class="mt-1 leading-relaxed">Tamizaje: de 25 a 29 años, esquema 1-3-3, según la Res. 3280/2018; de 30 a 65 años la prueba principal es ADN-VPH. Técnica: espátula de Ayre + cepillo endocervical. Fijación inmediata. Clasificación Bethesda. Si ASC-US/LSIL: repetir en 1 año o colposcopía. Si HSIL: colposcopía + biopsia.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Colposcopía</strong>
-                                    <p class="mt-1 leading-relaxed">Indicaciones: citología anormal (ASC-US/LSIL persistente, HSIL, AGC), sangrado postcoital, lesión visible. Técnica: ácido acético 3-5%, solución de Lugol. Evaluar: zona de transformación, lesiones acetoblancas, vasos atípicos, mosaico, puntuado. Biopsia dirigida.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">LEEP / conización</strong>
-                                    <p class="mt-1 leading-relaxed">Indicaciones: HSIL, CIN 2-3, adenocarcinoma in situ, discrepancia citología/colposcopía. Técnica: asa electroquirúrgica (LEEP) o bisturí (conización). Complicaciones: sangrado, estenosis cervical, parto pretérmino (riesgo aumentado). Seguimiento: citología + VPH a los 6-12 meses.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Menopausia</strong>
-                                    <p class="mt-1 leading-relaxed">Criterios: amenorrea ≥ 12 meses. Síntomas: sofocos, sudoración nocturna, sequedad vaginal, cambios de humor, insomnio. Manejo: terapia hormonal (estrógeno ± progestágeno) si no hay contraindicación. Alternativas: ISRS, gabapentina, clonidina. Riesgos: TVP, ACV, cáncer de mama (con estrógeno + progestágeno).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Endometriosis</strong>
-                                    <p class="mt-1 leading-relaxed">Dolor pélvico crónico, dismenorrea, dispareunia, infertilidad. Diagnóstico: clínico + ecografía/transvaginal. Tratamiento: AINE, anticonceptivos hormonales, agonistas GnRH, cirugía (laparoscopia) si refractario. Estadio I-IV (ASRM).</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">SOP (síndrome de ovario poliquístico)</strong>
-                                    <p class="mt-1 leading-relaxed">Criterios de Rotterdam (2 de 3): oligo/anovulación, hiperandrogenismo (clínico o bioquímico), ovarios poliquísticos en ecografía. Manejo: pérdida de peso, metformina, anticonceptivos orales, letrozol para inducción de ovulación.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Miomas uterinos</strong>
-                                    <p class="mt-1 leading-relaxed">Leiomiomas: sangrado uterino anormal, dolor pélvico, infertilidad. Diagnóstico: ecografía. Manejo: observación (si asintomático), AINE, ácido tranexámico, agonistas GnRH (preoperatorio), miomectomía, histerectomía si refractario.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Incontinencia urinaria</strong>
-                                    <p class="mt-1 leading-relaxed">Tipos: esfuerzo (pérdida con tos/estornudo), urgencia (deseo imperioso), mixta, por rebosamiento. Manejo: ejercicios de Kegel, fisioterapia de piso pélvico, anticolinérgicos (oxibutinina), cirugía (sling) si refractario.</p>
-                                </div>
-                                <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                                    <strong class="text-teal-600 dark:text-teal-400">Prolapso genital</strong>
-                                    <p class="mt-1 leading-relaxed">Descenso de órganos pélvicos (cistocele, rectocele, histerocele). Clasificación: POP-Q (estadio 0-4). Manejo: ejercicios de Kegel, pesario, cirugía (colporrafia, histeropexia) si sintomático.</p>
-                                </div>
-                                <p class="text-[10px] text-slate-500 leading-relaxed">Fuente: GPC Colombia, OMS, ACOG, FIGO. Revisado: 26 nov 2026. Verificar con la guía de tu institución.</p>
-                            </div>
-                        </div>
-
+                        <div id="obs-fichas-ginecologia" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"></div>
                     </div>
 
                     <!-- Enlaces cruzados -->
@@ -1558,7 +1317,7 @@
                             <button onclick="switchTab('algoritmos'); algOpen('preeclampsia')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-teal-100 dark:hover:bg-teal-900/40 transition-all flex items-center gap-1.5">
                                 <i class="fa-solid fa-diagram-project text-teal-600"></i> Algoritmo: Preeclampsia / Eclampsia
                             </button>
-                            <button onclick="switchTab('algoritmos'); algOpen('hemorragia_posparto')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-teal-100 dark:hover:bg-teal-900/40 transition-all flex items-center gap-1.5">
+                            <button onclick="switchTab('algoritmos'); algOpen('hpp')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-teal-100 dark:hover:bg-teal-900/40 transition-all flex items-center gap-1.5">
                                 <i class="fa-solid fa-diagram-project text-teal-600"></i> Algoritmo: Hemorragia posparto
                             </button>
                         </div>
@@ -2592,6 +2351,7 @@
     <script defer src="./js/oms-datos.js"></script>
     <script defer src="./js/pediatria.js"></script>
     <script defer src="./js/salud-publica.js"></script>
+    <script defer src="./js/obstetricia.js"></script>
     <script defer src="./js/app.js"></script>
     <script defer src="./js/antibiograma.js"></script>
     <script defer src="./js/infecto.js"></script>
