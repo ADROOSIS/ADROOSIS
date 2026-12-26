@@ -30,7 +30,9 @@ const OBS_FUENTES = {
     ng88: ['NICE NG88: sangrado menstrual abundante', 'https://www.nice.org.uk/guidance/ng88'],
     aub: ['Biopsia de endometrio: revisión de AAFP 2020', 'https://www.aafp.org/pubs/afp/issues/2020/0501/p551.html'],
     aph: ['RCOG 63: hemorragia anteparto', 'https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/antepartum-haemorrhage-green-top-guideline-no-63/'],
-    dist: ['RCOG 42: distocia de hombros', 'https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/shoulder-dystocia-green-top-guideline-no-42/'],
+    dist: ['AAFP 2020: distocia de hombros', 'https://www.aafp.org/pubs/afp/issues/2020/0715/p84.html'],
+    distfr: ['Guía francesa CNGOF 2015', 'https://doi.org/10.1016/j.jgyn.2015.09.053'],
+    distnhs: ['NHS Glasgow 2022', 'https://rightdecisions.scot.nhs.uk/media/1776/id-328-shoulder-dystocia-obstetrics.pdf'],
     sop: ['Guía internacional de SOP 2023', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534']
 };
 
@@ -155,10 +157,18 @@ const OBS_FICHAS = {
         { t: 'Episiotomía', s: ['res', 'parto'], l: [
             'No es de rutina, tampoco en el primer parto.', 'Considérala si hay que acelerar el nacimiento por compromiso fetal, o en un parto instrumentado.',
             'Mediolateral, con analgesia y explicándole antes a la mujer.', 'Repara por planos y revisa el recto al terminar.'] },
-        { t: 'Distocia de hombros', u: 1, s: ['dist'], l: [
-            'Pide ayuda y anota la hora. No tires de la cabeza ni presiones el fondo.', '1. McRoberts: muslos contra el abdomen.', '2. Presión suprapúbica.',
-            '3. Maniobras internas: Rubin II y tornillo de Woods, o sacar el brazo posterior.', '4. Ponla en cuatro apoyos (Gaskin).',
-            'Zavanelli es el último recurso. Prepárate para reanimar al recién nacido y para una hemorragia.'] },
+        { t: 'Distocia de hombros', u: 1, s: ['dist', 'distfr', 'distnhs'], l: [
+            'Sospéchala si la cabeza sale y se retrae contra el periné. Pide ayuda, llama a quien reanime al bebé y anota la hora.',
+            'Que deje de pujar mientras te organizas. No tires fuerte, no gires la cabeza y nunca presiones el fondo del útero.',
+            'Dale unos 30 segundos a cada maniobra. El daño por falta de oxígeno es raro si el cuerpo sale en menos de 5 minutos.',
+            '1. McRoberts: muslos flexionados contra el abdomen.',
+            '2. Sin soltar McRoberts, presión justo encima del pubis, desde el lado de la espalda del bebé.',
+            '3. Mete la mano por el lado del sacro. Si el hombro posterior no ha bajado a la pelvis, saca el brazo posterior: dobla el codo y deslízalo por delante del pecho.',
+            'Si el hombro posterior ya bajó, rota los hombros (Woods). Rubin II: empuja la escápula del hombro anterior hacia la cara del bebé. Si una no funciona, prueba la otra.',
+            '4. Cuatro apoyos (Gaskin), si puede moverse. Es difícil con anestesia epidural o raquídea.',
+            'La episiotomía no libera el hombro: solo da espacio para la mano.',
+            'Si nada funciona, repite las maniobras. Fracturar la clavícula o regresar la cabeza para cesárea (Zavanelli) son el último recurso.',
+            'Después: busca hemorragia y desgarro del esfínter anal. En el bebé, revisa si mueve los brazos y si hay fractura de clavícula o húmero.'] },
         { t: 'Ruptura prematura de membranas', s: ['ng25', 'rpm', 'cort'], l: [
             'Confírmala con especuloscopia. Evita tactos si no hay trabajo de parto.', 'Desde la semana 37: ofrece inducir.',
             'Antes de la 34, sin infección ni compromiso: espera en un hospital, con corticoide y antibiótico.',
