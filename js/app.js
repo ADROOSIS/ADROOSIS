@@ -1536,6 +1536,54 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                     `
                 },  
 {
+    id: 'barthel',
+    cat: 'neuro',
+    title: 'Índice de Barthel (Actividades Básicas)',
+    desc: 'Diez actividades básicas de la vida diaria, de 0 a 100 puntos. La Resolución 3280 lo pide en cada consulta de vejez.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <p class="text-slate-500 dark:text-slate-400">Registra lo que la persona hace de verdad, no lo que podría hacer. Si necesita supervisión, no es independiente.</p>
+            ${[
+                ['Comer', ['10|Independiente', '5|Necesita ayuda para cortar o untar, pero come solo', '0|Hay que darle la comida']],
+                ['Bañarse', ['5|Independiente, incluye entrar y salir', '0|Necesita ayuda o supervisión']],
+                ['Vestirse', ['10|Independiente, incluye botones y cordones', '5|Necesita ayuda, pero hace al menos la mitad', '0|Dependiente']],
+                ['Aseo personal', ['5|Independiente: cara, manos, dientes, peinado y afeitado', '0|Necesita ayuda o supervisión']],
+                ['Deposición', ['10|Continente', '5|Escape ocasional, máximo uno por semana, o ayuda con enemas o supositorios', '0|Incontinente']],
+                ['Micción', ['10|Continente, o maneja solo su sonda', '5|Escape excepcional, máximo uno en 24 horas, o ayuda con el dispositivo', '0|Incontinente, o con sonda que no maneja']],
+                ['Uso del sanitario', ['10|Independiente', '5|Necesita algo de ayuda, pero se limpia solo', '0|Dependiente']],
+                ['Traslado entre silla y cama', ['15|Independiente', '10|Supervisión o pequeña ayuda', '5|Gran ayuda, pero se sienta solo', '0|Dependiente, no se mantiene sentado']],
+                ['Desplazamiento', ['15|Camina 50 metros solo, con bastón o muletas si los usa', '10|Camina 50 metros con pequeña ayuda, supervisión o andador', '5|Independiente en silla de ruedas 50 metros', '0|Dependiente']],
+                ['Escaleras', ['10|Sube y baja un piso solo', '5|Necesita ayuda o supervisión', '0|Incapaz']]
+            ].map(([n, ops], i) => `<div class="space-y-1">
+                <label for="barthel-${i + 1}" class="font-semibold">${i + 1}. ${n}</label>
+                <select id="barthel-${i + 1}" class="barthel-sel w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                    <option value="">Seleccionar...</option>
+                    ${ops.map((o) => o.split('|')).map(([v, t]) => `<option value="${v}">${v} — ${t}</option>`).join('')}
+                </select>
+            </div>`).join('')}
+            <button type="button" onclick="calcBarthel()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular Barthel</button>
+            <div id="barthel-res" aria-live="polite" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900"></div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mahoney y Barthel, Md State Med J 1965; © Maryland State Medical Society, uso no comercial. Ítems del anexo 25 de la Resolución 3280; grados de Shah según <a href="https://dialnet.unirioja.es/descarga/articulo/5275061.pdf" target="_blank" rel="noopener" class="underline">Cid-Ruzafa y Damián-Moreno, 1997</a>.</p>
+        </div>
+    `
+},
+{
+    id: 'zarit',
+    cat: 'neuro',
+    title: 'Zarit (Sobrecarga del cuidador)',
+    desc: 'Interpreta el puntaje de la entrevista de 22 ítems, de 22 a 110 puntos.',
+    body: `
+        <div class="space-y-2 text-xs">
+            <label for="zarit-total" class="block font-semibold">Puntaje total (22 a 110), con cada ítem de 1 (nunca) a 5 (casi siempre)</label>
+            <input type="number" inputmode="numeric" id="zarit-total" min="22" max="110" step="1" placeholder="Ej.: 50" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+            <button type="button" onclick="calcZarit()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl">Interpretar Zarit</button>
+            <div id="zarit-res" aria-live="polite" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900"></div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">No uses este corte si tu formato puntúa de 0 a 4: esa versión va de 0 a 88.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Las preguntas tienen derechos de autor y no se copian aquí. Aplica el formato autorizado de tu institución (anexo 23 de la Resolución 3280) o consúltalo en <a href="https://eprovide.mapi-trust.org/zbi-zarit-burden-interview" target="_blank" rel="noopener" class="underline">ePROVIDE</a>. Cortes usados en Colombia: <a href="https://www.redalyc.org/pdf/741/74141027005.pdf" target="_blank" rel="noopener" class="underline">Barreto-Osorio y cols., Aquichan 2015</a>.</p>
+        </div>
+    `
+},
+{
     id: 'lawton',
     cat: 'neuro',
     title: 'Escala de Lawton-Brody (Actividades Instrumentales)',
@@ -6937,7 +6985,7 @@ const HC_FORM = [
         hcS('alcohol', 'Consumo de alcohol (AUDIT-C)', ['No valorado', 'Bajo riesgo', 'Riesgo moderado', 'Riesgo alto']),
         hcC('tabaco', 'Tabaquismo', ['No fuma', 'Fumador activo', 'Exfumador', 'Nunca fumó'], { ex: 'No fuma' }),
         hcS('braden', 'Riesgo de úlcera por presión (Braden)', ['No valorado', 'Bajo riesgo (19-23)', 'Riesgo moderado (15-18)', 'Alto riesgo (13-14)', 'Muy alto riesgo (≤ 12)']),
-        hcS('barthel', 'Dependencia funcional (Barthel)', ['No valorado', 'Independiente (100)', 'Dependencia leve (61-99)', 'Dependencia moderada (41-60)', 'Dependencia grave (21-40)', 'Dependencia total (0-20)']),
+        hcS('barthel', 'Dependencia funcional (Barthel)', ['No valorado', 'Independiente (100)', 'Dependencia escasa (91-99)', 'Dependencia moderada (61-90)', 'Dependencia severa (21-60)', 'Dependencia total (0-20)']),
         hcC('plan_tamizaje', 'Conducta (marca todo lo que aplique)', ['Consejería de cesación tabáquica', 'Consejería de reducción de alcohol', 'Derivación a nutrición', 'Derivación a psicología/psiquiatría', 'Medidas de prevención de caídas', 'Profilaxis de TVP', 'Superficie de apoyo (colchón antiescaras)', 'Tamizaje de cáncer (citología, mamografía, PSA, FIT)'], { noo: true })
     ]},
     { id: 'ef', t: 'Examen físico', short: 'Examen físico', ic: 'fa-user-doctor',
@@ -7617,6 +7665,23 @@ function calcFramingham() {
     resEl.classList.remove('hidden');
 }
 
+
+function calcBarthel() {
+    const res = document.getElementById('barthel-res');
+    const vals = [...document.querySelectorAll('.barthel-sel')].map((e) => e.value);
+    if (vals.includes('')) { res.innerHTML = '<span class="text-rose-600 dark:text-rose-300">Completa las diez actividades.</span>'; return; }
+    const t = vals.reduce((a, v) => a + Number(v), 0);
+    const grado = t <= 20 ? 'Dependencia total (0-20)' : t <= 60 ? 'Dependencia severa (21-60)' : t <= 90 ? 'Dependencia moderada (61-90)' : t < 100 ? 'Dependencia escasa (91-99)' : 'Independiente (100)';
+    res.innerHTML = `<div class="font-bold">Barthel: ${t}/100 — ${grado}</div>${t < 100 ? '<div class="mt-1">Compara con su estado previo, busca la causa y revisa quién lo cuida.</div>' : '<div class="mt-1">No descarta limitación en actividades instrumentales: completa con Lawton-Brody.</div>'}`;
+}
+
+function calcZarit() {
+    const res = document.getElementById('zarit-res');
+    const t = Number(document.getElementById('zarit-total').value);
+    if (!Number.isInteger(t) || t < 22 || t > 110) { res.innerHTML = '<span class="text-rose-600 dark:text-rose-300">Escribe un puntaje entero entre 22 y 110.</span>'; return; }
+    const grado = t <= 46 ? 'Sin sobrecarga (22-46)' : t <= 55 ? 'Sobrecarga ligera (47-55)' : 'Sobrecarga intensa (56-110)';
+    res.innerHTML = `<div class="font-bold">Zarit: ${t}/110 — ${grado}</div>${t > 46 ? '<div class="mt-1">La Resolución 3280 indica derivar a la ruta de salud mental. Evalúa también depresión, ansiedad y red de apoyo.</div>' : ''}`;
+}
 
 function calcLawton() {
     const campos = [...document.querySelectorAll('.lw-sel')];

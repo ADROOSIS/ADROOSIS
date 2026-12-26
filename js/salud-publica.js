@@ -32,8 +32,9 @@ const SP_ATENCIONES = [
     { g: 'v', d: 144, h: 216, n: 'Tanner, crecimiento y salud mental', t: 'RQC de 12 a 15 años y SRQ desde los 16, si hay riesgo.' },
     { g: 'v', d: 144, h: 1452, k: 'riesgo', n: 'AUDIT (alcohol) y ASSIST (otras sustancias)', t: 'Si hay consumo. El AUDIT-C es la versión corta de tres preguntas.', c: 'auditc' },
     { g: 'v', d: 216, h: 1452, k: 'riesgo', n: 'Preguntas de Whooley y GAD-2', t: 'Si hay factores de riesgo o síntomas. Con resultado positivo, sigue la valoración completa.', c: 'phq9' },
-    { g: 'v', d: 216, h: 1452, k: 'riesgo', n: 'Escala de Zarit', t: 'Si la persona cuida a alguien dependiente.' },
-    { g: 'v', d: 720, h: 1452, n: 'Barthel y Lawton-Brody', t: 'Actividades básicas e instrumentales de la vida diaria.', c: 'lawton' },
+    { g: 'v', d: 216, h: 1452, k: 'riesgo', n: 'Escala de Zarit', t: 'Si la persona cuida a alguien dependiente.', c: 'zarit' },
+    { g: 'v', d: 720, h: 1452, n: 'Índice de Barthel', t: 'Actividades básicas de la vida diaria.', c: 'barthel' },
+    { g: 'v', d: 720, h: 1452, n: 'Lawton-Brody', t: 'Actividades instrumentales de la vida diaria.', c: 'lawton' },
     { g: 'v', d: 720, h: 1452, n: 'Fragilidad (Linda Fried) y prueba «levántate y anda»', t: 'Identifican fragilidad y riesgo de caídas.' },
     { g: 'v', d: 720, h: 1452, k: 'riesgo', n: 'Minimental', t: 'Si hay hallazgos o quejas cognitivas.', c: 'mmse' },
     { g: 'v', d: 720, h: 1452, n: 'Síndromes geriátricos y polifarmacia', t: 'Caídas, inmovilidad, incontinencia, deterioro cognitivo, depresión, fragilidad e iatrogenia. La norma llama polifarmacia a tomar 3 o más medicamentos.' },
@@ -163,7 +164,7 @@ const riasLifecycles = {
             ['Detección', ['Riesgo cardiovascular y metabólico cada 5 años.', 'ADN-VPH hasta los 65, mamografía hasta los 69, próstata y colon hasta los 75.', 'Hepatitis C una vez en la vida si nunca se hizo.']],
             ['Protección', ['Influenza cada año.', 'Whooley, GAD-2 y Zarit según riesgo.']]
         ],
-        calculators: [{ label: 'Lawton-Brody', id: 'lawton' }, { label: 'Minimental', id: 'mmse' }, { label: 'Pfeffer', id: 'pfeffer' }, { label: 'Framingham', id: 'framingham' }, { label: 'Filtración glomerular', id: 'tfg' }]
+        calculators: [{ label: 'Barthel', id: 'barthel' }, { label: 'Lawton-Brody', id: 'lawton' }, { label: 'Minimental', id: 'mmse' }, { label: 'Pfeffer', id: 'pfeffer' }, { label: 'Zarit', id: 'zarit' }, { label: 'Framingham', id: 'framingham' }, { label: 'Filtración glomerular', id: 'tfg' }]
     }
 };
 
@@ -314,7 +315,7 @@ const SP_RESULTADOS = {
 const spEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const SP_CARD = 'bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 text-xs';
 const SP_CHIP = 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-teal-600 hover:text-white text-slate-800 dark:text-slate-200 font-bold text-xs transition-all shadow-sm';
-const SP_CALC = { auditc: 'AUDIT-C', phq9: 'PHQ-9', lawton: 'Lawton-Brody', mmse: 'minimental', findrisc: 'FINDRISC', 'tamizaje-cardiaco': 'tamizaje cardíaco' };
+const SP_CALC = { auditc: 'AUDIT-C', phq9: 'PHQ-9', barthel: 'Barthel', zarit: 'Zarit', lawton: 'Lawton-Brody', mmse: 'minimental', findrisc: 'FINDRISC', 'tamizaje-cardiaco': 'tamizaje cardíaco' };
 const SP_K = { riesgo: 'Según riesgo', demanda: 'Por decisión' };
 const spLista = (l) => `<ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">${l.map((i) => `<li>${spEsc(i)}</li>`).join('')}</ul>`;
 const spFuente = () => `<p class="text-xs text-slate-500 dark:text-slate-400">Fuente: <a href="${SP_NORMA}" target="_blank" rel="noopener" class="underline">Resolución 3280 de 2018, texto compilado</a>.</p>`;

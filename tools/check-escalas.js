@@ -29,6 +29,16 @@ for (const [id, p] of [['wells-tep', 'wtep'], ['wells-pe', 'wpe']]) {
   assert.match(solo('alt', 'can'), /: 4 pts — TEP improbable/);
   assert.match(solo('alt', 'prev'), /: 4.5 pts — TEP probable/);
 }
+// Barthel: máximos por ítem y cortes de Shah; Zarit: cortes 46/47 y 55/56
+const barthel = (v) => corre('barthel', Object.fromEntries(v.map((x, i) => ['barthel-' + (i + 1), [String(x)]])))[0];
+const maximos = [...app.calculadoras.find((c) => c.id === 'barthel').body.matchAll(/<select[\s\S]*?<\/select>/g)].map((m) => [...m[0].matchAll(/value="(\d+)">(\d+) —/g)].map((o) => { assert.strictEqual(o[1], o[2]); return +o[1]; }));
+assert.deepStrictEqual(maximos.map((o) => Math.max(...o)), [10, 5, 10, 5, 10, 10, 10, 15, 15, 10]);
+[[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], /: 0\/100 — Dependencia total/], [[10, 0, 0, 0, 10, 0, 0, 0, 0, 0], /: 20\/100 — Dependencia total/], [[10, 5, 0, 0, 10, 0, 0, 0, 0, 0], /: 25\/100 — Dependencia severa/],
+ [[10, 5, 10, 5, 10, 10, 10, 0, 0, 0], /: 60\/100 — Dependencia severa/], [[10, 5, 10, 5, 10, 10, 10, 5, 0, 0], /: 65\/100 — Dependencia moderada/], [[10, 5, 10, 5, 10, 10, 10, 15, 15, 0], /: 90\/100 — Dependencia moderada/],
+ [[10, 5, 10, 5, 10, 10, 10, 15, 15, 5], /: 95\/100 — Dependencia escasa/], [[10, 5, 10, 5, 10, 10, 10, 15, 15, 10], /: 100\/100 — Independiente/], [['', 5, 10, 5, 10, 10, 10, 15, 15, 10], /Completa las diez/]]
+  .forEach(([v, r]) => assert.match(barthel(v), r));
+[[22, /Sin sobrecarga/], [46, /Sin sobrecarga/], [47, /ligera/], [55, /ligera/], [56, /intensa/], [110, /intensa/], [21, /entre 22 y 110/], [111, /entre 22 y 110/], ['', /entre 22 y 110/], [50.5, /entre 22 y 110/]]
+  .forEach(([v, r]) => assert.match(corre('zarit', { 'zarit-total': [v] })[0], r, String(v)));
 // Quemaduras: 4 mL (Parkland) o 2 mL por kg y por %
 const quema = (f) => corre('parkland', { 'parkland-peso': [70], 'parkland-sctq': [30], 'parkland-factor': [f] })[0];
 assert.match(quema('4'), /: 8400 mL.*4200 mL \(525 mL\/h\).*\(263 mL\/h\)/s);
@@ -52,4 +62,4 @@ assert.strictEqual(dosisHk('bajar', 0, 25, 'pediatrico'), '2.5 mg');
 assert.strictEqual(dosisHk('bajar', 0, 26, 'pediatrico'), '5 mg');
 assert.strictEqual(dosisHk('bajar', 1, 20, 'pediatrico'), '2 UI, con 100 mL de dextrosa al 10%');
 assert.strictEqual(dosisHk('paro', 0, 60, 'pediatrico'), '10 mL');
-console.log('OK: NEWS2, Wells para TEP, quemaduras, rabia, ofidismo y potasio alto');
+console.log('OK: NEWS2, Wells para TEP, Barthel, Zarit, quemaduras, rabia, ofidismo y potasio alto');
