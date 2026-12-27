@@ -346,7 +346,7 @@ const SIM_PARO = {
         { id: 'amiodarona', t: 'Amiodarona', i: 'fa-vial', no: 'La amiodarona va si la fibrilación sigue después de la tercera descarga.' },
         { id: 'ecg', t: 'Electro', i: 'fa-file-waveform', no: 'El electrocardiograma va cuando recupere el pulso. Ahora lo urgente es reanimar.' }
     ],
-    /* pausa: 1 si en ese paso nadie comprime. compas: 1 si se marca el ritmo tocando. */
+    /* pausa: 1 si en ese paso nadie comprime. compas: cuántos toques y a qué ritmo, si se marca tocando. */
     pasos: [
         {
             id: 'reconocer', t: 'Reconocer', vista: 'general', pausa: 1, pide: '¿Qué haces?',
@@ -367,7 +367,7 @@ const SIM_PARO = {
             ]
         },
         {
-            id: 'compas', t: 'Comprimir', vista: 'pecho', compas: 1,
+            id: 'compas', t: 'Comprimir', vista: 'pecho', compas: { n: 30, min: 100, max: 120, boton: 'Comprimir', que: 'compresiones' },
             guia: 'Marca 30 compresiones a buen ritmo, de 100 a 120 por minuto. En la vida real, hunde de 5 a 6 cm y deja que el pecho suba por completo.',
             ops: [['listo', 'Hacer 30 compresiones', 1, 'Buen ritmo. Cambien de persona cada 2 minutos: el cansancio las vuelve menos profundas.']]
         },
@@ -732,7 +732,216 @@ const SIM_PARTO = {
     alUsar: (e) => !simHecho(e, 'hombros') ? 'El útero se endurece con cada contracción y se relaja entre ellas.' : !simHecho(e, 'placenta') ? 'El útero está a la altura del ombligo. No hay otro bebé.' : e.tono > .9 ? 'El útero está firme, por debajo del ombligo.' : e.tono > .4 ? 'El útero se endurece, pero todavía se afloja.' : 'El útero está blando y grande, por encima del ombligo.'
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO };
+const SIM_NEONATAL = {
+    id: 'neonatal',
+    titulo: 'Reanimación del recién nacido',
+    caso: 'Acaba de nacer un bebé de 39 semanas y unos 3 kg, en un hospital rural. El líquido tenía meconio. Está pálido, flácido y no respira. La cuna de calor está encendida y tienes una enfermera contigo.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'El bebé está estable',
+    fracaso: 'El bebé no se recuperó',
+    despuesT: 'En las horas que siguen',
+    paro: 'Pasó demasiado tiempo sin aire en los pulmones. Empieza a ventilar antes del primer minuto y no sigas hasta ver que el pecho se mueve.',
+    fuentes: [
+        ['AHA y AAP 2025: reanimación neonatal', 'https://doi.org/10.1161/CIR.0000000000001367'],
+        ['RCUK 2025: reanimación del recién nacido', 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/newborn-resuscitation-and-support-transition-infants-birth'],
+        ['Manual MSD: reanimación neonatal', 'https://www.msdmanuals.com/professional/pediatrics/perinatal-problems/neonatal-resuscitation']
+    ],
+    herramientas: [
+        { id: 'fonendo', t: 'Fonendo', i: 'fa-stethoscope', libre: 1 },
+        { id: 'toalla', t: 'Toalla', i: 'fa-hands-holding-child', no: 'Ya está seco. Seguir frotando no lo hace respirar y retrasa la ventilación.' },
+        { id: 'manos', t: 'Manos', i: 'fa-hands', no: 'Ahora no se necesita otra maniobra con las manos. Piensa en el paso que sigue.' },
+        { id: 'bolsa', t: 'Bolsa', i: 'fa-lungs', no: 'Ventilar es lo más importante, pero ahora hace falta otra cosa.' },
+        { id: 'sensor', t: 'Sensor', i: 'fa-heart-pulse', no: 'El sensor ayuda, pero no debe retrasar los primeros cuidados ni la ventilación.' },
+        { id: 'perilla', t: 'Perilla', i: 'fa-droplet', no: 'No se aspira de rutina, aunque haya meconio. Solo si parece que algo obstruye.' },
+        { id: 'tubo', t: 'Vía aérea', i: 'fa-grip-lines', no: 'El tubo o la máscara laríngea van si la mascarilla no funciona o si vas a comprimir.' },
+        { id: 'cateter', t: 'Catéter', i: 'fa-bezier-curve', no: 'El acceso venoso va si necesitas adrenalina o volumen.' },
+        { id: 'adrenalina', t: 'Adrenalina', i: 'fa-syringe', no: 'La adrenalina va si sigue por debajo de 60 después de ventilar bien y comprimir 60 segundos.' }
+    ],
+    /* vida: segundos desde el nacimiento al llegar a ese paso, en la vida real. */
+    pasos: [
+        {
+            id: 'nacer', t: 'Evaluar', vista: 'general', vida: 5, pide: '¿Qué haces?',
+            guia: 'Tres preguntas al nacer: ¿es a término?, ¿tiene buen tono?, ¿respira o llora? Aquí fallan dos.',
+            ops: [
+                ['cuna', 'Pinzar el cordón y reanimarlo en la cuna de calor', 1, 'Esperar 60 segundos para pinzar es para el bebé que está bien. Pide ayuda y anota la hora.'],
+                ['esperar', 'Esperar 1 minuto para pinzar el cordón', 0, 'Eso va si respira y tiene buen tono. Este bebé necesita reanimación ya.'],
+                ['pecho', 'Ponerlo piel a piel y observar', 0, 'Está flácido y no respira. Primero hay que ayudarlo a respirar.']
+            ]
+        },
+        {
+            id: 'secar', t: 'Secar y estimular', vista: 'general', tool: 'toalla', puntos: 0, vida: 15, pide: '¿Cómo lo estimulas?',
+            guia: 'Está mojado y pierde calor muy rápido.',
+            ops: [
+                ['frotar', 'Secarlo, retirar la toalla mojada y frotarle la espalda', 1, 'También sirven las plantas de los pies. Ponle gorro. Si no respira en unos segundos, no insistas.'],
+                ['palmadas', 'Colgarlo de los pies y darle palmadas', 0, 'Puede lesionarlo y no ayuda. Basta con secar y frotar con suavidad.'],
+                ['traquea', 'Aspirarle la tráquea porque hay meconio', 0, 'Ya no se hace de rutina, aunque el líquido tenga meconio: retrasa la ventilación.']
+            ]
+        },
+        {
+            id: 'posicion', t: 'Abrir la vía aérea', vista: 'perfil', tool: 'manos', puntos: 0, dentro: 1, vida: 25, pide: '¿Cómo le pones la cabeza?',
+            guia: 'La parte de atrás de la cabeza es grande y le dobla el cuello.',
+            ops: [
+                ['neutra', 'Neutra, como si olfateara', 1, 'La nariz apunta al techo. Un rollo pequeño bajo los hombros ayuda.'],
+                ['atras', 'Bien estirada hacia atrás', 0, 'En el recién nacido, estirar de más también cierra la vía aérea.'],
+                ['pecho2', 'Con el mentón contra el pecho', 0, 'Así se dobla la vía aérea y el aire no pasa.']
+            ]
+        },
+        {
+            id: 'mascarilla', t: 'Empezar a ventilar', vista: 'cabeza', tool: 'bolsa', puntos: 0, vida: 40, pide: '¿Cómo empiezas?',
+            guia: 'Sigue sin respirar. Escucha el corazón: va a unos 70 por minuto. Con menos de 100, o sin respirar, se ventila antes del primer minuto.',
+            ops: [
+                ['ambiente', 'Aire ambiente, presión de 20 a 30 cmH₂O', 1, 'Con 35 semanas o más se empieza con aire al 21 %. La mascarilla cubre boca y nariz, sin tapar los ojos.'],
+                ['cien', 'Oxígeno al 100 % desde el inicio', 0, 'El exceso de oxígeno puede hacerle daño. Empieza con aire y ajusta con el sensor.'],
+                ['flujo', 'Oxígeno cerca de la cara, sin presión', 0, 'No respira: el oxígeno no llega solo a los pulmones. Necesita presión.']
+            ]
+        },
+        {
+            id: 'ritmo', t: 'Marcar el ritmo', vista: 'cabeza', vida: 45, compas: { n: 12, min: 30, max: 60, boton: 'Ventilar', que: 'ventilaciones' },
+            guia: 'Da 12 ventilaciones, de 30 a 60 por minuto. Cuenta: «ventila, dos, tres».',
+            ops: [['listo', 'Dar 12 ventilaciones', 1, 'Buen ritmo. «Ventila» al apretar; «dos, tres» para que el aire salga.']]
+        },
+        {
+            id: 'sensor', t: 'Poner el sensor', vista: 'general', tool: 'sensor', vida: 60, pide: '¿Dónde va el sensor de saturación?',
+            guia: 'La enfermera conecta el monitor cardíaco mientras tú sigues ventilando.',
+            ops: [
+                ['derecha', 'En la mano derecha', 1, 'Mide la sangre que va al cerebro y al corazón, antes del ductus.'],
+                ['pie', 'En un pie', 0, 'Esa sangre pudo mezclarse en el ductus: marca más bajo de lo que recibe el cerebro.'],
+                ['izquierda', 'En la mano izquierda', 0, 'Puede recibir sangre que ya se mezcló en el ductus. Usa la derecha.']
+            ]
+        },
+        {
+            id: 'corregir', t: 'El pecho no se mueve', vista: 'perfil', tool: 'manos', puntos: 0, dentro: 1, vida: 65, pide: 'La frecuencia no sube. ¿Qué haces primero?',
+            guia: 'Aprietas la bolsa, pero el pecho no se eleva: el aire se escapa por el borde de la mascarilla.',
+            ops: [
+                ['ajustar', 'Ajustar la mascarilla y reacomodar la cabeza', 1, 'Es lo primero, y casi siempre basta. La mejor señal de que ventilas bien es que suba la frecuencia.'],
+                ['comprimir', 'Empezar compresiones', 0, 'Sin aire en los pulmones no sirven. Primero logra que el pecho se mueva.'],
+                ['seguir', 'Seguir igual un minuto más', 0, 'Si el pecho no se mueve, no lo estás ventilando. Corrige ya.']
+            ]
+        },
+        {
+            id: 'aspirar', t: 'Sigue sin moverse', vista: 'perfil', tool: 'perilla', puntos: 0, dentro: 1, vida: 75, pide: '¿Cómo aspiras?',
+            guia: 'La mascarilla ya sella bien. Se ven secreciones espesas en la boca.',
+            ops: [
+                ['boca', 'Primero la boca y después la nariz', 1, 'Luego ábrele un poco la boca y vuelve a ventilar. Aquí sí se justifica: algo obstruye el paso.'],
+                ['nariz', 'Primero la nariz y después la boca', 0, 'Al tocarle la nariz puede dar una bocanada y aspirar lo que tiene en la boca.'],
+                ['fondo', 'Con una sonda, hasta el fondo y varias veces', 0, 'Puede frenar el corazón y la respiración. Hazlo suave, corto y a la vista.']
+            ]
+        },
+        {
+            id: 'presion', t: 'Todavía no se mueve', vista: 'perfil', tool: 'bolsa', puntos: 0, dentro: 1, vida: 90, pide: '¿Qué cambias?',
+            guia: 'La vía aérea está libre, pero los pulmones siguen llenos de líquido.',
+            ops: [
+                ['subir', 'Subir la presión poco a poco hasta que el pecho se mueva', 1, 'De 2 a 5 cmH₂O cada vez. Rara vez se necesitan más de 40. Cuando se mueva, baja a lo mínimo que funcione.'],
+                ['toda', 'Apretar toda la bolsa con fuerza', 0, 'Un volumen excesivo lesiona el pulmón y puede causar neumotórax.'],
+                ['quitar', 'Dejar de ventilar y volver a estimular', 0, 'No respira: cada pausa le quita oxígeno.']
+            ]
+        },
+        {
+            id: 'via', t: 'Asegurar la vía aérea', vista: 'cabeza', tool: 'tubo', puntos: 0, vida: 125, pide: 'Pesa unos 3 kg. ¿Qué haces?',
+            guia: 'El pecho ya se mueve. Tras 30 segundos de buena ventilación, la frecuencia es menor de 60.',
+            ops: [
+                ['ocho', 'Tubo a 8,5 cm del labio, o máscara laríngea', 1, 'La máscara laríngea sirve desde las 34 semanas si no logras intubar. Confirma con CO₂, aunque puede fallar si el corazón late muy lento.'],
+                ['doce', 'Tubo a 12 cm del labio', 0, 'Queda en un solo bronquio. Con 3 kg va a unos 8,5 cm.'],
+                ['insistir', 'Intentar el tubo todo el tiempo que haga falta', 0, 'Mientras lo intentas, no respira. Si no entra pronto, usa la máscara laríngea.']
+            ]
+        },
+        {
+            id: 'pulgares', t: 'Compresiones', vista: 'pecho', tool: 'manos', puntos: 0, vida: 140, pide: '¿Cómo comprimes?',
+            guia: 'La enfermera ventila con oxígeno al 100 % y tú comprimes.',
+            ops: [
+                ['pulgares', 'Dos pulgares en el tercio inferior del esternón', 1, 'Las manos rodean el tórax. Hunde un tercio de su grosor y deja que suba por completo.'],
+                ['dedos', 'Dos dedos de una mano', 0, 'Generan menos presión y cansan más. Usa los dos pulgares.'],
+                ['talon', 'El talón de una mano', 0, 'Es demasiada fuerza para un recién nacido.']
+            ]
+        },
+        {
+            id: 'tresuno', t: 'Tres a una', vista: 'pecho', vida: 145, compas: { n: 24, min: 105, max: 135, boton: 'Marcar', que: 'tiempos', cuenta: ['uno', 'y dos', 'y tres', 'ventila'] },
+            guia: 'Marca 24 tiempos, a unos 120 por minuto: 3 compresiones y 1 ventilación, sin que coincidan.',
+            ops: [['listo', 'Hacer 6 ciclos de 3 a 1', 1, 'Así salen unas 90 compresiones y 30 ventilaciones por minuto. Vuelve a mirar la frecuencia a los 60 segundos.']]
+        },
+        {
+            id: 'acceso', t: 'Acceso venoso', vista: 'ombligo', tool: 'cateter', vida: 205, pide: '¿Por dónde pasas el catéter?',
+            guia: 'Ya van 60 segundos de compresiones y sigue por debajo de 60. Mira el corte del cordón.',
+            ops: [
+                ['vena', 'Por la vena: el vaso grande y de pared delgada', 1, 'Es la vía preferida. Si no se puede, va por el hueso. Mientras tanto se puede dar una dosis por el tubo, que es más alta.'],
+                ['arteria', 'Por una arteria: los dos vasos pequeños', 0, 'Los vasos pequeños y gruesos son arterias. La adrenalina va por la vena.']
+            ]
+        },
+        {
+            id: 'adrenalina', t: 'Adrenalina', vista: 'ombligo', tool: 'adrenalina', puntos: 0, vida: 225, pide: 'Pesa 3 kg. ¿Cuánta pasas?',
+            guia: 'La dosis es de 0,01 a 0,03 mg/kg por la vena. Prepárala diluida: 1 mL de la ampolla de 1 mg/mL más 9 mL de solución salina.',
+            ops: [
+                ['diluida', '0,6 mL de la diluida (0,1 mg/mL)', 1, 'Son 0,06 mg: 0,2 mL/kg. Pasa después solución salina. Se repite cada 3 a 5 minutos si sigue menor de 60.'],
+                ['pura', '0,6 mL de la ampolla sin diluir (1 mg/mL)', 0, 'Es diez veces la dosis. Diluye siempre a 0,1 mg/mL.'],
+                ['musculo', '0,6 mL de la diluida en el músculo', 0, 'Casi no circula sangre por el músculo. Va por la vena o el hueso.']
+            ]
+        },
+        {
+            id: 'suspender', t: 'La frecuencia subió', vista: 'pecho', vida: 270, pide: 'Va por encima de 60. ¿Qué haces?',
+            guia: 'La adrenalina hizo efecto y el corazón late más rápido, pero todavía no respira.',
+            ops: [
+                ['parar', 'Parar las compresiones y seguir ventilando', 1, 'Con más de 60 ya no se comprime. Ventila hasta que pase de 100 y respire solo.'],
+                ['cien2', 'Seguir comprimiendo hasta que llegue a 100', 0, 'El límite para comprimir es 60. Ahora lo que necesita es aire.'],
+                ['otra', 'Pasar otra adrenalina', 0, 'Solo se repite si sigue por debajo de 60.']
+            ]
+        },
+        {
+            id: 'oxigeno', t: 'Ajustar el oxígeno', vista: 'general', vida: 300, pide: 'Tiene 5 minutos de vida y satura 97 %. ¿Qué haces?',
+            guia: 'La frecuencia ya pasa de 100. A los 5 minutos se espera una saturación de 80 a 85 %.',
+            ops: [
+                ['bajar', 'Bajar el oxígeno poco a poco', 1, 'Lo esperado: 70 a 75 % a los 3 minutos, 80 a 85 % a los 5 y 85 a 95 % a los 10. Nunca por encima de 95 % con oxígeno.'],
+                ['dejar', 'Dejarlo al 100 %, por seguridad', 0, 'El exceso de oxígeno también lesiona. Ajusta a lo esperado para cada minuto.']
+            ]
+        },
+        {
+            id: 'cuidar', t: 'Cuidar después', vista: 'general', vida: 600, pide: 'Ya respira solo. ¿Cómo sigues?',
+            guia: 'Sigue en riesgo: puede enfriarse, bajar la glucosa o volver a dejar de respirar.',
+            ops: [
+                ['vigilar', 'Temperatura de 36,5 a 37,5 °C, glucosa y traslado', 1, 'Mide la glucosa pronto y repítela. Llama a la unidad neonatal y cuéntales a los padres lo que pasó.'],
+                ['bano', 'Bañarlo y llevarlo a la habitación', 0, 'El baño lo enfría. Necesita vigilancia continua.'],
+                ['bicarbonato', 'Pasarle bicarbonato por si está acidótico', 0, 'No se recomienda durante la reanimación. Se recupera con buena ventilación y circulación.']
+            ]
+        }
+    ],
+    despues: [
+        'La mayoría no llega tan lejos: casi todos mejoran solo con ventilar bien.',
+        'Anota el Apgar al minuto y a los 5. No esperes el Apgar para actuar.',
+        'Si está pálido o pudo perder sangre y no responde: solución salina o sangre, 10 mL/kg.',
+        'Si no responde o empeora de repente, piensa en un neumotórax y revisa el tubo.',
+        'Si queda somnoliento, flácido o convulsiona, consulta pronto por hipotermia terapéutica. Solo se hace con protocolo y en una unidad neonatal.',
+        'Si a los 20 minutos no hay latido pese a hacer todo bien, conversa con el equipo y la familia sobre si continuar.'
+    ],
+
+    /* Paciente: reserva es lo que aguanta el corazón sin oxígeno, de 1 a 0. */
+    inicio: () => ({ reserva: 1, vida: 5, fc: 74, ox: 38, fallosCompas: 0 }),
+    vitales(e) {
+        const mon = simHecho(e, 'sensor'), solo = simHecho(e, 'oxigeno'), min = `${Math.floor(e.vida / 60)}:${String(Math.floor(e.vida % 60)).padStart(2, '0')}`;
+        const comprime = !e.fin && simHecho(e, 'tresuno') && !simHecho(e, 'suspender');
+        return {
+            sinMonitor: !mon, fc: mon ? Math.round(e.fc) : null, pas: null, pad: null, spo2: mon ? Math.round(e.ox) : null, spo2Min: SIM_NEONATAL.meta(e.vida),
+            fr: solo ? 48 : 0, rcp: comprime ? 90 : 0, pa: ['Vida', e.fin === 'paro' ? '–' : min, false], extra: solo ? null : ['FR', '0', true]
+        };
+    },
+    /* Saturación mínima esperada según los segundos de vida */
+    meta: (v) => v < 120 ? 60 : v < 180 ? 65 : v < 240 ? 70 : v < 300 ? 75 : v < 600 ? 80 : 85,
+    tiempo(e, dt, va) {
+        const listo = (id) => simHecho(e, id), p = SIM_NEONATAL.pasos[e.paso];
+        va('vida', p ? p.vida : 600, .05);
+        va('fc', listo('oxigeno') ? 146 : listo('suspender') ? 132 : listo('adrenalina') ? 86 : listo('presion') ? 48 : listo('sensor') ? 62 : 70, .07);
+        va('ox', listo('oxigeno') ? 91 : listo('suspender') ? 97 : listo('adrenalina') ? 80 : listo('presion') ? 58 : 38, .09);
+        if (e.fin || listo('adrenalina')) return;
+        e.reserva = Math.max(e.modo === 'guiado' ? .3 : 0, e.reserva - dt / (listo('presion') ? 600 : 200));
+        if (e.reserva <= 0) e.fin = 'paro';
+    },
+    alFallar(e) {
+        if (simHecho(e, 'adrenalina')) return;
+        e.reserva = Math.max(e.modo === 'guiado' ? .1 : 0, e.reserva - .06);
+        if (e.reserva <= 0) e.fin = 'paro';
+    },
+    alUsar: (e) => `Cuentas ${Math.round(e.fc / 10)} latidos en 6 segundos: unos ${Math.round(e.fc / 10) * 10} por minuto. ` + (simHecho(e, 'presion') ? 'El aire entra en los dos pulmones.' : simHecho(e, 'mascarilla') ? 'No se oye entrar aire.' : 'No respira.')
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL };
 
 /* ---------- Motor común ---------- */
 
@@ -776,14 +985,16 @@ function simElige(e, op) {
     return { ok: true, m: o[3], paso: p.id, op };
 }
 
-/* Compresiones: fpm es el ritmo que llevó. A la segunda vez fuera de rango sigue, con el error anotado. */
+/* Ritmo: fpm es el ritmo que llevó. A la segunda vez fuera de rango sigue, con el error anotado. */
 function simCompas(e, fpm) {
     const p = casoDe(e).pasos[e.paso];
     if (e.fin || !p || !p.compas) return null;
-    if (fpm < 100 || fpm > 120) {
-        const r = simFalla(e, `Ibas a ${fpm} por minuto, muy ${fpm < 100 ? 'lento' : 'rápido'}. Debe ser entre 100 y 120.`);
+    const { min, max } = p.compas;
+    if (fpm < min || fpm > max) {
+        const r = simFalla(e, `Ibas a ${fpm} por minuto, muy ${fpm < min ? 'lento' : 'rápido'}. Debe ser entre ${min} y ${max}.`);
         if (++e.fallosCompas < 2 || e.fin) return r;
     }
+    e.fallosCompas = 0;
     return simElige(e, p.ops[0][0]);
 }
 
@@ -799,4 +1010,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -120,6 +120,22 @@ assert(p2.fin === null && p2.sangre <= 850);
 const p3 = recorrer(B, 'examen', 6), s3 = p3.sangre;
 correr(p3, 60);
 assert(p3.sangre === s3 && simVitales(p3).pas >= 100 && simVitales(p3).fc < 115 && p3.tono === 1, JSON.stringify(simVitales(p3)));
+
+/* Recién nacido: sin ventilar se agota, el monitor aparece con el sensor y cada ritmo tiene su rango */
+const alPaso = (id, modo = 'examen') => recorrer(N, modo, 5, N.pasos.findIndex((p) => p.id === id));
+const n0 = simVitales(simNuevo('examen', N));
+assert(n0.fc === null && n0.spo2 === null && n0.sinMonitor && n0.pa[1] === '0:05', JSON.stringify(n0));
+const nn = simNuevo('examen', N);
+correr(nn, 210);
+assert.strictEqual(nn.fin, 'paro', 'sin ventilar no se recupera');
+for (const [id, fpm, ok] of [['ritmo', 29, false], ['ritmo', 45, true], ['ritmo', 61, false], ['tresuno', 104, false], ['tresuno', 120, true], ['tresuno', 136, false]]) assert.strictEqual(simCompas(alPaso(id), fpm).ok, ok, id + ' ' + fpm);
+const fcEn = (id) => { const e = alPaso(id); correr(e, 5); return simVitales(e); };
+assert(fcEn('via').fc < 60 && fcEn('acceso').fc < 60 && fcEn('suspender').fc >= 60 && fcEn('suspender').fc < 100, 'la frecuencia acompaña cada decisión');
+const n5 = fcEn('oxigeno');
+assert(n5.fc > 100 && n5.spo2 === 97 && n5.pa[1] === '5:00', JSON.stringify(n5));
+const nf = recorrer(N, 'examen', 5);
+correr(nf, 10);
+assert(simVitales(nf).fr > 0 && simVitales(nf).spo2 >= 85 && simVitales(nf).spo2 <= 95);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
