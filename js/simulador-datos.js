@@ -320,7 +320,199 @@ const SIM_INTUBACION = {
     }
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION };
+const SIM_PARO = {
+    id: 'paro',
+    titulo: 'Paro cardíaco en urgencias',
+    caso: 'Hombre de 58 años que llega con dolor en el pecho desde hace una hora. El electrocardiograma muestra elevación del ST en la cara anterior. Mientras lo pasan a la camilla, deja de hablar y se desploma. Tiene un acceso venoso.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'Recuperó el pulso',
+    fracaso: 'No recuperó el pulso',
+    despuesT: 'Después de recuperar el pulso',
+    paro: 'El corazón pasó demasiado tiempo sin sangre. Comprime cuanto antes, descarga pronto y no hagas pausas largas.',
+    fuentes: [
+        ['AHA 2025: algoritmos de paro y cuidado posterior', 'https://irishheart.ie/wp-content/uploads/2026/02/JN-2788_ACLS-Posters-International-English.pdf'],
+        ['AHA 2025: soporte vital avanzado', 'https://doi.org/10.1161/CIR.0000000000001376'],
+        ['RCUK 2025: soporte vital avanzado', 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines'],
+        ['RCUK 2025: soporte vital básico', 'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines'],
+        ['Manual MSD: reanimación en adultos', 'https://www.msdmanuals.com/professional/critical-care-medicine/cardiac-arrest-and-cpr/cardiopulmonary-resuscitation-cpr-in-adults']
+    ],
+    herramientas: [
+        { id: 'pulso', t: 'Pulso', i: 'fa-heart-pulse', libre: 1 },
+        { id: 'manos', t: 'Manos', i: 'fa-hands', no: 'Ya hay alguien comprimiendo. Piensa en el paso que sigue.' },
+        { id: 'parches', t: 'Parches', i: 'fa-note-sticky', no: 'Los parches se pegan apenas llega el desfibrilador, sin dejar de comprimir.' },
+        { id: 'choque', t: 'Descarga', i: 'fa-bolt', no: 'Todavía no se descarga: primero mira si el ritmo lo permite.' },
+        { id: 'bolsa', t: 'Bolsa', i: 'fa-lungs', no: 'Ventilar importa, pero nunca debe retrasar las compresiones ni la descarga.' },
+        { id: 'adrenalina', t: 'Adrenalina', i: 'fa-syringe', no: 'En este ritmo la adrenalina va después de las primeras descargas.' },
+        { id: 'amiodarona', t: 'Amiodarona', i: 'fa-vial', no: 'La amiodarona va si la fibrilación sigue después de la tercera descarga.' },
+        { id: 'ecg', t: 'Electro', i: 'fa-file-waveform', no: 'El electrocardiograma va cuando recupere el pulso. Ahora lo urgente es reanimar.' }
+    ],
+    /* pausa: 1 si en ese paso nadie comprime. compas: 1 si se marca el ritmo tocando. */
+    pasos: [
+        {
+            id: 'reconocer', t: 'Reconocer', vista: 'general', pausa: 1, pide: '¿Qué haces?',
+            guia: 'No responde a la voz ni al dolor. Da bocanadas aisladas y ruidosas.',
+            ops: [
+                ['codigo', 'Pedir ayuda y el desfibrilador, y empezar RCP', 1, 'No responde y solo boquea: es un paro. Las bocanadas no son respiración normal.'],
+                ['oxigeno', 'Ponerle oxígeno y observar, porque respira', 0, 'Boquear no es respirar. Es un signo de paro cardíaco.'],
+                ['electro', 'Repetir el electrocardiograma', 0, 'Pierdes tiempo sin que le llegue sangre al cerebro.']
+            ]
+        },
+        {
+            id: 'sitio', t: 'Ubicar las manos', vista: 'pecho', tool: 'manos', pausa: 1, pide: '¿Dónde apoyas las manos?',
+            guia: 'Descubre el pecho. Apoya el talón de una mano, la otra encima, y deja los brazos rectos.',
+            ops: [
+                ['centro', 'Centro del pecho, mitad inferior del esternón', 1, 'Aquí el corazón queda entre el esternón y la columna.'],
+                ['corazon', 'Sobre la tetilla izquierda', 0, 'Ahí hundes las costillas, no el corazón.'],
+                ['abdomen', 'Debajo del esternón', 0, 'Comprimes el abdomen: puedes romper el hígado y no mueves la sangre.']
+            ]
+        },
+        {
+            id: 'compas', t: 'Comprimir', vista: 'pecho', compas: 1,
+            guia: 'Marca 30 compresiones a buen ritmo, de 100 a 120 por minuto. En la vida real, hunde de 5 a 6 cm y deja que el pecho suba por completo.',
+            ops: [['listo', 'Hacer 30 compresiones', 1, 'Buen ritmo. Cambien de persona cada 2 minutos: el cansancio las vuelve menos profundas.']]
+        },
+        {
+            id: 'parches', t: 'Pegar los parches', vista: 'parches', tool: 'parches', puntos: 0, pide: '¿Dónde van los parches?',
+            guia: 'Llegó el desfibrilador. Un compañero sigue comprimiendo mientras los pegas.',
+            ops: [
+                ['cruzados', 'Bajo la clavícula derecha y bajo la axila izquierda', 1, 'Así la corriente atraviesa el corazón. El de la izquierda debe quedar bien al costado.'],
+                ['juntos', 'Los dos en el centro del pecho', 0, 'La corriente pasaría por la piel y estorban las compresiones.'],
+                ['arriba', 'Uno bajo cada clavícula', 0, 'La corriente pasa por encima del corazón.']
+            ]
+        },
+        {
+            id: 'leer', t: 'Leer el ritmo', vista: 'equipo', pausa: 1, pide: '¿Qué ritmo es?',
+            guia: 'Pausan un momento para mirar el monitor. No debe durar más de 10 segundos.',
+            ops: [
+                ['fv', 'Fibrilación ventricular', 1, 'Ondas caóticas, sin complejos QRS. Es un ritmo que se descarga.'],
+                ['asistolia', 'Asistolia', 0, 'En la asistolia la línea es casi plana. Aquí hay ondas desordenadas.'],
+                ['aesp', 'Actividad eléctrica sin pulso', 0, 'Esa tiene complejos organizados. Aquí no hay ninguno.']
+            ]
+        },
+        {
+            id: 'choque1', t: 'Primera descarga', vista: 'equipo', tool: 'choque', puntos: 0, pausa: 1, pide: '¿Cómo la das?',
+            guia: 'Cada minuto sin descargar baja cerca de 10 % la probabilidad de lograrlo.',
+            ops: [
+                ['segura', '200 J, sin sincronizar y con todos lejos', 1, 'En bifásico, la energía inicial es de 120 a 200 J según el fabricante. Si no la sabes, usa la máxima. En monofásico, 360 J.'],
+                ['sincronica', '100 J, sincronizada', 0, 'Sin complejos QRS el equipo no encuentra con qué sincronizar y puede no descargar.'],
+                ['tocando', '200 J, mientras alguien sigue comprimiendo', 0, 'La descarga puede lesionar a tu compañero. Verifica que nadie lo toque.']
+            ]
+        },
+        {
+            id: 'seguir', t: 'Después de la descarga', vista: 'pecho', pausa: 1, pide: '¿Qué haces apenas descargas?',
+            guia: 'La descarga ya pasó. Nadie está comprimiendo.',
+            ops: [
+                ['rcp', 'Volver a comprimir de inmediato, 2 minutos', 1, 'El ritmo se revisa a los 2 minutos. Aunque la fibrilación haya parado, el corazón todavía bombea poco.'],
+                ['palpar', 'Buscar el pulso', 0, 'Pierdes segundos valiosos. Primero comprime 2 minutos.'],
+                ['otra', 'Dar otra descarga seguida', 0, 'Se da una sola descarga y luego 2 minutos de compresiones.']
+            ]
+        },
+        {
+            id: 'ventilar', t: 'Ventilar', vista: 'cabeza', tool: 'bolsa', puntos: 0, pide: '¿Cómo coordinas la bolsa con las compresiones?',
+            guia: 'Tiene máscara facial y todavía no está intubado. Conecta oxígeno y el capnógrafo.',
+            ops: [
+                ['treinta', '30 compresiones y 2 ventilaciones', 1, 'Cada una dura 1 segundo, lo justo para elevar el pecho. Si lo intubas: compresiones continuas y una ventilación cada 6 segundos.'],
+                ['rapido', 'Una ventilación cada 2 segundos', 0, 'Ventilar de más reduce la sangre que mueven las compresiones.'],
+                ['parar', 'Parar las compresiones hasta intubarlo', 0, 'Comprimir y descargar van primero. Puedes ventilar bien con la bolsa.']
+            ]
+        },
+        {
+            id: 'choque2', t: 'Segunda descarga', vista: 'equipo', tool: 'choque', pausa: 1, guia: 'Pasaron 2 minutos y sigue en fibrilación ventricular.',
+            ops: [['segunda', 'Descargar y volver a comprimir', 1, 'Usa la misma energía o una mayor. Todos lejos, descarga y compresiones de inmediato.']]
+        },
+        {
+            id: 'adrenalina', t: 'Adrenalina', vista: 'vena', tool: 'adrenalina', puntos: 0, pide: '¿Cuánta y cada cuánto?',
+            guia: 'Ya van dos descargas. El compañero sigue comprimiendo.',
+            ops: [
+                ['uno', '1 mg por la vena, cada 3 a 5 minutos', 1, 'Pasa después un bolo de solución salina. La AHA la pone tras la segunda descarga; la guía europea, tras la tercera. Si el ritmo no se descarga, va lo antes posible.'],
+                ['medio', '0,5 mg en el músculo', 0, 'Esa es la dosis de la anafilaxia. En paro va 1 mg por la vena o el hueso.'],
+                ['minuto', '1 mg cada minuto', 0, 'Es demasiado seguido. Se repite cada 3 a 5 minutos.']
+            ]
+        },
+        {
+            id: 'choque3', t: 'Tercera descarga', vista: 'equipo', tool: 'choque', pausa: 1, guia: 'Otros 2 minutos y la fibrilación ventricular no cede.',
+            ops: [['tercera', 'Descargar y volver a comprimir', 1, 'Sigue igual después de tres descargas: es una fibrilación refractaria. Revisa que los parches estén bien puestos.']]
+        },
+        {
+            id: 'amiodarona', t: 'Amiodarona', vista: 'vena', tool: 'amiodarona', puntos: 0, pide: '¿Cuánta pasas?',
+            guia: 'Tres descargas sin respuesta. Falta un antiarrítmico.',
+            ops: [
+                ['trescientos', '300 mg en bolo', 1, 'Si la fibrilación continúa, la segunda dosis es de 150 mg. Si no hay amiodarona, sirve lidocaína, 1 a 1,5 mg/kg.'],
+                ['lento', '150 mg en 10 minutos', 0, 'Así se usa en una taquicardia con pulso. En paro van 300 mg en bolo.']
+            ]
+        },
+        {
+            id: 'aesp', t: 'Cambió el ritmo', vista: 'equipo', pausa: 1, pide: 'Hay complejos, pero no encuentras pulso. ¿Qué haces?',
+            guia: 'A los 2 minutos el monitor muestra complejos organizados. El CO₂ sigue bajo.',
+            ops: [
+                ['comprimir', 'Seguir comprimiendo, sin descargar', 1, 'Es actividad eléctrica sin pulso. No se descarga: compresiones, adrenalina y buscar la causa.'],
+                ['descargar', 'Descargar otra vez', 0, 'Este ritmo no se descarga. La electricidad no arregla un corazón que no se contrae.'],
+                ['volvio', 'Parar: el corazón ya volvió', 0, 'El monitor muestra electricidad, no pulso. Sin pulso sigue en paro.']
+            ]
+        },
+        {
+            id: 'causa', t: 'Buscar la causa', vista: 'pecho', pide: '¿Cuál es la causa más probable en él?',
+            guia: 'Repasa las H y las T: hipovolemia, hipoxia, acidosis, potasio, hipotermia, neumotórax a tensión, taponamiento, tóxicos y trombosis.',
+            ops: [
+                ['coronaria', 'Trombosis coronaria', 1, 'Llegó con dolor en el pecho y elevación del ST. Avisa desde ya para que le destapen la arteria.'],
+                ['neumo', 'Neumotórax a tensión', 0, 'La bolsa entra fácil y el aire se oye igual en los dos lados.'],
+                ['volumen', 'Hipovolemia', 0, 'No hay sangrado ni pérdidas de líquido. La historia apunta al corazón.']
+            ]
+        },
+        {
+            id: 'volver', t: 'Algo cambió', vista: 'cabeza', pide: '¿Qué haces?',
+            guia: 'En plena reanimación, el CO₂ sube de golpe de 14 a 41 y el paciente mueve una mano.',
+            ops: [
+                ['revisar', 'Pausar, mirar el ritmo y buscar el pulso', 1, 'Hay pulso: recuperó la circulación. Un CO₂ que sube de golpe, junto con movimiento, lo hace sospechar.'],
+                ['adre', 'Pasar otra adrenalina ya', 0, 'Primero revisa si ya tiene pulso: ahora puede hacerle daño.'],
+                ['choque', 'Descargar otra vez', 0, 'No se descarga sin mirar el ritmo.']
+            ]
+        },
+        {
+            id: 'cuidar', t: 'Cuidar después del paro', vista: 'general', tool: 'ecg', puntos: 0, pide: 'Tiene pulso. ¿Cómo sigues?',
+            guia: 'Todavía puede volver a parar. Toma un electrocardiograma de 12 derivaciones.',
+            ops: [
+                ['metas', 'Presión media de 65 o más y saturación de 90 a 98 %', 1, 'Sigue con elevación del ST: necesita cateterismo de urgencia. Si no puedes hacerlo, remítelo ya.'],
+                ['todo', 'Oxígeno al 100 % de forma indefinida', 0, 'Va al 100 % solo hasta que puedas medir bien la saturación. Luego bájalo para dejarla entre 90 y 98 %.'],
+                ['esperar', 'Esperar a que despierte para decidir', 0, 'La causa sigue ahí. Si no destapan la arteria, puede volver a parar.']
+            ]
+        }
+    ],
+    despues: [
+        'Mantén el CO₂ entre 35 y 45 mmHg y evita ventilar de más.',
+        'Si no obedece órdenes, controla la temperatura entre 32 y 37,5 °C cuanto antes.',
+        'Mide la glucosa: evita que baje de 70 o suba de 180 mg/dL.',
+        'Si se vuelve difícil de ventilar, piensa en un neumotórax por las compresiones.',
+        'Si al comienzo el ritmo es asistolia o actividad eléctrica sin pulso, no descargues: comprime y pasa adrenalina lo antes posible.'
+    ],
+
+    /* Paciente: flujo es la sangre que recibe el corazón, de 0 a 1. En 0 ya no se recupera. */
+    inicio: () => ({ flujo: 1, fallosCompas: 0 }),
+    vitales(e) {
+        const p = SIM_PARO.pasos[e.paso], volvio = simHecho(e, 'causa'), firme = simHecho(e, 'volver');
+        const ritmo = volvio ? 'st' : simHecho(e, 'amiodarona') ? 'aesp' : 'fv';
+        const rcp = e.modo !== 'portada' && !e.fin && !firme && simHecho(e, 'compas') && (!p.pausa || e.leyendo && !SIM_PARO.pasos[e.paso - 1].pausa) && !e.quieto ? 110 : 0;
+        return {
+            ritmo, rcp, fc: ritmo === 'st' ? 104 : ritmo === 'aesp' ? 46 : null,
+            pas: volvio ? 98 : null, pad: volvio ? 60 : null, spo2: volvio ? 95 : null,
+            fr: simHecho(e, 'ventilar') ? 10 : 0, co2: simHecho(e, 'ventilar') ? volvio ? 41 : 14 : null
+        };
+    },
+    /* Sin compresiones se pierde rápido; con ellas, cerca de 10 % por minuto. */
+    tiempo(e, dt) {
+        if (simHecho(e, 'causa')) return;
+        e.flujo = Math.max(e.modo === 'guiado' ? .3 : 0, e.flujo - dt / (simHecho(e, 'compas') ? 600 : 150));
+        if (e.flujo <= 0) e.fin = 'paro';
+    },
+    alFallar(e) {
+        if (simHecho(e, 'causa')) return;
+        e.flujo = Math.max(e.modo === 'guiado' ? .1 : 0, e.flujo - .06);
+        if (e.flujo <= 0) e.fin = 'paro';
+    },
+    alUsar: (e) => simHecho(e, 'causa') ? 'Se palpa el pulso en el cuello.' : 'No tiene pulso. Si buscarlo toma más de 10 segundos, sigue comprimiendo.'
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO };
 
 /* ---------- Motor común ---------- */
 
@@ -362,6 +554,17 @@ function simElige(e, op) {
     return { ok: true, m: o[3], paso: p.id, op };
 }
 
+/* Compresiones: fpm es el ritmo que llevó. A la segunda vez fuera de rango sigue, con el error anotado. */
+function simCompas(e, fpm) {
+    const p = casoDe(e).pasos[e.paso];
+    if (e.fin || !p || !p.compas) return null;
+    if (fpm < 100 || fpm > 120) {
+        const r = simFalla(e, `Ibas a ${fpm} por minuto, muy ${fpm < 100 ? 'lento' : 'rápido'}. Debe ser entre 100 y 120.`);
+        if (++e.fallosCompas < 2 || e.fin) return r;
+    }
+    return simElige(e, p.ops[0][0]);
+}
+
 /* Nota sobre 100: cada error resta 8. */
 const simNota = (e) => e.fin === 'bien' ? Math.max(0, 100 - 8 * e.errores.length) : 0;
 
@@ -372,6 +575,6 @@ if (typeof window !== 'undefined') {
             .catch((err) => { console.error(err); alert('No se pudo abrir el simulador. Conéctate a internet una vez y vuelve a intentarlo.'); })
             .finally(() => { if (boton) boton.disabled = false; });
     };
-    Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simNota, simHecho });
+    Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, simNuevo, simVitales, simTiempo, simTool, simElige, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

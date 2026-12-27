@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -79,6 +79,26 @@ assert.strictEqual(guiada.fin, null, 'en guiado nunca hay paro');
 const lista = recorrer(I, 'guiado', 5);
 correr(lista, 30);
 assert(simVitales(lista).spo2 >= 95 && simVitales(lista).co2 >= 35, 'al final oxigena y marca CO₂');
+
+/* Paro: el monitor sigue al ritmo, las compresiones cuentan solo entre 100 y 120 y sin ellas no se recupera */
+const r0 = simVitales(simNuevo('examen', R));
+assert(r0.ritmo === 'fv' && r0.pas === null && r0.rcp === 0);
+for (const [fpm, ok] of [[99, false], [100, true], [120, true], [121, false]]) assert.strictEqual(simCompas(recorrer(R, 'examen', 1, 2), fpm).ok, ok, `${fpm} por minuto`);
+const c2 = recorrer(R, 'examen', 1, 2);
+simCompas(c2, 80);
+assert(simCompas(c2, 140).ok && c2.errores.length === 2 && c2.paso === 3, 'a la segunda sigue, con los errores anotados');
+assert.strictEqual(simCompas(c2, 110), null, 'fuera de su paso no cuenta');
+const en = (n) => simVitales(recorrer(R, 'examen', 1, R.pasos.findIndex((p) => p.id === n)));
+assert(en('parches').rcp === 110 && en('leer').rcp === 0 && en('adrenalina').rcp === 110);
+assert(en('aesp').ritmo === 'aesp' && en('aesp').co2 < 20 && en('volver').co2 > 35 && en('volver').rcp === 110 && en('cuidar').rcp === 0);
+const solo = simNuevo('examen', R);
+correr(solo, 200);
+assert.strictEqual(solo.fin, 'paro');
+const larga = recorrer(R, 'guiado', 1, 6);
+correr(larga, 900);
+assert.strictEqual(larga.fin, null);
+const viva = recorrer(R, 'examen', 5);
+assert(simVitales(viva).pas >= 90 && simVitales(viva).ritmo === 'st');
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
