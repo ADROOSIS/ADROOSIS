@@ -169,6 +169,10 @@ assert.strictEqual(simVitales(h1).extra[1], '0/10');
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
 const sw = lee('service-worker.js');
+/* Todos los casos se abren desde el módulo Simulador 3D y ninguno desde Estudio */
+const html = lee('index.html'), modulo = html.slice(html.indexOf('id="tab-simulador"'), html.indexOf('id="tab-estudio"'));
+for (const id of Object.keys(SIM_CASOS)) assert(modulo.includes(id === 'torax' ? 'simuladorAbrir(this)' : `simuladorAbrir(this, '${id}')`), `${id} no está en el módulo Simulador 3D`);
+assert.strictEqual(html.split('simuladorAbrir(').length - 1, Object.keys(SIM_CASOS).length);
 for (const a of ['js/simulador-datos.js', 'js/simulador-3d.js', 'js/simulador-cuerpo.js', 'vendor/three/three.min.mjs']) assert(sw.includes(`"./${a}"`), `${a} no se guarda sin conexión`);
 for (const c of Object.values(SIM_CASOS)) {
     const archivo = `js/simulador-${c.id}.js`, escena = lee(archivo);

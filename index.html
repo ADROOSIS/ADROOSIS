@@ -225,6 +225,9 @@
                             <a href="./guias/" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-book-medical text-teal-400"></i> Guías clínicas
                             </a>
+                            <button onclick="switchTab('simulador')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold border border-teal-800/60 shadow-md transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-vr-cardboard text-teal-400"></i> Simulador 3D
+                            </button>
                             <button onclick="switchTab('estudio')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold shadow-md transition-all flex items-center gap-2">
                                 <i class="fa-solid fa-book-open-reader text-indigo-200"></i> Estudio
                             </button>
@@ -526,6 +529,20 @@
                                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Biblioteca de consulta: 88 tríadas clásicas, 92 fichas de medicamentos y 74 temas de semiología con banderas rojas.</p>
                                 </div>
                             </a>
+
+                            <!-- Category Card: Simulador 3D -->
+                            <div onclick="switchTab('simulador')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
+                                <div class="flex items-center justify-between">
+                                    <div class="p-3 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-vr-cardboard text-xl"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-1 transition-transform">Abrir <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 dark:text-white text-base">Simulador 3D</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Practica paro, trauma, parto, reanimación neonatal, intubación, tubo de tórax y sutura con un paciente que responde.</p>
+                                </div>
+                            </div>
 
                             <!-- Category Card: Estudio -->
                             <div onclick="switchTab('estudio')" class="cursor-pointer bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-teal-500 transition-all space-y-3 group">
@@ -1438,6 +1455,68 @@
                         </div>
                     </section>
 
+                <!-- SECTION SIMULADOR: casos 3D (js/simulador-*.js) -->
+                <section id="tab-simulador" class="tab-content space-y-6 hidden">
+                    <div class="border-b border-slate-200 dark:border-slate-700/60 pb-4">
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-vr-cardboard text-teal-500"></i> Simulador 3D
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Practica con un paciente que responde a lo que haces. Elige un caso: puedes hacerlo con guía o como examen.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-truck-medical text-teal-500"></i> Urgencias
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" onclick="simuladorAbrir(this, 'paro')" class="sim-entrada">
+                                <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+                                <span><b>Paro cardíaco</b><span>Comprime al ritmo correcto, lee el monitor, descarga y busca la causa</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" onclick="simuladorAbrir(this, 'trauma')" class="sim-entrada">
+                                <i class="fa-solid fa-motorcycle" aria-hidden="true"></i>
+                                <span><b>Trauma grave</b><span>Sigue el orden xABCDE: detén el sangrado, sella el tórax, cierra la pelvis y remite a tiempo</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" onclick="simuladorAbrir(this, 'parto')" class="sim-entrada">
+                                <i class="fa-solid fa-baby" aria-hidden="true"></i>
+                                <span><b>Parto y hemorragia posparto</b><span>Recibe al bebé, saca la placenta, mide la sangre y detén la hemorragia</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" onclick="simuladorAbrir(this, 'neonatal')" class="sim-entrada">
+                                <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
+                                <span><b>Reanimación del recién nacido</b><span>Nace y no respira: ventílalo antes del primer minuto y logra que el pecho se mueva</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-syringe text-teal-500"></i> Procedimientos
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" onclick="simuladorAbrir(this, 'intubacion')" class="sim-entrada">
+                                <i class="fa-solid fa-head-side-mask" aria-hidden="true"></i>
+                                <span><b>Intubación</b><span>Oxigena, duerme, busca las cuerdas y pasa el tubo antes de que baje la saturación</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" onclick="simuladorAbrir(this)" class="sim-entrada">
+                                <i class="fa-solid fa-lungs" aria-hidden="true"></i>
+                                <span><b>Tubo de tórax</b><span>Un neumotórax a tensión en tus manos: descomprime, abre y pon el tubo mientras vigilas el monitor</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" onclick="simuladorAbrir(this, 'sutura')" class="sim-entrada">
+                                <i class="fa-solid fa-hand-holding-medical" aria-hidden="true"></i>
+                                <span><b>Sutura de heridas</b><span>Revisa nervios y tendones, calcula la lidocaína, lava, cose punto a punto y decide la vacuna</span></span>
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
+                        Son casos de práctica: no reemplazan el entrenamiento supervisado ni el protocolo de tu hospital. Cada caso muestra sus fuentes al terminar.
+                    </p>
+                </section>
+
                 <!-- =========================================================
                      ADROOSIS | MÓDULO ESTUDIO (Galería de repaso)
                 ========================================================= -->
@@ -1496,42 +1575,6 @@
                             <span class="block h-1.5 mt-2 rounded-full bg-teal-900/60 overflow-hidden"><span id="estudio-repaso-barra" class="block h-full rounded-full bg-emerald-300" style="width:0"></span></span>
                         </span>
                         <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-
-                    <button type="button" onclick="simuladorAbrir(this, 'paro')" class="sim-entrada">
-                        <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: paro cardíaco</b><span>Comprime al ritmo correcto, lee el monitor, descarga y busca la causa</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this, 'parto')" class="sim-entrada">
-                        <i class="fa-solid fa-baby" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: parto y hemorragia posparto</b><span>Recibe al bebé, saca la placenta, mide la sangre y detén la hemorragia</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this, 'neonatal')" class="sim-entrada">
-                        <i class="fa-solid fa-stopwatch" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: reanimación del recién nacido</b><span>Nace y no respira: ventílalo antes del primer minuto y logra que el pecho se mueva</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this, 'trauma')" class="sim-entrada">
-                        <i class="fa-solid fa-motorcycle" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: trauma grave</b><span>Sigue el orden xABCDE: detén el sangrado, sella el tórax, cierra la pelvis y remite a tiempo</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this, 'sutura')" class="sim-entrada">
-                        <i class="fa-solid fa-hand-holding-medical" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: sutura de heridas</b><span>Revisa nervios y tendones, calcula la lidocaína, lava, cose punto a punto y decide la vacuna</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this)" class="sim-entrada">
-                        <i class="fa-solid fa-lungs" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: tubo de tórax</b><span>Un neumotórax a tensión en tus manos: descomprime, abre y pon el tubo mientras vigilas el monitor</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="simuladorAbrir(this, 'intubacion')" class="sim-entrada">
-                        <i class="fa-solid fa-head-side-mask" aria-hidden="true"></i>
-                        <span><b>Simulador 3D: intubación</b><span>Oxigena, duerme, busca las cuerdas y pasa el tubo antes de que baje la saturación</span></span>
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
                     </button>
 
                     <div class="space-y-2">
