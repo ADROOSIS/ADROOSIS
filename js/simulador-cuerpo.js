@@ -239,7 +239,7 @@ export function crearMundo({ raspones = false } = {}) {
         codo.rotation.set(mezcla(-.25, 0, u), 0, mezcla(0, -1.95, u));
     };
     brazo(0);
-    return { esc, cam, pac, piel, pielBrazo, cuerpo, manta, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
+    return { esc, cam, pac, piel, pielBrazo, cuerpo, codo, cama, manta, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
 }
 
 /* Catéter en el antebrazo izquierdo. Devuelve el sitio, para apuntarle la jeringa. */
@@ -260,6 +260,18 @@ export function brazoDe(a, b, guante, tela) {
     d.position.copy(a).lerp(c, .5); e.position.copy(c).lerp(b, .5);
     d.quaternion.copy(q); e.quaternion.copy(q);
     return grupo(d, e);
+}
+
+/* Manos con guante y su brazo. dedos: hacia dónde apuntan; palma: hacia dónde mira la palma; brazo: el codo, en los ejes de la mano. */
+export function manosDe(guante, tela, escala) {
+    const g0 = malla(sdMano, [-.2, -.5, -.12], [.24, .1, .12], .018);
+    return (p, dedos, palma, brazo) => {
+        const g = grupo(pieza(g0, guante), brazoDe(V(0, .05, 0), brazo, guante, tela)), Y = V(...dedos).normalize().negate(), Z = V(...palma), X = V().crossVectors(Y, Z).normalize();
+        Z.crossVectors(X, Y);
+        g.quaternion.setFromRotationMatrix(g.matrix.makeBasis(X, Y, Z));
+        g.position.set(...p); g.scale.setScalar(escala);
+        return g;
+    };
 }
 
 /* Bata de hospital: cubre el pecho. */

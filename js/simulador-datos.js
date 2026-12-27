@@ -941,7 +941,199 @@ const SIM_NEONATAL = {
     alUsar: (e) => `Cuentas ${Math.round(e.fc / 10)} latidos en 6 segundos: unos ${Math.round(e.fc / 10) * 10} por minuto. ` + (simHecho(e, 'presion') ? 'El aire entra en los dos pulmones.' : simHecho(e, 'mascarilla') ? 'No se oye entrar aire.' : 'No respira.')
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL };
+const SIM_TRAUMA = {
+    id: 'trauma',
+    titulo: 'Trauma grave: revisión xABCDE',
+    caso: 'Motociclista de 26 años y 70 kg, chocó hace 25 minutos. Llega a un hospital rural pálido, sudoroso y somnoliento. Un muslo sangra a chorros y respira con ruido. El casco está intacto y la cabeza no tiene heridas.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'El paciente llegó vivo a cirugía',
+    fracaso: 'El paciente entró en paro por la hemorragia',
+    despuesT: 'Durante el traslado',
+    paro: 'Perdió demasiada sangre. Controla primero el sangrado que se ve y después sigue el orden: vía aérea, respiración, circulación, estado neurológico y exposición.',
+    fuentes: [
+        ['ATLS 11 (2025): xABCDE', 'https://www.facs.org/for-medical-professionals/news-publications/news-and-articles/acs-brief/september-16-2025-issue/trauma-care-gets-major-upgrade-with-launch-of-atls-11/'],
+        ['Guía europea 2023: hemorragia en trauma', 'https://doi.org/10.1186/s13054-023-04327-7'],
+        ['Manual MSD: paciente con trauma', 'https://www.msdmanuals.com/professional/injuries-poisoning/approach-to-the-trauma-patient/approach-to-the-trauma-patient'],
+        ['Manual MSD: neumotórax abierto', 'https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/open-pneumothorax'],
+        ['TCCC 13-02: sello de tórax', 'https://doi.org/10.55460/739G-PP0W'],
+        ['Guía clínica militar británica: torniquete', 'https://cgo.mod.uk/clinical-guidelines-for-operations/resuscitation-procedures/tourniquet-use/'],
+        ['Posición de la faja pélvica (2011)', 'https://doi.org/10.1302/0301-620X.93B11.27023']
+    ],
+    herramientas: [
+        { id: 'fonendo', t: 'Fonendo', i: 'fa-stethoscope', libre: 1 },
+        { id: 'gasas', t: 'Gasas', i: 'fa-bandage', no: 'Una gasa no resuelve lo que amenaza su vida en este momento.' },
+        { id: 'torniquete', t: 'Torniquete', i: 'fa-ring', no: 'El torniquete es para una extremidad que sigue sangrando pese a la presión.' },
+        { id: 'manos', t: 'Manos', i: 'fa-hands', no: 'Ahora hace falta otra cosa, no una maniobra con las manos.' },
+        { id: 'aire', t: 'Aire', i: 'fa-wind', no: 'La succión y el oxígeno van cuando revisas la vía aérea.' },
+        { id: 'venas', t: 'Vena', i: 'fa-droplet', no: 'Los accesos y la sangre van en la C. Hay algo más urgente o que ya sigue.' },
+        { id: 'faja', t: 'Faja pélvica', i: 'fa-hands-holding-circle', no: 'La faja va en la C, cuando sospechas una fractura de pelvis.' },
+        { id: 'ecografo', t: 'Ecógrafo', i: 'fa-wave-square', no: 'La ecografía busca sangre que no se ve. No debe retrasar lo que ya amenaza su vida.' },
+        { id: 'linterna', t: 'Linterna', i: 'fa-eye', no: 'Las pupilas y el Glasgow van en la D, después de la circulación.' },
+        { id: 'tijeras', t: 'Tijeras', i: 'fa-scissors', no: 'La exposición completa es la E, al final de la revisión.' }
+    ],
+    pasos: [
+        {
+            id: 'presion', t: 'x: sangrado masivo', vista: 'general', pide: '¿Qué haces primero?',
+            guia: 'Desde 2025, el orden empieza con una x: el sangrado externo que lo puede matar en minutos.',
+            ops: [
+                ['comprimir', 'Comprimir con fuerza la herida del muslo', 1, 'Presión directa y fuerte sobre el sitio que sangra. Mientras tanto, alguien trae el torniquete.'],
+                ['via', 'Abrir la vía aérea', 0, 'Es lo que sigue. Con un sangrado así, primero va la x: puede morir en minutos.'],
+                ['venas1', 'Canalizar dos venas y pasar líquidos', 0, 'Lo que entra por la vena sale por la herida. Primero detén el sangrado.']
+            ]
+        },
+        {
+            id: 'torniquete', t: 'x: sigue sangrando', vista: 'muslo', tool: 'torniquete', pide: '¿Dónde pones el torniquete?',
+            guia: 'Haces presión y la sangre sigue saliendo entre los dedos.',
+            ops: [
+                ['arriba', 'Unos 5 a 7 cm por encima de la herida', 1, 'Sobre la piel y nunca sobre una articulación. Aprieta hasta que deje de sangrar y anota la hora a la vista.'],
+                ['encima', 'Encima de la herida', 0, 'No comprime la arteria antes de la lesión. Va más arriba, hacia el corazón.'],
+                ['rodilla', 'Sobre la rodilla', 0, 'Queda por debajo de la herida y sobre una articulación: no detiene nada.']
+            ]
+        },
+        {
+            id: 'mandibula', t: 'A: vía aérea', vista: 'cara', tool: 'manos', puntos: 0, pide: 'Ronca y no te responde claro. ¿Cómo abres la vía aérea?',
+            guia: 'La lengua cae hacia atrás. Mientras no se descarte, supón que hay lesión en el cuello.',
+            ops: [
+                ['traccion', 'Adelantar la mandíbula sin mover el cuello', 1, 'Otra persona sostiene la cabeza alineada. Después va el collar, hasta descartar lesión cervical.'],
+                ['extender', 'Extender la cabeza hacia atrás', 0, 'Mueve la columna cervical, que puede estar lesionada.'],
+                ['sentar', 'Sentarlo para que respire mejor', 0, 'Está en choque y con posible lesión de columna. Debe seguir acostado y alineado.']
+            ]
+        },
+        {
+            id: 'succion', t: 'A: sangre en la boca', vista: 'cara', tool: 'aire', puntos: 0, pide: '¿Qué haces?',
+            guia: 'Al abrirle la boca ves sangre. Tose cuando la tocas y ya respira sin ronquido.',
+            ops: [
+                ['aspirar', 'Aspirar lo que ves y poner oxígeno con reservorio', 1, 'Evita la hipoxia desde el comienzo. Si el Glasgow baja a 8 o menos, o no puede respirar bien, hay que intubar.'],
+                ['girar', 'Girarle solo la cabeza hacia un lado', 0, 'Le tuerces el cuello. Si hay que girarlo, se gira todo el cuerpo en bloque.'],
+                ['intubar', 'Inducir e intubar de inmediato', 0, 'Está en choque y la inducción puede causarle un paro. Con la vía aérea abierta, primero mejora la presión.']
+            ]
+        },
+        {
+            id: 'aposito', t: 'B: herida que silba', vista: 'torax', tool: 'gasas', puntos: 0, dentro: 1, pide: '¿Cómo la cubres?',
+            guia: 'Hay una herida en el tórax izquierdo que silba cuando respira: el aire entra por ahí y el pulmón se colapsa.',
+            ops: [
+                ['tres', 'Apósito que no deje pasar aire, fijo por tres lados', 1, 'Al inspirar se pega y tapa; al espirar deja salir el aire. Un sello con válvula hace lo mismo. Vigílalo.'],
+                ['cuatro', 'Apósito sellado por los cuatro lados', 0, 'El aire que escapa del pulmón queda atrapado y puede causar un neumotórax a tensión.'],
+                ['meter', 'Meter gasas dentro de la herida', 0, 'No sella y puede quedar material dentro del tórax. Se cubre por fuera.']
+            ]
+        },
+        {
+            id: 'tension', t: 'B: empeora de repente', vista: 'torax', tool: 'manos', puntos: 0, dentro: 1, pide: 'Bajan la presión y la saturación. ¿Qué haces?',
+            guia: 'Un coágulo pegó el borde libre del apósito. Respira más rápido y se le marcan las venas del cuello.',
+            ops: [
+                ['levantar', 'Levantar un borde del apósito para que salga el aire', 1, 'Era un neumotórax a tensión. Si no mejora, retira el apósito o descomprime con aguja o con el dedo. Luego va el tubo de tórax.'],
+                ['reforzar', 'Reforzar el apósito con más cinta', 0, 'Así atrapas más aire. El apósito es la causa.'],
+                ['radio', 'Pedir una radiografía para confirmar', 0, 'Es un diagnóstico clínico. Esperar la imagen puede costarle la vida.']
+            ]
+        },
+        {
+            id: 'accesos', t: 'C: accesos venosos', vista: 'brazos', tool: 'venas', puntos: 0, pide: '¿Qué acceso prefieres?',
+            guia: 'Respira mejor. Sigue frío y sudoroso, con pulso débil: está en choque.',
+            ops: [
+                ['dos', 'Dos catéteres gruesos (14 o 16), uno en cada brazo', 1, 'Cortos y gruesos: pasan más rápido. Toma muestras para lactato, hemoglobina, coagulación y pruebas cruzadas.'],
+                ['delgado', 'Un catéter 22 en la mano', 0, 'Es muy delgado para reponer sangre con rapidez.'],
+                ['pierna', 'Una vena de la pierna herida', 0, 'Esa pierna tiene un torniquete. Usa los brazos.']
+            ]
+        },
+        {
+            id: 'sangre', t: 'C: reponer', vista: 'brazos', tool: 'venas', puntos: 0, pide: '¿Qué le pasas y hasta dónde?',
+            guia: 'Todavía puede tener un sangrado interno. Subir demasiado la presión lo aumenta.',
+            ops: [
+                ['meta', 'Pedir sangre ya y buscar una sistólica de 80 a 90', 1, 'Mientras llega, solución salina en poca cantidad. Si hubiera trauma de cráneo grave, la meta es otra: presión media de 80 o más.'],
+                ['litros', 'Solución salina hasta llegar a 120', 0, 'Diluye la sangre, la enfría y aumenta el sangrado que no has controlado.'],
+                ['dextrosa', 'Dextrosa al 5 %', 0, 'No repone volumen y es peligrosa si hay lesión cerebral.']
+            ]
+        },
+        {
+            id: 'tranexamico', t: 'C: ácido tranexámico', vista: 'brazos', tool: 'venas', puntos: 0, pide: '¿Cuándo y cuánto?',
+            guia: 'Sangra mucho y el accidente fue hace menos de una hora.',
+            ops: [
+                ['ahora', '1 g por la vena en 10 minutos, ya', 1, 'Lo antes posible y siempre dentro de las primeras 3 horas. Sigue 1 g en infusión durante 8 horas.'],
+                ['examenes', 'Esperar los exámenes de coagulación', 0, 'No se esperan resultados: cada minuto cuenta.'],
+                ['manana', '1 g si sigue sangrando después de 4 horas', 0, 'Pasadas 3 horas ya no se recomienda.']
+            ]
+        },
+        {
+            id: 'faja', t: 'C: pelvis', vista: 'pelvis', tool: 'faja', dentro: 1, pide: '¿A qué altura va la faja?',
+            guia: 'Le duele la pelvis y se siente inestable. Ahí puede perder mucha sangre sin que se vea.',
+            ops: [
+                ['trocanteres', 'En los trocánteres mayores', 1, 'Junta los huesos y reduce el sangrado. Sin faja, sirve una sábana bien apretada a esa misma altura.'],
+                ['crestas', 'En las crestas ilíacas', 0, 'Es el error más común: ahí no cierra bien la pelvis. Va más abajo.'],
+                ['cintura', 'En la cintura', 0, 'No toca la pelvis y estorba para revisar el abdomen.']
+            ]
+        },
+        {
+            id: 'eco', t: 'C: ecografía FAST', vista: 'eco', tool: 'ecografo', puntos: 0, pide: '¿Qué ves entre el bazo y el riñón izquierdo?',
+            guia: 'La presión solo se sostiene con la sangre que le pasas. Buscas sangre en el abdomen, el pericardio y el tórax.',
+            ops: [
+                ['liquido', 'Una franja negra: líquido libre', 1, 'En este contexto es sangre: necesita cirugía. No lo lleves a tomografía si está inestable.'],
+                ['normal', 'Los órganos se tocan: es normal', 0, 'Mira de nuevo: una franja negra separa los dos órganos.'],
+                ['vejiga', 'La vejiga llena', 0, 'La vejiga se ve en la pelvis. Aquí estás en el flanco izquierdo.']
+            ]
+        },
+        {
+            id: 'glasgow', t: 'D: estado neurológico', vista: 'cara', tool: 'linterna', puntos: 0, pide: 'Abre los ojos cuando le hablas, está confundido y obedece órdenes. ¿Cuál es su Glasgow?',
+            guia: 'Las pupilas son iguales y se cierran con la luz. Mueve las cuatro extremidades.',
+            ops: [
+                ['trece', '13', 1, 'Ojos 3, verbal 4 y motor 6. Repítelo: el choque y la hipoxia también lo bajan. Mide la glucosa.'],
+                ['quince', '15', 0, 'Para 15 tendría que abrir los ojos solo y estar orientado.'],
+                ['nueve', '9', 0, 'Obedece órdenes: eso ya vale 6. Suma ojos 3 y verbal 4.']
+            ]
+        },
+        {
+            id: 'exponer', t: 'E: exposición', vista: 'general', tool: 'tijeras', puntos: 0, pide: '¿Cómo lo revisas?',
+            guia: 'Falta ver la espalda. Ya está perdiendo calor.',
+            ops: [
+                ['bloque', 'Quitar la ropa, girarlo en bloque y abrigarlo', 1, 'Revisa espalda, axilas y pliegues. Luego mantas y líquidos tibios: el frío empeora el sangrado.'],
+                ['sinropa', 'Dejarlo descubierto para vigilarlo', 0, 'La hipotermia altera la coagulación. Revisa rápido y abrígalo.'],
+                ['vestido', 'Revisar solo donde le duele', 0, 'Así se pasan por alto heridas en la espalda, las axilas o el periné.']
+            ]
+        },
+        {
+            id: 'remitir', t: 'Remitir', vista: 'general', pide: 'En tu hospital no hay cirujano. ¿Qué haces?',
+            guia: 'Tiene sangre en el abdomen y la pelvis inestable. Necesita cirugía.',
+            ops: [
+                ['ya2', 'Llamar y trasladarlo ya al centro de trauma', 1, 'Informa en el mismo orden, xABCDE: hora del torniquete, vía aérea, tórax, sangre y tranexámico, Glasgow y temperatura.'],
+                ['estudios', 'Completar primero radiografías y exámenes', 0, 'Lo que no cambia tu conducta solo retrasa la cirugía.'],
+                ['aflojar', 'Aflojar el torniquete antes de salir', 0, 'Volvería a sangrar. Lo retira el equipo que puede operarlo.']
+            ]
+        }
+    ],
+    despues: [
+        'Si empeora, vuelve a empezar por la x.',
+        'No aflojes el torniquete. La hora en que lo pusiste debe viajar con el paciente.',
+        'Si recibe mucha sangre, vigila el calcio ionizado y corrígelo.',
+        'Cuando esté más estable, pon el tubo de tórax.',
+        'Si el Glasgow baja a 8 o menos, asegura la vía aérea y mantén la presión media en 80 o más.',
+        'La revisión de cabeza a pies se hace después, cuando ya nada amenace su vida.'
+    ],
+
+    /* Paciente: sangre perdida en mL. El sangrado baja con la presión, el torniquete y la faja. */
+    inicio: () => ({ sangre: 900, pas: 80, ox: 86, fr: 32, colapso: .55, apretado: 0 }),
+    vitales(e) {
+        const pas = Math.round(e.pas), fc = Math.round(Math.min(150, 72 + (122 - e.pas) * 1.45));
+        return { fc, pas, pad: Math.round(pas * .58), spo2: Math.round(e.ox), fr: Math.round(e.fr), extra: ['Sangre', `${Math.round(e.sangre / 10) * 10} mL`, true] };
+    },
+    tiempo(e, dt, va) {
+        const listo = (id) => simHecho(e, id), tension = listo('aposito') && !listo('tension');
+        va('apretado', tension ? 1 : 0, 3);
+        va('pas', Math.max(48, listo('sangre') ? 88 : 116 - e.sangre * .037) - 16 * e.apretado, .15);
+        va('ox', tension ? 85 : listo('tension') ? 96 : listo('succion') ? 91 : listo('mandibula') ? 88 : 86, .4);
+        va('fr', tension ? 38 : listo('tension') ? 24 : 32, .4);
+        va('colapso', tension ? .8 : listo('tension') ? .22 : listo('aposito') ? .4 : .55, 5);
+        if (e.fin) return;
+        const ritmo = listo('faja') ? .3 : listo('torniquete') ? 1.2 : listo('presion') ? 4 : 8;
+        e.sangre = Math.min(e.modo === 'guiado' ? 1500 : 9999, e.sangre + ritmo * dt * (e.leyendo ? 0 : 1));
+        if (e.sangre >= 2300) e.fin = 'paro';
+    },
+    alFallar(e) {
+        e.sangre = Math.min(e.modo === 'guiado' ? 1500 : 9999, e.sangre + 90);
+        if (e.sangre >= 2300) e.fin = 'paro';
+    },
+    alUsar: (e) => simHecho(e, 'tension') ? 'Entra aire en los dos lados, algo menos en el izquierdo. Los ruidos del corazón se oyen bien.' : 'Entra mucho menos aire en el lado izquierdo del tórax.'
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA };
 
 /* ---------- Motor común ---------- */
 
@@ -1010,4 +1202,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
