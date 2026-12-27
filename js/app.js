@@ -6596,6 +6596,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
         go: () => { switchTab('estudio'); simuladorAbrir(null, 'trauma'); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: sutura de heridas', sub: 'Estudio: examen, lidocaína, lavado, puntos simples y tétanos',
+        keys: 'simulador simulacion 3d sutura suturar coser herida laceracion cortada puntos nailon nylon', body: 'lidocaina dosis maxima anestesia local irrigacion vidrio nervio mediano tendon nudo tetanos vacuna retiro de puntos practica',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'sutura'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({

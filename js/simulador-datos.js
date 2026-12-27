@@ -1133,7 +1133,199 @@ const SIM_TRAUMA = {
     alUsar: (e) => simHecho(e, 'tension') ? 'Entra aire en los dos lados, algo menos en el izquierdo. Los ruidos del corazón se oyen bien.' : 'Entra mucho menos aire en el lado izquierdo del tórax.'
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA };
+const SIM_SUTURA = {
+    id: 'sutura',
+    titulo: 'Sutura de una herida',
+    caso: 'Persona de 22 años y 60 kg, sin alergias ni enfermedades. Hace 3 horas se cortó el antebrazo derecho al caer sobre una ventana rota, en un patio con tierra. La herida mide 5 cm, está abierta y todavía sangra un poco.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'La herida quedó bien cerrada',
+    despuesT: 'Al salir de urgencias',
+    fuentes: [
+        ['AAFP 2017: reparación de heridas', 'https://www.aafp.org/pubs/afp/issues/2017/0515/p628.html'],
+        ['Manual MSD: laceraciones', 'https://www.msdmanuals.com/professional/injuries-poisoning/lacerations-and-abrasions/lacerations'],
+        ['Manual MSD: limpiar, irrigar y cubrir', 'https://www.msdmanuals.com/professional/injuries-poisoning/how-to-care-for-wounds-and-lacerations/how-to-cleanse-irrigate-debride-and-dress-wounds'],
+        ['Manual MSD: puntos simples', 'https://www.msdmanuals.com/professional/injuries-poisoning/how-to-care-for-wounds-and-lacerations/how-to-repair-a-laceration-with-simple-interrupted-sutures'],
+        ['Ficha técnica de la lidocaína', 'https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=6899113c-dee4-4227-9f68-475fcce6b91e'],
+        ['Examen de los nervios de la mano (2021)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8077990/'],
+        ['CDC 2026: tétanos en heridas', 'https://www.cdc.gov/tetanus/hcp/clinical-guidance/index.html']
+    ],
+    herramientas: [
+        { id: 'gasas', t: 'Gasas', i: 'fa-bandage', no: 'Cubrir ahora deja sin resolver lo que sigue.' },
+        { id: 'tacto', t: 'Hisopo', i: 'fa-hand-pointer', no: 'La sensibilidad se prueba antes de anestesiar. Ahora sigue otra cosa.' },
+        { id: 'rayos', t: 'Rayos X', i: 'fa-x-ray', no: 'La radiografía se pide después del examen y antes de cerrar, para buscar vidrios.' },
+        { id: 'anestesia', t: 'Anestesia', i: 'fa-syringe', no: 'La anestesia va después de probar los nervios y antes de lavar a fondo.' },
+        { id: 'lavado', t: 'Lavado', i: 'fa-shower', no: 'El lavado a presión va cuando ya no sangra ni le duele, y antes de cerrar.' },
+        { id: 'pinza', t: 'Pinza', i: 'fa-magnifying-glass', no: 'La exploración del fondo se hace con la herida anestesiada y lavada.' },
+        { id: 'porta', t: 'Portaagujas', i: 'fa-circle-nodes', no: 'Aún no se puede suturar, o ya terminaste los puntos.' },
+        { id: 'vacuna', t: 'Vacuna', i: 'fa-shield-virus', no: 'El tétanos se decide al final, con la herida ya resuelta.' }
+    ],
+    pasos: [
+        {
+            id: 'comprimir', t: 'Detener el sangrado', vista: 'general', tool: 'gasas', puntos: 0, pide: '¿Cómo detienes el sangrado?',
+            guia: 'Sale sangre oscura y continua, sin chorro. La mano está rosada.',
+            ops: [
+                ['presion', 'Presión directa con gasa y el brazo en alto', 1, 'Es lo primero. Sin sangre se ve el fondo de la herida y se puede examinar bien.'],
+                ['pinzar', 'Pinzar los vasos del fondo', 0, 'Puedes dañar un nervio que va al lado del vaso. Primero, presión directa.'],
+                ['cerrar', 'Suturar ya para que deje de sangrar', 0, 'Cerrarías sin revisar nervios, tendones ni vidrios, y sin lavar.']
+            ]
+        },
+        {
+            id: 'antes', t: 'Antes de anestesiar', vista: 'mano', pide: '¿Qué revisas antes de poner anestesia?',
+            guia: 'Dejó de sangrar. La herida queda cerca de nervios, tendones y arterias que van a la mano.',
+            ops: [
+                ['distal', 'Sensibilidad, movimiento y circulación de la mano', 1, 'Con anestesia ya no puedes saber si hay un nervio lesionado. Compara con la otra mano y anótalo.'],
+                ['nada', 'Nada: primero se quita el dolor', 0, 'Después de anestesiar, una mano dormida puede ser un nervio cortado y no lo sabrías.'],
+                ['solopulso', 'Solo el pulso', 0, 'El pulso no descarta una lesión de nervio o de tendón.']
+            ]
+        },
+        {
+            id: 'nervio', t: 'Nervio mediano', vista: 'mano', tool: 'tacto', pide: '¿Dónde pruebas el nervio mediano?',
+            guia: 'La herida está en el centro del antebrazo, por donde pasa el mediano.',
+            ops: [
+                ['indice', 'En la yema del índice', 1, 'Siente igual que en la otra mano. El cubital se prueba en el meñique y el radial en el dorso, entre el pulgar y el índice.'],
+                ['menique', 'En la yema del meñique', 0, 'Ese es el nervio cubital.'],
+                ['dorso', 'En el dorso, entre el pulgar y el índice', 0, 'Ese es el nervio radial.']
+            ]
+        },
+        {
+            id: 'tendon', t: 'Tendones', vista: 'mano', pide: '¿Cómo buscas una lesión de tendón?',
+            guia: 'Un tendón cortado a medias puede verse normal con la mano quieta.',
+            ops: [
+                ['resistencia', 'Doblar cada dedo y la muñeca contra resistencia', 1, 'Tiene fuerza completa y no le duele. Más adelante mirarás el fondo mientras mueve los dedos.'],
+                ['reposo', 'Mirar la mano en reposo', 0, 'Solo cambia cuando el tendón está cortado del todo. Una lesión parcial se te escapa.'],
+                ['preguntar', 'Preguntarle si puede mover la mano', 0, 'No basta: hay que probar cada dedo, porque otro tendón puede compensar.']
+            ]
+        },
+        {
+            id: 'placa', t: 'Radiografía', vista: 'radio', tool: 'rayos', puntos: 0, pide: '¿Qué ves?',
+            guia: 'Se cortó con vidrio. El vidrio casi siempre se ve en una radiografía simple, aunque mida cerca de 1 mm.',
+            ops: [
+                ['vidrio', 'Un fragmento de vidrio en la herida', 1, 'Hay que sacarlo antes de cerrar. La madera y el plástico casi nunca se ven: para eso sirve la ecografía.'],
+                ['fractura', 'Una fractura del radio', 0, 'Los bordes del radio y del cúbito están completos. Mira los tejidos blandos.'],
+                ['normal', 'Nada: es normal', 0, 'Mira de nuevo: hay una mancha blanca y angulosa que no es hueso.']
+            ]
+        },
+        {
+            id: 'dosis', t: 'Dosis de anestesia', vista: 'herida', tool: 'anestesia', puntos: 0, pide: 'Tienes lidocaína al 2 % sin epinefrina. Pesa 60 kg. ¿Cuál es el máximo?',
+            guia: 'Sin epinefrina, el tope es 4,5 mg/kg y nunca más de 300 mg. Al 2 % hay 20 mg en cada mL.',
+            ops: [
+                ['trece', '13 mL', 1, '60 × 4,5 = 270 mg, y 270 ÷ 20 = 13,5 mL. Es el tope, no la meta: usa lo mínimo que la duerma.'],
+                ['veintisiete', '27 mL', 0, 'Ese sería el tope si fuera al 1 %. Al 2 % serían 540 mg: el doble, con riesgo de convulsiones y arritmias.'],
+                ['veintiuno', '21 mL', 0, 'Son 420 mg, es decir, 7 mg/kg. Ese tope es solo con epinefrina.']
+            ]
+        },
+        {
+            id: 'infiltrar', t: 'Infiltrar', vista: 'herida', tool: 'anestesia', puntos: 0, pide: '¿Cómo la inyectas para que duela menos?',
+            guia: 'Vas a dormir todo el contorno de la herida.',
+            ops: [
+                ['borde', 'Por dentro del borde de la herida, lento y con aguja fina', 1, 'Aspira antes de cada inyección. También ayuda que esté tibia. Avanza siempre desde una zona ya dormida.'],
+                ['piel', 'A través de la piel sana, rápido', 0, 'Duele más: atraviesa piel sin dormir y distiende el tejido de golpe.'],
+                ['chorro', 'Echarla sobre la herida', 0, 'La lidocaína inyectable no duerme bien así. Para uso tópico hay preparaciones especiales.']
+            ]
+        },
+        {
+            id: 'lavar', t: 'Lavar', vista: 'herida', tool: 'lavado', puntos: 0, pide: '¿Con qué lavas la herida?',
+            guia: 'Ya no le duele. Se ve tierra en el fondo.',
+            ops: [
+                ['presion2', '250 a 500 mL a presión, con solución salina o agua potable', 1, 'Son 50 a 100 mL por cada centímetro. Con jeringa de 35 mL y catéter 18 o 19. El agua potable no aumenta las infecciones.'],
+                ['yodo', 'Yodopovidona dentro de la herida', 0, 'Daña el tejido y retrasa la cicatrización. El antiséptico va solo en la piel de alrededor.'],
+                ['gasita', 'Una gasa húmeda y 20 mL de solución salina', 0, 'Es muy poco para 5 cm con tierra. Lo que limpia es el volumen a presión.']
+            ]
+        },
+        {
+            id: 'explorar', t: 'Explorar el fondo', vista: 'fondo', tool: 'pinza', puntos: 0, pide: '¿Qué haces ahora?',
+            guia: 'Con el fondo limpio se ve el vidrio. Debajo brilla un tendón.',
+            ops: [
+                ['sacar', 'Sacar el vidrio con pinza y mirar el tendón mientras mueve los dedos', 1, 'Salió completo y el tendón está entero en todo su recorrido. Si no estuviera seguro, repite la radiografía.'],
+                ['dedo', 'Buscar más vidrios con el dedo', 0, 'Te puedes cortar. Usa la punta de una pinza y buena luz.'],
+                ['dejar', 'Dejarlo si no molesta', 0, 'Un cuerpo extraño favorece la infección, el dolor y la mala cicatrización.']
+            ]
+        },
+        {
+            id: 'hilo', t: 'Escoger el hilo', vista: 'herida', pide: '¿Con qué hilo coses la piel del antebrazo?',
+            guia: 'Son menos de 18 horas y la herida está limpia: se puede cerrar hoy.',
+            ops: [
+                ['cuatro', 'Nailon 4-0', 1, 'No se absorbe y sostiene bien en el antebrazo. También sirve 5-0.'],
+                ['seis', 'Nailon 6-0', 0, 'Es muy fino para el antebrazo. Se usa en la cara.'],
+                ['tres', 'Seda 3-0', 0, 'La seda irrita más el tejido, y 3-0 se deja para piel gruesa, como la espalda o la planta.']
+            ]
+        },
+        {
+            id: 'primero', t: 'Primer punto', vista: 'herida', tool: 'porta', pide: '¿Dónde pones el primer punto?',
+            guia: 'La aguja se toma con la punta del portaagujas, cerca de donde termina su tercio posterior.',
+            ops: [
+                ['mitad', 'En la mitad de la herida', 1, 'Así los bordes quedan alineados. Los demás van en la mitad de cada espacio que quede abierto.'],
+                ['punta', 'En un extremo', 0, 'Si empiezas por una punta, los bordes se corren y sobra piel en la otra.'],
+                ['lejos', 'A 3 cm del borde', 0, 'Queda demasiado lejos: arruga la piel y no junta los bordes.']
+            ]
+        },
+        {
+            id: 'aguja', t: 'Paso de la aguja', vista: 'corte', tool: 'porta', puntos: 0, pide: '¿Cómo entra la aguja?',
+            guia: 'Este es un corte de la piel. Los bordes deben quedar un poco levantados hacia afuera.',
+            ops: [
+                ['noventa', 'A 90 grados, honda y a igual distancia en los dos lados', 1, 'Gira la muñeca y sigue la curva de la aguja. Debe ir más honda que su distancia al borde: así los bordes se levantan.'],
+                ['acostada', 'Acostada, apenas bajo la piel', 0, 'Los bordes se hunden hacia adentro y queda un espacio vacío debajo.'],
+                ['desigual', 'Honda en un lado y superficial en el otro', 0, 'Un borde queda más alto que el otro y la cicatriz se nota.']
+            ]
+        },
+        {
+            id: 'nudo', t: 'El nudo', vista: 'fondo', tool: 'porta', puntos: 0, pide: '¿Cuánto lo aprietas?',
+            guia: 'La primera vuelta es doble para que no se afloje. Después van otras tres sencillas, alternando el sentido.',
+            ops: [
+                ['juntar', 'Solo hasta que los bordes se toquen', 1, 'La piel se hincha después. Deja el nudo a un lado de la herida y los cabos de cerca de 1 cm.'],
+                ['blanca', 'Hasta que la piel se ponga blanca', 0, 'Blanca es sin sangre: el borde se puede necrosar y quedan marcas.'],
+                ['flojo', 'Flojo, con una sola vuelta', 0, 'Se suelta y la herida se abre. Son unas cuatro vueltas en total.']
+            ]
+        },
+        {
+            id: 'resto', t: 'Los demás puntos', vista: 'herida', tool: 'porta', puntos: 0, pide: '¿Qué separación dejas entre los puntos?',
+            guia: 'Falta cerrar los dos lados del primer punto.',
+            ops: [
+                ['igual', 'La misma que hay del punto al borde', 1, 'Si entras a 7 mm del borde, cada 7 mm va un punto. Termina cuando ya no queden espacios abiertos.'],
+                ['separados', '2 cm entre cada uno', 0, 'Quedan espacios abiertos y demasiada tensión en cada punto.'],
+                ['juntos', '2 mm entre cada uno', 0, 'Tantos puntos dejan más material extraño y quitan irrigación al borde.']
+            ]
+        },
+        {
+            id: 'tetanos', t: 'Tétanos', vista: 'hombro', tool: 'vacuna', puntos: 0, pide: 'Tiene el esquema completo y la última dosis fue hace 7 años. ¿Qué necesita?',
+            guia: 'La herida tuvo tierra: cuenta como sucia. En las sucias el límite es de 5 años; en las limpias y pequeñas, de 10.',
+            ops: [
+                ['refuerzo', 'Solo un refuerzo de la vacuna', 1, 'Pasaron más de 5 años y la herida es sucia. Si no supiera sus dosis o le faltaran, también iría inmunoglobulina, 250 UI.'],
+                ['nada2', 'Nada: aún no pasan 10 años', 0, 'Diez años es para heridas limpias y pequeñas. Esta tuvo tierra.'],
+                ['suero', 'Vacuna e inmunoglobulina', 0, 'Con el esquema completo no necesita inmunoglobulina, salvo VIH o inmunodeficiencia grave.']
+            ]
+        },
+        {
+            id: 'cubrir', t: 'Cubrir y dar salida', vista: 'herida', tool: 'gasas', puntos: 0, pide: '¿Cómo la mandas a casa?',
+            guia: 'La herida cierra bien y la mano sigue rosada, con fuerza y sensibilidad.',
+            ops: [
+                ['control', 'Apósito que no se pegue, control en 2 días y retirar puntos entre 7 y 10', 1, 'La herida cura mejor húmeda. Algunas guías dejan los puntos del brazo hasta 14 días: decide según cómo la veas.'],
+                ['antibiotico', 'Apósito y antibiótico oral para todos', 0, 'En una herida simple, sin mordedura, el antibiótico preventivo no reduce las infecciones.'],
+                ['tresdias', 'Apósito y retirar los puntos a los 3 días', 0, 'Es muy pronto y se puede abrir. De 3 a 5 días es para la cara.']
+            ]
+        }
+    ],
+    despues: [
+        'Volver si hay más dolor, enrojecimiento, pus, fiebre o rayas rojas que suben por el brazo.',
+        'Volver si se le duerme la mano o pierde fuerza.',
+        'Mantener el apósito seco y en su sitio hasta el control de los 2 días.',
+        'Remite si hay lesión de tendón, nervio, arteria o hueso, o si la herida entra en una articulación.',
+        'Una herida infectada no se cierra: se lava, se deja abierta y se revisa entre el día 3 y el 5.'
+    ],
+
+    /* Paciente estable: lo que cambia es el dolor, de 0 a 10. Aquí no hay paro; los errores solo bajan la nota. */
+    inicio: () => ({ dolor: 6 }),
+    vitales(e) {
+        const d = Math.round(e.dolor);
+        return { fc: Math.round(74 + 4 * e.dolor), pas: Math.round(116 + 2 * e.dolor), pad: Math.round(72 + e.dolor), spo2: 98, fr: Math.round(15 + e.dolor / 2), extra: ['Dolor', `${d}/10`, d > 6] };
+    },
+    tiempo(e, dt, va) {
+        va('dolor', simHecho(e, 'infiltrar') ? 0 : simHecho(e, 'comprimir') ? 4 : 6, .6);
+    },
+    alFallar(e) { e.dolor = Math.min(10, e.dolor + (simHecho(e, 'infiltrar') ? 1 : 2)); }
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA };
 
 /* ---------- Motor común ---------- */
 
@@ -1202,4 +1394,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
