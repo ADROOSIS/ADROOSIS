@@ -233,7 +233,7 @@ export function crearMundo({ raspones = false } = {}) {
         codo.rotation.set(mezcla(-.25, 0, u), 0, mezcla(0, -1.95, u));
     };
     brazo(0);
-    return { esc, cam, pac, piel, pielBrazo, cuerpo, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
+    return { esc, cam, pac, piel, pielBrazo, cuerpo, manta, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
 }
 
 /* Catéter en el antebrazo izquierdo. Devuelve el sitio, para apuntarle la jeringa. */
@@ -247,3 +247,54 @@ export function cateter(pac, plastico) {
     return vena;
 }
 export const jeringa = (plastico, color) => grupo(barra(.012, .02, 0, .1, METAL), barra(.03, .07, .1, .16, plastico), barra(.07, .07, .16, .62, mat(0xe2f3fb, { transparent: true, opacity: .6 })), barra(.06, .06, .18, .48, mat(color, { transparent: true, opacity: .85 })), barra(.02, .02, .48, .84, plastico), barra(.075, .075, .82, .85, plastico));
+
+/* Antebrazo y manga de quien reanima, entre dos puntos */
+export function brazoDe(a, b, guante, tela) {
+    const c = a.clone().lerp(b, .5), d = pieza(new T.CylinderGeometry(.13, .085, a.distanceTo(c), 18), guante), e = pieza(new T.CylinderGeometry(.2, .165, c.distanceTo(b), 18), tela), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    d.position.copy(a).lerp(c, .5); e.position.copy(c).lerp(b, .5);
+    d.quaternion.copy(q); e.quaternion.copy(q);
+    return grupo(d, e);
+}
+
+/* Bata de hospital: cubre el pecho. */
+export function ponerBata(m) {
+    m.discos.visible = false;
+    const bata = pieza(m.cuerpo.geometry.clone(), mat(0xa9cfe0, { roughness: .92 }));
+    {
+        /* La bata es el mismo cuerpo, un poco más ancho y sin cabeza ni antebrazo */
+        const p = bata.geometry.attributes.position, n = bata.geometry.attributes.normal, ind = bata.geometry.index.array, usa = [];
+        const cuello = (x) => 1.12 - .12 * Math.max(0, 1 - Math.abs(x) / .35), manga = (i) => p.getX(i) > 1.05 && p.getY(i) < .35;
+        const dentro = (i) => p.getY(i) < cuello(p.getX(i)) && !manga(i);
+        for (let i = 0; i < ind.length; i += 3) if (dentro(ind[i]) || dentro(ind[i + 1]) || dentro(ind[i + 2])) usa.push(ind[i], ind[i + 1], ind[i + 2]);
+        bata.geometry.deleteAttribute('color');
+        bata.geometry.setIndex(usa);
+        for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * .022, p.getY(i) + n.getY(i) * .022, p.getZ(i) + n.getZ(i) * .022);
+        for (const i of new Set(usa)) if (manga(i)) p.setY(i, .35); else p.setY(i, Math.min(p.getY(i), cuello(p.getX(i)))); // borde parejo
+    }
+    bata.receiveShadow = true;
+    m.cuerpo.add(bata);
+    return bata;
+}
+
+/* ---------- Dibujo de los cortes ---------- */
+
+export const puntosDe = (pts, cerrada, n) => new T.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), cerrada, 'centripetal').getPoints(n);
+/* Placa con una silueta: z es la cara que se ve. */
+export function placa(pts, m, z, grosor = .01) {
+    const g = new T.ExtrudeGeometry(new T.Shape(pts.map((p) => new T.Vector2(p.x, p.y))), { depth: grosor, bevelEnabled: false, curveSegments: 1 });
+    const o = pieza(g, m, 0, 0, z - grosor);
+    o.castShadow = false; o.receiveShadow = true;
+    return o;
+}
+/* Cinta de ancho variable: [x, y, ancho] */
+export function cinta(pts, m, z, grosor = .01) {
+    const eje = puntosDe(pts, false, 60), a = [], b = [];
+    eje.forEach((p, i) => {
+        const q = eje[Math.min(60, i + 1)], r = eje[Math.max(0, i - 1)], d = V(q.x - r.x, q.y - r.y, 0).normalize();
+        const k = i / 60 * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(k)), w = mezcla(pts[j][2], pts[j + 1][2], k - j) / 2;
+        a.push(V(p.x - d.y * w, p.y + d.x * w, 0)); b.push(V(p.x + d.y * w, p.y - d.x * w, 0));
+    });
+    return placa([...a, ...b.reverse()], m, z, grosor);
+}
+export const encoge = (pts, k) => pts.map((p, i) => { const q = pts[(i + 1) % pts.length], r = pts[(i - 1 + pts.length) % pts.length], d = V(q.x - r.x, q.y - r.y, 0).normalize(); return V(p.x + d.y * k, p.y - d.x * k, 0); });
+export const ovalo = (x, y, rx, ry, m, z, giro = 0) => { const o = pieza(new T.SphereGeometry(1, 28, 18), m, x, y, z); o.scale.set(rx, ry, .03); o.rotation.z = giro; o.castShadow = false; return o; };

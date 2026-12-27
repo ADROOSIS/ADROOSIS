@@ -2,7 +2,7 @@
  * Escena 3D del simulador de paro cardíaco: compresiones que hunden el pecho, desfibrilador, bolsa y medicamentos.
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, sdMano, gradiente, malla, enPiel, mat, pieza, grupo, barra, tuboPor, parche, crearMundo, cateter, jeringa } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, sdMano, gradiente, malla, enPiel, mat, pieza, grupo, barra, tuboPor, parche, crearMundo, cateter, jeringa, brazoDe } from './simulador-cuerpo.js';
 import { anima, entraSale } from './simulador-3d.js';
 
 let E = null;
@@ -17,14 +17,6 @@ const VISTAS = {
 };
 const FONDO = .3; // cuánto se hunde el pecho: cerca de 5,5 cm a la escala del cuerpo
 const SITIO = [0, .38]; // mitad inferior del esternón
-
-/* Antebrazo y manga de quien reanima, entre dos puntos */
-function brazoDe(a, b, guante, tela) {
-    const c = a.clone().lerp(b, .5), d = pieza(new T.CylinderGeometry(.13, .085, a.distanceTo(c), 18), guante), e = pieza(new T.CylinderGeometry(.2, .165, c.distanceTo(b), 18), tela), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-    d.position.copy(a).lerp(c, .5); e.position.copy(c).lerp(b, .5);
-    d.quaternion.copy(q); e.quaternion.copy(q);
-    return grupo(d, e);
-}
 
 export function crear() {
     const m = crearMundo(), { esc, pac, cuerpo, cara, enCara, plastico, mascara } = m;

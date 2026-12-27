@@ -445,9 +445,9 @@ function monitor(dt) {
     const nada = paro || v.pas === null;
     pon('sim-pa', nada ? '–/–' : `${v.pas}/${v.pad}`, nada || v.pas < 90);
     pon('sim-ox', nada ? '–' : `${v.spo2}%`, nada || v.spo2 < 90);
-    const co2 = v.co2 != null;
-    pon('sim-fr-t', co2 ? 'CO₂' : 'FR', false);
-    pon('sim-fr', paro ? '0' : String(co2 ? v.co2 : v.fr), paro || (!co2 && (v.fr > 24 || !v.fr)));
+    const [nom, val, mal] = v.extra || (v.co2 != null ? ['CO₂', String(v.co2), false] : ['FR', String(v.fr), v.fr > 24 || !v.fr]);
+    pon('sim-fr-t', nom, false);
+    pon('sim-fr', paro && !v.extra ? '0' : val, paro || mal);
     return v;
 }
 

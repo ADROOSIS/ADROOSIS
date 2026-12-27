@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -99,6 +99,27 @@ correr(larga, 900);
 assert.strictEqual(larga.fin, null);
 const viva = recorrer(R, 'examen', 5);
 assert(simVitales(viva).pas >= 90 && simVitales(viva).ritmo === 'st');
+
+/* Parto: sangra si el útero no se contrae, el paquete lo detiene y adelantarse dentro del paquete no es error */
+const hasta = (id, modo = 'examen') => recorrer(B, modo, 1, B.pasos.findIndex((p) => p.id === id));
+assert.strictEqual(simVitales(simNuevo('examen', B)).extra[0], 'Bebé');
+const p0 = hasta('medir');
+correr(p0, 6);
+const pv = simVitales(p0);
+assert(p0.sangre >= 300 && p0.sangre < 500 && pv.fc > 100 && pv.extra[2], 'al medir cumple el criterio por signos vitales: ' + JSON.stringify(pv));
+const p1 = hasta('masaje');
+assert(simTool(p1, 'sonda').libre && !p1.errores.length);
+simElige(p1, 'masaje'); simTool(p1, 'manos'); simElige(p1, 'masaje');
+assert(simTool(p1, 'manos').libre && !p1.errores.length, 'repetir una medida del paquete no es error');
+assert.strictEqual(simTool(p1, 'pinza').ok, false);
+correr(p0, 600);
+assert.strictEqual(p0.fin, 'paro');
+const p2 = hasta('masaje', 'guiado');
+correr(p2, 900);
+assert(p2.fin === null && p2.sangre <= 850);
+const p3 = recorrer(B, 'examen', 6), s3 = p3.sangre;
+correr(p3, 60);
+assert(p3.sangre === s3 && simVitales(p3).pas >= 100 && simVitales(p3).fc < 115 && p3.tono === 1, JSON.stringify(simVitales(p3)));
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
