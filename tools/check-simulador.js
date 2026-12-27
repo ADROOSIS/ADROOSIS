@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -151,6 +151,20 @@ assert(enA('tranexamico').pas >= 80 && enA('tranexamico').pas <= 90, 'hipotensi�
 const ag = simNuevo('guiado', A);
 correr(ag, 900);
 assert.strictEqual(ag.fin, null, 'en guiado nunca hay paro');
+
+/* Sutura: la dosis es la correcta, la anestesia quita el dolor, los errores lo suben y nunca hay paro */
+const op = (id, k) => H.pasos.find((p) => p.id === id).ops.find((o) => o[0] === k), peso = Number(H.caso.match(/(\d+) kg/)[1]);
+assert.strictEqual(parseInt(op('dosis', 'trece')[1], 10), Math.floor(Math.min(4.5 * peso, 300) / 20));
+assert.strictEqual(op('lavar', 'presion2')[1].startsWith(`${5 * 50} a ${5 * 100} mL`), true, '50 a 100 mL por centímetro');
+const h0 = simNuevo('examen', H);
+correr(h0, 5);
+simElige(Object.assign(h0, { tool: 'gasas' }), 'pinzar');
+assert(h0.dolor === 8 && simVitales(h0).extra[1] === '8/10' && simVitales(h0).pas >= 90);
+correr(h0, 900);
+assert.strictEqual(h0.fin, null);
+const h1 = recorrer(H, 'examen', 5, H.pasos.findIndex((p) => p.id === 'lavar'));
+correr(h1, 6);
+assert.strictEqual(simVitales(h1).extra[1], '0/10');
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
