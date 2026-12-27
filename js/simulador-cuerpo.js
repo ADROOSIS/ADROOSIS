@@ -1,0 +1,237 @@
+/*
+ * Base común de los simuladores 3D: anatomía, piezas y un paciente acostado en su camilla.
+ * El cuerpo se modela con funciones de distancia (SDF): no hay modelos ni texturas externas.
+ * Ejes del paciente: +x su izquierda, +y la cabeza, +z adelante.
+ */
+import * as T from '../vendor/three/three.min.mjs';
+export { T };
+
+export const V = (x, y, z) => new T.Vector3(x, y, z);
+export const mezcla = (a, b, u) => a + (b - a) * u;
+export const suave = (u) => u * u * (3 - 2 * u);
+export const GR = Math.PI / 180;
+
+/* ---------- Anatomía como funciones de distancia ---------- */
+
+export const elip = (x, y, z, cx, cy, cz, rx, ry, rz) => {
+    const a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz, k0 = Math.sqrt(a * a + b * b + c * c);
+    if (k0 < 1e-5) return -Math.min(rx, ry, rz);
+    return k0 * (k0 - 1) / Math.sqrt((a / rx) ** 2 + (b / ry) ** 2 + (c / rz) ** 2);
+};
+export const caps = (x, y, z, a, b, ra, rb) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2];
+    const h = Math.max(0, Math.min(1, (px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz)));
+    return Math.hypot(px - dx * h, py - dy * h, pz - dz * h) - mezcla(ra, rb, h);
+};
+export const une = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k / 4; };
+export const corta = (a, b, k) => -une(-a, -b, k);
+
+export const sdTorax = (x, y, z) => une(elip(x, y, z, 0, .35, 0, 1, 1.18, .64), elip(x, y, z, 0, -.8, .02, .84, 1, .55), .35);
+export const sdCuerpo = (x, y, z) => {
+    const ax = Math.abs(x);
+    let d = sdTorax(x, y, z);
+    d = une(d, elip(x, y, z, 0, -1.7, 0, .95, .7, .6), .35);
+    d = une(d, caps(ax, y, z, [0, 1.06, -.08], [.92, 1.0, -.06], .3, .31), .32);
+    d = une(d, elip(ax, y, z, .42, .64, .4, .5, .33, .2), .34); // pectoral
+    d = une(d, elip(ax, y, z, .8, .3, -.26, .24, .75, .27), .16); // dorsal ancho
+    d = une(d, caps(x, y, z, [0, 1.1, -.08], [0, 1.85, .02], .3, .24), .24);
+    if (y > 1.4) {
+        let c = une(elip(x, y, z, 0, 2.34, .02, .4, .47, .47), elip(x, y, z, 0, 2.06, .16, .29, .3, .3), .18);
+        c = une(c, caps(x, y, z, [0, 2.36, .46], [0, 2.2, .53], .045, .07), .06);
+        c = une(c, elip(ax, y, z, .41, 2.24, .02, .05, .13, .08), .04);
+        d = une(d, c, .1);
+    }
+    if (x > .6) d = une(d, une(caps(x, y, z, [1.08, .98, -.06], [1.4, -.05, -.02], .25, .19), caps(x, y, z, [1.4, -.05, -.02], [1.42, -1.1, .26], .18, .12), .1), .16);
+    return d;
+};
+export const sdManta = (x, y, z) => {
+    const ax = Math.abs(x);
+    const d = une(elip(x, y, z, 0, -1.75, 0, 1.12, .95, .72), caps(ax, y, z, [.4, -2.1, 0], [.42, -4.3, -.1], .5, .4), .4);
+    return corta(d, y + 1.08 + .05 * Math.sin(x * 5), .05);
+};
+export const sdPulmon = (lado) => (x, y, z) => {
+    const m = lado * x;
+    let d = corta(sdTorax(x, y, z) + .2, .13 - m, .12);
+    d = corta(d, -elip(m, y, z, .42, -.8, 0, .8, .92, .75), .1);
+    if (lado > 0) d = corta(d, -elip(x, y, z, .16, .18, .24, .4, .42, .34), .12);
+    return d;
+};
+export const sdMano = (x, y, z) => {
+    let d = une(elip(x, y, z, 0, -.12, 0, .1, .15, .045), elip(x, y, z, 0, 0, 0, .075, .1, .06), .06);
+    for (let i = 0; i < 4; i++) d = une(d, caps(x, y, z, [-.07 + i * .046, -.2, 0], [-.085 + i * .056, -.4 - .03 * (i === 1 || i === 2), .05], .026, .02), .02);
+    return une(d, caps(x, y, z, [.07, -.06, .01], [.16, -.2, .06], .034, .024), .04);
+};
+export const gradiente = (f, p) => {
+    const e = .004, { x, y, z } = p;
+    return V(f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)).normalize();
+};
+
+/* Malla de una SDF (surface nets). color(x, y, z) devuelve [r, g, b]. */
+export function malla(f, [x0, y0, z0], [x1, y1, z1], h, color) {
+    const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1;
+    const val = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k);
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) val[id(i, j, k)] = f(x0 + i * h, y0 + j * h, z0 + k * h);
+    const cel = new Int32Array(nx * ny * nz).fill(-1), pos = [], nor = [], col = [], ind = [];
+    for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        let n = 0, sx = 0, sy = 0, sz = 0;
+        for (let e = 0; e < 12; e++) {
+            const eje = e >> 2, a = e & 1, b = (e >> 1) & 1;
+            const o = eje === 0 ? [0, a, b] : eje === 1 ? [a, 0, b] : [a, b, 0], q = o.slice();
+            q[eje] = 1;
+            const u = val[id(i + o[0], j + o[1], k + o[2])], v = val[id(i + q[0], j + q[1], k + q[2])];
+            if ((u < 0) === (v < 0)) continue;
+            const t = u / (u - v);
+            n++;
+            sx += o[0] + (eje === 0 ? t : 0); sy += o[1] + (eje === 1 ? t : 0); sz += o[2] + (eje === 2 ? t : 0);
+        }
+        if (!n) continue;
+        const p = V(x0 + (i + sx / n) * h, y0 + (j + sy / n) * h, z0 + (k + sz / n) * h), g = gradiente(f, p);
+        cel[id(i, j, k)] = pos.length / 3;
+        pos.push(p.x, p.y, p.z);
+        nor.push(g.x, g.y, g.z);
+        if (color) col.push(...color(p.x, p.y, p.z));
+    }
+    const cara = (a, b, c, d, gira) => {
+        if (a < 0 || b < 0 || c < 0 || d < 0) return;
+        if (gira) ind.push(a, c, b, a, d, c); else ind.push(a, b, c, a, c, d);
+    };
+    for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+        const u = val[id(i, j, k)] < 0;
+        if (u !== val[id(i + 1, j, k)] < 0) cara(cel[id(i, j - 1, k - 1)], cel[id(i, j, k - 1)], cel[id(i, j, k)], cel[id(i, j - 1, k)], !u);
+        if (u !== val[id(i, j + 1, k)] < 0) cara(cel[id(i - 1, j, k - 1)], cel[id(i, j, k - 1)], cel[id(i, j, k)], cel[id(i - 1, j, k)], u);
+        if (u !== val[id(i, j, k + 1)] < 0) cara(cel[id(i - 1, j - 1, k)], cel[id(i, j - 1, k)], cel[id(i, j, k)], cel[id(i - 1, j, k)], !u);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3));
+    if (color) g.setAttribute('color', new T.BufferAttribute(new Float32Array(col), 3));
+    g.setIndex(ind);
+    return g;
+}
+
+/* Punto de la superficie a una altura y un ángulo: 0 en la columna, 90 en la línea axilar media, 180 en el esternón. */
+export function enPiel(y, ang, lado = -1, f = sdCuerpo) {
+    const dx = lado * Math.sin(ang * GR), dz = -Math.cos(ang * GR);
+    let r = 2.2;
+    for (let i = 0; i < 80; i++) { const d = f(dx * r, y, dz * r); if (d < .001) break; r -= d * .8; }
+    return V(dx * r, y, dz * r);
+}
+export const yCostilla = (i, ang) => 1.38 - .18 * i - (.1 + .05 * i) * (1 - Math.cos(ang * GR)) / 2;
+export const yEspacio = (i, ang) => (yCostilla(i, ang) + yCostilla(i + 1, ang)) / 2;
+export const sitio = (esp, ang) => { const p = enPiel(yEspacio(esp, ang), ang); return { p, n: gradiente(sdCuerpo, p) }; };
+
+/* ---------- Materiales y piezas ---------- */
+
+export const mat = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .6, ...o });
+export const METAL = mat(0xc9d1d9, { metalness: .85, roughness: .32 });
+export const pieza = (geo, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o; };
+export const grupo = (...h) => { const g = new T.Group(); g.add(...h); return g; };
+/* Cilindro a lo largo de z, entre z0 y z1. */
+export const barra = (r0, r1, z0, z1, m, seg = 16) => { const c = pieza(new T.CylinderGeometry(r1, r0, z1 - z0, seg), m, 0, 0, (z0 + z1) / 2); c.rotation.x = Math.PI / 2; return c; };
+export const tuboPor = (pts, r, m, seg = 40) => pieza(new T.TubeGeometry(new T.CatmullRomCurve3(pts), seg, r, 10), m);
+
+/* Parche pegado a la piel. borde(u, v) da [altura, ángulo] con u y v entre 0 y 1. */
+export function parche(borde, sep, m, n = 16) {
+    const pos = [], nor = [], ind = [];
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+        const p = enPiel(...borde(i / n, j / n)), g = gradiente(sdCuerpo, p);
+        p.addScaledVector(g, sep);
+        pos.push(p.x, p.y, p.z); nor.push(g.x, g.y, g.z);
+        if (i < n && j < n) { const a = j * (n + 1) + i; ind.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1); }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3));
+    g.setIndex(ind);
+    const o = new T.Mesh(g, m);
+    o.receiveShadow = true;
+    return o;
+}
+/* ---------- Paciente en la camilla ---------- */
+
+let geoCuerpo = null; // tarda cerca de un segundo: se calcula una vez y cada caso lo pinta a su manera
+function pintado(tono) {
+    geoCuerpo = geoCuerpo || malla(sdCuerpo, [-1.45, -1.55, -.85], [1.75, 2.95, .85], .048);
+    const g = geoCuerpo.clone(), p = g.attributes.position.array, c = new Float32Array(p.length);
+    for (let i = 0; i < p.length; i += 3) c.set(tono(p[i], p[i + 1], p[i + 2]), i);
+    g.setAttribute('color', new T.BufferAttribute(c, 3));
+    return g;
+}
+
+export function crearMundo({ raspones = false } = {}) {
+    const esc = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 80);
+    esc.background = new T.Color(0x12222b);
+    esc.add(new T.HemisphereLight(0xdcebf0, 0x4a3a34, .75));
+    const sol = new T.DirectionalLight(0xfff0dc, 2.7);
+    sol.position.set(-4, 7, 4);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024);
+    Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 18 });
+    sol.shadow.bias = -.0008; sol.shadow.normalBias = .03;
+    const relleno = new T.DirectionalLight(0x9fd4e8, .9);
+    relleno.position.set(5, 3, -3);
+    esc.add(sol, relleno);
+    const piso = pieza(new T.PlaneGeometry(60, 60), mat(0x24404a, { roughness: .95 }), 0, -2.9, 0);
+    piso.rotation.x = -Math.PI / 2; piso.castShadow = false; piso.receiveShadow = true;
+    esc.add(piso);
+
+    /* Paciente */
+    const pac = new T.Group();
+    esc.add(pac);
+    const piel = mat(0xffffff, { vertexColors: true, roughness: .58 });
+    const pelo = [.05, .035, .03], base = [.6, .335, .21];
+    const tono = (x, y, z) => {
+        if (y > 2.02 && elip(x, y, z, 0, 2.42, -.06, .44, .46, .47) < .05 && z < .42 - (2.8 - y) * .75) return pelo;
+        const raspon = raspones && x < -.35 && z > .1 ? Math.max(0, 1 - Math.hypot(x + .78, (y + .12) * 1.4) / .3) * (.5 + .5 * Math.sin(x * 60 + Math.sin(y * 45) * 2)) : 0;
+        const v = 1 + .05 * Math.sin(x * 9) * Math.cos(y * 7);
+        return [mezcla(base[0] * v, .5, raspon), mezcla(base[1] * v, .09, raspon), mezcla(base[2] * v, .07, raspon)];
+    };
+    const cuerpo = pieza(pintado(tono), piel);
+    cuerpo.receiveShadow = true;
+    const manta = pieza(malla(sdManta, [-1.35, -4.8, -.95], [1.35, -.9, .95], .075), mat(0x2f7f86, { roughness: .9 }));
+    manta.receiveShadow = true;
+    const almohada = pieza(new T.CapsuleGeometry(.24, .9, 6, 16).rotateZ(Math.PI / 2), mat(0xf5f9fa, { roughness: .95 }), 0, 2.25, -.55), cama = grupo(pieza(new T.BoxGeometry(3.9, 8, .3), mat(0xdbe7ea, { roughness: .9 }), 0, -.8, -.86), pieza(new T.BoxGeometry(4.1, 8.2, .1), mat(0x7b8b93, { metalness: .4 }), 0, -.8, -1.06), almohada);
+    cama.children.forEach((c) => { c.receiveShadow = true; });
+    pac.add(cuerpo, manta, cama);
+
+    /* Brazo derecho: articulado en hombro y codo */
+    const pielBrazo = mat(new T.Color(...base), { roughness: .58 });
+    const perfil = (pts) => { const g = new T.LatheGeometry(pts.slice().reverse().map(([r, y]) => new T.Vector2(r, y)), 24); g.computeVertexNormals(); return pieza(g, pielBrazo); };
+    const hombro = new T.Group(), codo = new T.Group();
+    hombro.position.set(-1.08, .98, -.06);
+    hombro.add(perfil([[0, .27], [.15, .24], [.25, .1], [.265, -.1], [.23, -.4], [.22, -.6], [.17, -.95], [.165, -1.05], [.13, -1.17], [0, -1.24]]));
+    codo.position.set(0, -1.05, 0);
+    codo.add(perfil([[0, .17], [.1, .14], [.155, .05], [.168, -.06], [.18, -.25], [.14, -.6], [.1, -.92], [.09, -1.0], [0, -1.03]]));
+    const gMano = malla(sdMano, [-.2, -.5, -.12], [.24, .1, .12], .018);
+    const mano = pieza(gMano, pielBrazo, 0, -1.02, 0), manoI = pieza(gMano, pielBrazo, 1.42, -1.14, .28);
+    mano.rotation.y = 1.2; manoI.rotation.set(-.25, -1.2, 0);
+    codo.add(mano);
+    pac.add(manoI);
+    const enCara = (x, y) => { let z = 1; for (let i = 0; i < 60; i++) { const d = sdCuerpo(x, y, z); if (d < .001) break; z -= d * .8; } return V(x, y, z); };
+    const discos = new T.Group(), cara = new T.Group(); // cara: lo que acompaña a la cabeza si se mueve
+    pac.add(discos, cara);
+    const disco = (x, y, a, c) => { const m = pieza(new T.SphereGeometry(a, 16, 12), mat(c, { roughness: .7 })); m.position.copy(enCara(x, y)); m.scale.z = .22; m.quaternion.setFromUnitVectors(V(0, 0, 1), gradiente(sdCuerpo, m.position)); discos.add(m); };
+    /* Cejas y párpados cerrados */
+    disco(-.52, .4, .05, 0x8a5138); disco(.52, .4, .05, 0x8a5138); disco(0, -1, .035, 0x5e3020);
+    for (const l of [-1, 1]) {
+        cara.add(tuboPor([.07, .13, .19, .25].map((x, i) => enCara(l * x, 2.39 + [0, .02, .02, -.01][i])), .017, mat(0x1c1210), 14));
+        cara.add(tuboPor([.08, .13, .18, .23].map((x, i) => enCara(l * x, 2.29 - [0, .018, .018, 0][i])), .008, mat(0x3a1f18), 14));
+    }
+    hombro.add(codo);
+    pac.add(hombro);
+
+    /* Mascarilla de oxígeno */
+    const plastico = mat(0xcfeef5, { transparent: true, opacity: .42, roughness: .1, depthWrite: false });
+    const mascara = pieza(new T.SphereGeometry(.25, 24, 18), plastico, 0, 2.07, .4); mascara.scale.set(.95, 1.05, .8);
+    const bolsa = pieza(new T.SphereGeometry(.2, 20, 14), plastico, 0, 1.68, .62); bolsa.scale.set(.75, 1.2, .45);
+    cara.add(mascara, bolsa);
+
+    const aire = Array.from({ length: 16 }, () => { const o = pieza(new T.SphereGeometry(.04, 8, 6), mat(0xffffff, { transparent: true, opacity: 0, depthWrite: false, emissive: 0x9fd8ea, emissiveIntensity: .5 })); o.castShadow = false; o.visible = false; esc.add(o); return o; });
+    /* 0: brazo al lado. 1: detrás de la cabeza. */
+    const brazo = (u) => {
+        hombro.rotation.set(mezcla(0, .35, u), 0, mezcla(-.2, -2.5, u));
+        codo.rotation.set(mezcla(-.25, 0, u), 0, mezcla(0, -1.95, u));
+    };
+    brazo(0);
+    return { esc, cam, pac, piel, pielBrazo, cuerpo, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
+}
