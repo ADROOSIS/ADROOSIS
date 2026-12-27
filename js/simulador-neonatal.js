@@ -3,7 +3,7 @@
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  * Escala: una unidad son cerca de 10 cm.
  */
-import { T, V, mezcla, suave, elip, caps, une, corta, sdMano, gradiente, malla, mat, METAL, pieza, grupo, barra, tuboPor, crearSala, plasticoClaro, jeringa, brazoDe } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, elip, caps, une, corta, gradiente, malla, mat, METAL, pieza, grupo, barra, tuboPor, crearSala, plasticoClaro, jeringa, brazoDe, manosDe } from './simulador-cuerpo.js';
 import { anima, apuntar, soplo } from './simulador-3d.js';
 
 let E = null;
@@ -158,8 +158,7 @@ export function crear() {
     pac.add(dentro);
 
     /* Mascarilla y bolsa, que acompañan a la cabeza */
-    const guante = mat(0x5b8fd6, { roughness: .5 }), manga = mat(0x17726f, { roughness: .9 }), gMano = malla(sdMano, [-.2, -.5, -.12], [.24, .1, .12], .018);
-    const manoEn = (p, dedos, palma, brazo) => { const g = grupo(pieza(gMano, guante), brazoDe(V(0, .05, 0), brazo, guante, manga)), Y = V(...dedos).normalize().negate(), Z = V(...palma), X = V().crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); g.quaternion.setFromRotationMatrix(g.matrix.makeBasis(X, Y, Z)); g.position.set(...p); g.scale.setScalar(2.4); return g; };
+    const guante = mat(0x5b8fd6, { roughness: .5 }), manga = mat(0x17726f, { roughness: .9 }), manoEn = manosDe(guante, manga, 2.4);
     const cy = .36, cz = .6; // centro de la mascarilla sobre boca y nariz
     const copa = grupo(barra(.27, .09, 0, .24, plastico, 32), pieza(new T.TorusGeometry(.27, .04, 12, 36), mat(0xe6f6fa, { transparent: true, opacity: .75, roughness: .3 })), barra(.08, .08, .24, .4, mat(0xf4f8f6, { roughness: .3 })));
     copa.position.set(0, cy, cz);

@@ -6591,6 +6591,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d reanimacion neonatal recien nacido neonato no respira minuto de oro asfixia', body: 'meconio mascarilla bolsa presion positiva pulgares cordon vena umbilical saturacion preductal practica',
         go: () => { switchTab('estudio'); simuladorAbrir(null, 'neonatal'); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Estudio: revisión xABCDE, torniquete, faja pélvica y FAST',
+        keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'trauma'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({
