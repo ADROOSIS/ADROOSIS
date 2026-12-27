@@ -158,7 +158,8 @@ function pintado(tono) {
     return g;
 }
 
-export function crearMundo({ raspones = false } = {}) {
+/* Luces, piso y un grupo vacío para el paciente */
+export function crearSala() {
     const esc = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 80);
     esc.background = new T.Color(0x12222b);
     esc.add(new T.HemisphereLight(0xdcebf0, 0x4a3a34, .75));
@@ -175,9 +176,15 @@ export function crearMundo({ raspones = false } = {}) {
     piso.rotation.x = -Math.PI / 2; piso.castShadow = false; piso.receiveShadow = true;
     esc.add(piso);
 
-    /* Paciente */
     const pac = new T.Group();
     esc.add(pac);
+    const aire = Array.from({ length: 16 }, () => { const o = pieza(new T.SphereGeometry(.04, 8, 6), mat(0xffffff, { transparent: true, opacity: 0, depthWrite: false, emissive: 0x9fd8ea, emissiveIntensity: .5 })); o.castShadow = false; o.visible = false; esc.add(o); return o; });
+    return { esc, cam, pac, aire };
+}
+export const plasticoClaro = () => mat(0xcfeef5, { transparent: true, opacity: .42, roughness: .1, depthWrite: false });
+
+export function crearMundo({ raspones = false } = {}) {
+    const { esc, cam, pac, aire } = crearSala();
     const piel = mat(0xffffff, { vertexColors: true, roughness: .58 });
     const pelo = [.05, .035, .03], base = [.6, .335, .21];
     const tono = (x, y, z) => {
@@ -221,12 +228,11 @@ export function crearMundo({ raspones = false } = {}) {
     pac.add(hombro);
 
     /* Mascarilla de oxígeno */
-    const plastico = mat(0xcfeef5, { transparent: true, opacity: .42, roughness: .1, depthWrite: false });
+    const plastico = plasticoClaro();
     const mascara = pieza(new T.SphereGeometry(.25, 24, 18), plastico, 0, 2.07, .4); mascara.scale.set(.95, 1.05, .8);
     const bolsa = pieza(new T.SphereGeometry(.2, 20, 14), plastico, 0, 1.68, .62); bolsa.scale.set(.75, 1.2, .45);
     cara.add(mascara, bolsa);
 
-    const aire = Array.from({ length: 16 }, () => { const o = pieza(new T.SphereGeometry(.04, 8, 6), mat(0xffffff, { transparent: true, opacity: 0, depthWrite: false, emissive: 0x9fd8ea, emissiveIntensity: .5 })); o.castShadow = false; o.visible = false; esc.add(o); return o; });
     /* 0: brazo al lado. 1: detrás de la cabeza. */
     const brazo = (u) => {
         hombro.rotation.set(mezcla(0, .35, u), 0, mezcla(-.2, -2.5, u));

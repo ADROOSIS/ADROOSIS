@@ -6586,6 +6586,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d parto vaginal expulsivo alumbramiento placenta hemorragia posparto atonia uterina hpp', body: 'perine circular de cordon hombros oxitocina masaje uterino acido tranexamico bolsa codigo rojo practica',
         go: () => { switchTab('estudio'); simuladorAbrir(null, 'parto'); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: reanimación del recién nacido', sub: 'Estudio: ventilación, compresiones 3 a 1 y adrenalina',
+        keys: 'simulador simulacion 3d reanimacion neonatal recien nacido neonato no respira minuto de oro asfixia', body: 'meconio mascarilla bolsa presion positiva pulgares cordon vena umbilical saturacion preductal practica',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'neonatal'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({
