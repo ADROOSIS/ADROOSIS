@@ -6571,6 +6571,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d tubo de torax toracostomia sonda a torax neumotorax a tension descompresion con aguja', body: 'triangulo de seguridad sello de agua practica procedimiento trauma',
         go: () => { switchTab('estudio'); simuladorAbrir(); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: intubación', sub: 'Estudio: secuencia rápida, laringoscopia, tubo y capnografía',
+        keys: 'simulador simulacion 3d intubacion orotraqueal secuencia rapida laringoscopio laringoscopia via aerea tubo endotraqueal cuerdas vocales', body: 'preoxigenacion rocuronio ketamina valecula epiglotis capnografia practica procedimiento',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'intubacion'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({
