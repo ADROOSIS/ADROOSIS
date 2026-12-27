@@ -512,7 +512,227 @@ const SIM_PARO = {
     alUsar: (e) => simHecho(e, 'causa') ? 'Se palpa el pulso en el cuello.' : 'No tiene pulso. Si buscarlo toma más de 10 segundos, sigue comprimiendo.'
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO };
+const SIM_PARTO = {
+    id: 'parto',
+    titulo: 'Parto y hemorragia posparto',
+    caso: 'Mujer de 29 años, 39 semanas, tercer hijo, en un hospital rural. Lleva muchas horas en trabajo de parto y se calcula un bebé grande. Está en dilatación completa, con la cabeza asomando y ganas de pujar. El corazón del bebé está bien. Tiene un acceso venoso.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'La madre y el bebé están estables',
+    fracaso: 'La madre entró en paro por la hemorragia',
+    despuesT: 'En las horas que siguen',
+    paro: 'Perdió demasiada sangre. Mide el sangrado desde el nacimiento y empieza todo el paquete apenas cumpla el criterio.',
+    fuentes: [
+        ['OMS, FIGO e ICM 2025: hemorragia posparto', 'https://www.who.int/publications/i/item/9789240115637'],
+        ['Resolución 3280 de 2018', 'https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_3280_2018.htm'],
+        ['E-MOTIVE 2023: detección y tratamiento temprano', 'https://doi.org/10.1056/NEJMoa2303966'],
+        ['MSF: parto normal', 'https://medicalguidelines.msf.org/en/viewport/ONC/english/5-1-normal-delivery-51416916.html'],
+        ['MSF: alumbramiento', 'https://medicalguidelines.msf.org/en/viewport/ONC/english/8-1-normal-third-stage-of-labour-51417770.html'],
+        ['MSF: hemorragia posparto temprana', 'https://medicalguidelines.msf.org/en/viewport/ONC/english/8-2-early-postpartum-haemorrhage-51417782.html'],
+        ['Manual MSD: atención del parto', 'https://www.msdmanuals.com/professional/gynecology-and-obstetrics/normal-labor-and-delivery/management-of-normal-delivery']
+    ],
+    herramientas: [
+        { id: 'palpar', t: 'Palpar', i: 'fa-hand', libre: 1 },
+        { id: 'manos', t: 'Manos', i: 'fa-hands', no: 'Ahora no se necesita otra maniobra. Piensa en el paso que sigue.' },
+        { id: 'toalla', t: 'Toalla', i: 'fa-baby', no: 'La toalla es para secar y abrigar al bebé apenas nace.' },
+        { id: 'pinza', t: 'Pinzas', i: 'fa-scissors', no: 'El cordón se pinza cuando pasa al menos 1 minuto del nacimiento, si el bebé está bien.' },
+        { id: 'oxitocina', t: 'Oxitocina', i: 'fa-syringe', no: 'La oxitocina va cuando nace el bebé y descartas otro. Antes puede causar contracciones peligrosas.' },
+        { id: 'bolsa', t: 'Medir', i: 'fa-droplet', no: 'La sangre se mide después del nacimiento.' },
+        { id: 'tranexamico', t: 'Tranexámico', i: 'fa-vial', no: 'El ácido tranexámico es para tratar la hemorragia, no para prevenirla aquí.' },
+        { id: 'liquidos', t: 'Líquidos', i: 'fa-bottle-water', no: 'Todavía no ha perdido sangre que debas reponer.' },
+        { id: 'sonda', t: 'Sonda', i: 'fa-toilet', no: 'La sonda no es de rutina. Sirve si no puede orinar o si el útero no se contrae.' },
+        { id: 'luz', t: 'Revisar', i: 'fa-lightbulb', no: 'Primero termina lo que más urge. La revisión con luz va después.' }
+    ],
+    /* paquete: estos pasos van a la vez en la vida real; adelantarse con uno no cuenta como error. */
+    pasos: [
+        {
+            id: 'pujar', t: 'Expulsivo', vista: 'canal', pide: '¿Qué indicas?',
+            guia: 'La cabeza asoma y ya no retrocede entre contracciones. Ella siente ganas de pujar.',
+            ops: [
+                ['guiar', 'Pujar con cada contracción, en la posición que prefiera', 1, 'Entre contracciones descansa y tú escuchas el corazón del bebé.'],
+                ['fondo', 'Que alguien le presione el abdomen', 0, 'La maniobra de Kristeller está contraindicada: puede lesionar a la madre y al bebé.'],
+                ['corte', 'Hacer una episiotomía de rutina', 0, 'No se hace de rutina. Se reserva para acelerar el nacimiento si el bebé está comprometido.']
+            ]
+        },
+        {
+            id: 'cabeza', t: 'Sale la cabeza', vista: 'canal', tool: 'manos', puntos: 0, pide: '¿Cómo cuidas el periné?',
+            guia: 'La nuca del bebé se apoya bajo el pubis y la cabeza se extiende para salir.',
+            ops: [
+                ['frenar', 'Una mano frena la cabeza y la otra sostiene el periné', 1, 'Pídele que deje de pujar y respire. Una salida lenta reduce los desgarros.'],
+                ['halar', 'Halar la cabeza para que salga rápido', 0, 'Salir de golpe desgarra el periné. La cabeza se guía, no se hala.'],
+                ['soltar', 'No tocar nada y que puje con toda la fuerza', 0, 'La salida brusca aumenta el riesgo de desgarro. Acompáñala con las manos.']
+            ]
+        },
+        {
+            id: 'circular', t: 'Circular de cordón', vista: 'canal', pide: '¿Qué haces?',
+            guia: 'Ya salió la cabeza. Palpas el cuello y encuentras una vuelta de cordón floja.',
+            ops: [
+                ['pasar', 'Pasarla con suavidad por encima de la cabeza', 1, 'Si está floja, se desliza. También puede dejarse y nacer a través de ella.'],
+                ['cortar', 'Pinzar y cortar el cordón de una vez', 0, 'Le quitas el oxígeno antes de nacer. Solo si está muy apretada y no se puede soltar.'],
+                ['tirar', 'Halar al bebé lo más rápido posible', 0, 'Una vuelta floja no es una urgencia. Halar fuerte lesiona los nervios del brazo.']
+            ]
+        },
+        {
+            id: 'hombros', t: 'Salen los hombros', vista: 'canal', tool: 'manos', puntos: 0, pide: '¿Cómo ayudas a los hombros?',
+            guia: 'La cabeza giró sola hacia un lado: los hombros ya están alineados.',
+            ops: [
+                ['suave', 'Tracción suave hacia abajo y luego hacia arriba', 1, 'Primero sale el hombro de adelante bajo el pubis; después, el de atrás. Si no baja, es distocia de hombros: pide ayuda.'],
+                ['arriba', 'Tracción fuerte hacia arriba', 0, 'El hombro de adelante queda atrapado detrás del pubis. Primero va hacia abajo y sin fuerza.'],
+                ['torcer', 'Girar la cabeza hasta que salgan', 0, 'Torcer el cuello lesiona los nervios del brazo.']
+            ]
+        },
+        {
+            id: 'piel', t: 'Nació', vista: 'pecho', tool: 'toalla', puntos: 0, pide: 'Llora y se mueve bien. ¿Qué haces con él?',
+            guia: 'Anota la hora. Mira si respira y si tiene buen tono.',
+            ops: [
+                ['madre', 'Secarlo y ponerlo piel a piel, cubierto', 1, 'Así conserva el calor. Si no respira o está flácido, empieza la reanimación neonatal.'],
+                ['aspirar', 'Aspirarle la boca y la nariz de rutina', 0, 'Solo se aspira si hay algo que obstruye o si no respira bien.'],
+                ['banar', 'Llevarlo a bañar', 0, 'Se enfría. Lo primero es secarlo y dejarlo con la madre.']
+            ]
+        },
+        {
+            id: 'prevenir', t: 'Prevenir el sangrado', vista: 'brazo', tool: 'oxitocina', puntos: 0, pide: '¿Cómo la aplicas?',
+            guia: 'Va en el primer minuto después de nacer, antes de que salga la placenta.',
+            ops: [
+                ['im', 'Descartar otro bebé y poner 10 UI en el músculo', 1, 'Es lo que más previene la hemorragia. Por la vena también sirve, pero diluida y en 3 minutos o más.'],
+                ['despues', 'Esperar a que salga la placenta', 0, 'Pierdes protección. Va apenas nace, después de palpar que no hay otro bebé.'],
+                ['bolo', '10 UI en la vena, lo más rápido posible', 0, 'Por la vena va diluida y lenta, en 3 minutos o más.']
+            ]
+        },
+        {
+            id: 'pinzar', t: 'Pinzar el cordón', vista: 'canal', tool: 'pinza', puntos: 0, pide: 'El bebé está bien. ¿Cuándo pinzas?',
+            guia: 'El cordón todavía le pasa sangre al bebé.',
+            ops: [
+                ['minuto', 'Después de 1 minuto; idealmente, de 2 a 3', 1, 'La OMS pide al menos 1 minuto y la Resolución 3280, de 2 a 3. Se adelanta si el bebé necesita reanimación.'],
+                ['ya', 'En los primeros segundos', 0, 'Le quitas sangre y reservas de hierro. Espera al menos 1 minuto si está bien.'],
+                ['luego', 'Solo cuando salga la placenta', 0, 'No hace falta esperar tanto. Se pinza a los pocos minutos para seguir con la placenta.']
+            ]
+        },
+        {
+            id: 'placenta', t: 'Sale la placenta', vista: 'canal', tool: 'manos', puntos: 0, pide: '¿Cómo la ayudas a salir?',
+            guia: 'Suele tardar de 5 a 15 minutos. El cordón se alarga y el útero sube y se endurece.',
+            ops: [
+                ['controlada', 'Con la contracción, halar suave y sostener el útero sobre el pubis', 1, 'Es la tracción controlada. La mano de arriba evita que el útero se voltee.'],
+                ['fuerte', 'Halar con fuerza, sin sostener el útero', 0, 'Puedes romper el cordón o voltear el útero, que es una emergencia.'],
+                ['mano', 'Sacarla ya con la mano', 0, 'Si no sangra, puedes esperar al menos 30 minutos. La extracción manual es para la placenta retenida.']
+            ]
+        },
+        {
+            id: 'revisar', t: 'Revisar la placenta', vista: 'placenta', pide: '¿Cómo la ves?',
+            guia: 'Mira la cara que estaba pegada al útero, las membranas y el corte del cordón.',
+            ops: [
+                ['completa', 'Completa, con 2 arterias y 1 vena', 1, 'Los lóbulos encajan sin huecos. Así es menos probable que quedara algo adentro.'],
+                ['falta', 'Le falta un lóbulo', 0, 'Mira de nuevo: los lóbulos están parejos y encajan sin huecos.'],
+                ['vasos', 'El cordón tiene un vaso de menos', 0, 'Cuenta otra vez: hay dos vasos pequeños, las arterias, y uno grande, la vena.']
+            ]
+        },
+        {
+            id: 'medir', t: 'Medir la sangre', vista: 'bolsa', tool: 'bolsa', puntos: 0, pide: 'Va por encima de 300 mL y el pulso está rápido. ¿Es hemorragia posparto?',
+            guia: 'Sigue saliendo sangre. A ojo se calcula menos de lo que es: usa la bolsa con medidas.',
+            ops: [
+                ['si', 'Sí: actuar ya', 1, 'Son 500 mL, o 300 mL con cualquier signo vital anormal. Pide ayuda, anota la hora y empieza todo el paquete a la vez.'],
+                ['no', 'No: esperar a que llegue a 500 mL', 0, 'Con un signo vital anormal, el límite baja a 300 mL. Esperar cuesta sangre.'],
+                ['hb', 'Depende: pedir hemoglobina primero', 0, 'Al comienzo la hemoglobina puede salir normal. No la esperes para actuar.']
+            ]
+        },
+        {
+            id: 'masaje', t: 'Masaje uterino', vista: 'canal', tool: 'manos', puntos: 0, paquete: 1, pide: 'El útero está blando y por encima del ombligo. ¿Qué haces?',
+            guia: 'Un útero que no se contrae es la causa de cerca de 7 de cada 10 hemorragias.',
+            ops: [
+                ['masaje', 'Masaje firme sobre el fondo hasta que se endurezca', 1, 'Al contraerse, el músculo cierra los vasos que alimentaban la placenta. También saca los coágulos.'],
+                ['empacar', 'Llenar el útero con gasas', 0, 'La Resolución 3280 no lo recomienda. Si nada funciona, se usa un balón.'],
+                ['suturar', 'Buscar un desgarro para suturar', 0, 'Un útero blando explica el sangrado. Los desgarros se revisan, pero primero va el tono.']
+            ]
+        },
+        {
+            id: 'contraer', t: 'Oxitocina de tratamiento', vista: 'vena', tool: 'oxitocina', puntos: 0, paquete: 1, pide: 'Ya recibió 10 UI al nacer el bebé. ¿Y ahora?',
+            guia: 'El útero responde al masaje, pero se vuelve a aflojar.',
+            ops: [
+                ['goteo', '5 a 10 UI por la vena, lento, y dejar un goteo', 1, 'Es la primera opción aunque ya la haya recibido para prevenir. El goteo mantiene el útero contraído.'],
+                ['nada', 'No repetirla: ya recibió su dosis', 0, 'Esa dosis fue para prevenir. Ahora hay que tratar.'],
+                ['miso', 'Cambiar de una vez a misoprostol', 0, 'El misoprostol va si no hay oxitocina o si no responde.']
+            ]
+        },
+        {
+            id: 'antifibrinolitico', t: 'Ácido tranexámico', vista: 'vena', tool: 'tranexamico', puntos: 0, paquete: 1, pide: '¿Cuánto y cuándo?',
+            guia: 'Ayuda a que los coágulos no se deshagan.',
+            ops: [
+                ['gramo', '1 g por la vena en 10 minutos, ahora mismo', 1, 'Solo sirve en las primeras 3 horas después del parto, y mientras más pronto, mejor.'],
+                ['esperar', 'Guardarlo por si todo lo demás falla', 0, 'Hace parte de la primera respuesta. Tarde pierde efecto.'],
+                ['doble', '2 g de una vez', 0, 'Es 1 g. La segunda dosis de 1 g va solo si sigue sangrando a los 30 minutos o vuelve a sangrar en 24 horas.']
+            ]
+        },
+        {
+            id: 'reponer', t: 'Reponer líquidos', vista: 'vena', tool: 'liquidos', puntos: 0, paquete: 1, pide: '¿Cómo los pasas?',
+            guia: 'Pon una segunda vena gruesa y pide sangre.',
+            ops: [
+                ['bolos', 'Bolos de 500 mL tibios, y revalorar tras cada uno', 1, 'Si sigue inestable, necesita sangre y no más suero. Mantenla abrigada.'],
+                ['tres', '3 litros seguidos, tan rápido como se pueda', 0, 'Tanto suero diluye la coagulación y la enfría. Pasa bolos y revalora.'],
+                ['nada2', 'Esperar a que baje la presión', 0, 'La presión baja tarde. El pulso rápido ya avisa.']
+            ]
+        },
+        {
+            id: 'vejiga', t: 'Vaciar la vejiga', vista: 'canal', tool: 'sonda', paquete: 1, guia: 'La vejiga llena empuja el útero y no lo deja contraerse.',
+            ops: [['sonda', 'Pasar una sonda y dejarla', 1, 'También te sirve para medir la orina: busca 30 mL por hora o más.']]
+        },
+        {
+            id: 'desgarros', t: 'Buscar otra causa', vista: 'canal', tool: 'luz', puntos: 0, pide: 'El útero ya está firme y sangra menos. ¿Qué revisas?',
+            guia: 'Falta completar las 4 T: tono, trauma, tejido y trombina.',
+            ops: [
+                ['canal', 'Cuello, vagina y periné, con buena luz', 1, 'Útero firme que sigue sangrando rojo y continuo: piensa en un desgarro y sutúralo.'],
+                ['nada3', 'Nada: si el útero está firme, ya terminó', 0, 'Puede haber más de una causa. Revisa siempre el canal.']
+            ]
+        },
+        {
+            id: 'vigilar', t: 'Vigilar', vista: 'general', pide: '¿Cada cuánto la revisas?',
+            guia: 'La hemorragia puede volver, sobre todo en las primeras 2 horas.',
+            ops: [
+                ['quince', 'Cada 15 minutos: tono, sangrado y signos vitales', 1, 'Escribe la hora y la dosis de todo lo que aplicaste. Si vuelve a sangrar, avanza sin esperar.'],
+                ['hora', 'Cada 4 horas, con la ronda', 0, 'Podría perder litros sin que nadie lo note.']
+            ]
+        }
+    ],
+    despues: [
+        'Si sigue sangrando a los 30 minutos, repite 1 g de ácido tranexámico.',
+        'Si el útero no responde: metilergonovina 0,2 mg en el músculo, nunca si tiene hipertensión.',
+        'Sin oxitocina, o si no responde: misoprostol 800 mcg debajo de la lengua.',
+        'Si nada funciona: balón uterino, compresión con las dos manos y remisión a cirugía sin suspender la compresión.',
+        'Al remitir, informa la hora del parto, la sangre medida y cada dosis con su hora.'
+    ],
+
+    /* Paciente: sangre perdida en mL; tono del útero y líquidos, de 0 a 1. */
+    inicio: () => ({ sangre: 0, tono: .1, liq: 0 }),
+    vitales(e) {
+        const p = Math.max(0, e.sangre - 150), r = e.liq * e.tono;
+        return {
+            fc: Math.round(88 + 58 * (1 - Math.exp(-p / 230)) - 34 * r * (1 - Math.exp(-p / 230))), pas: Math.round(118 - Math.min(58, p * .04) + 10 * r), pad: Math.round(74 - Math.min(38, p * .026) + 6 * r),
+            spo2: 97, fr: Math.round(18 + Math.min(12, p * .012)),
+            extra: !simHecho(e, 'hombros') ? ['Bebé', '142', false] : simHecho(e, 'placenta') ? ['Sangre', `${Math.round(e.sangre)} mL`, e.sangre >= 300] : null
+        };
+    },
+    tiempo(e, dt, va) {
+        if (!simHecho(e, 'placenta')) return;
+        const mal = simHecho(e, 'vejiga') ? 1 : simHecho(e, 'contraer') ? .75 : simHecho(e, 'masaje') ? .5 : .1;
+        va('tono', mal, 6);
+        if (simHecho(e, 'reponer')) va('liq', 1, 15);
+        if (e.fin) return;
+        if (!simHecho(e, 'revisar')) return;
+        e.sangre += dt * (e.sangre < 340 ? 60 : 4.5 * (1 - e.tono));
+        SIM_PARTO.tope(e);
+    },
+    tope(e) {
+        if (e.modo === 'guiado') e.sangre = Math.min(e.sangre, 850);
+        else if (e.sangre >= 2000) e.fin = 'paro';
+    },
+    alFallar(e) {
+        if (!simHecho(e, 'revisar') || simHecho(e, 'vejiga')) return;
+        e.sangre += 120;
+        SIM_PARTO.tope(e);
+    },
+    alAcertar(e, id) { if (id === 'placenta') e.sangre = 150; },
+    alUsar: (e) => !simHecho(e, 'hombros') ? 'El útero se endurece con cada contracción y se relaja entre ellas.' : !simHecho(e, 'placenta') ? 'El útero está a la altura del ombligo. No hay otro bebé.' : e.tono > .9 ? 'El útero está firme, por debajo del ombligo.' : e.tono > .4 ? 'El útero se endurece, pero todavía se afloja.' : 'El útero está blando y grande, por encima del ombligo.'
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO };
 
 /* ---------- Motor común ---------- */
 
@@ -539,6 +759,8 @@ function simTool(e, id) {
     if (h.libre) return { ok: true, libre: true, m: S.alUsar(e, id) };
     if (p.tool === id) { e.tool = id; return { ok: true }; }
     if (!p.tool) return { ok: true, libre: true, m: 'Primero responde la pregunta.' };
+    if (p.paquete && S.pasos.some((x, i) => x.paquete && x.tool === id && i > e.paso)) return { ok: true, libre: true, m: 'Sí, también es parte del paquete y va a la vez. Aquí empieza por otra medida.' };
+    if (p.paquete && S.pasos.some((x, i) => x.paquete && x.tool === id && i < e.paso)) return { ok: true, libre: true, m: 'Eso ya está en marcha. Falta otra medida del paquete.' };
     return simFalla(e, h.no);
 }
 
@@ -577,4 +799,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

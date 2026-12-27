@@ -6581,6 +6581,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d paro cardiaco cardiorrespiratorio rcp reanimacion compresiones desfibrilador acls', body: 'fibrilacion ventricular adrenalina amiodarona actividad electrica sin pulso causas reversibles practica',
         go: () => { switchTab('estudio'); simuladorAbrir(null, 'paro'); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: parto y hemorragia posparto', sub: 'Estudio: expulsivo, alumbramiento, atonía y paquete de respuesta',
+        keys: 'simulador simulacion 3d parto vaginal expulsivo alumbramiento placenta hemorragia posparto atonia uterina hpp', body: 'perine circular de cordon hombros oxitocina masaje uterino acido tranexamico bolsa codigo rojo practica',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'parto'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({

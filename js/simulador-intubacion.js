@@ -2,7 +2,7 @@
  * Escena 3D del simulador de intubación: la paciente, la cabeza cortada por la mitad y la laringe vista desde la boca.
  * Los pasos y la paciente simulada están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, gradiente, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, gradiente, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, ponerBata, puntosDe, placa, cinta, encoge, ovalo } from './simulador-cuerpo.js';
 import { anima, apuntar, entraSale } from './simulador-3d.js';
 
 let E = null;
@@ -21,29 +21,6 @@ const ROTULOS = {
     corte: [['Lengua', .95, 2.2], ['Epiglotis', 1.3, 1.62], ['Cuerdas vocales', 2.25, 1.3], ['Tráquea', 2.6, .1], ['Esófago', 2.45, -1.0], ['Paladar', -.62, 1.02]],
     glotis: [['Lengua', 1.05, 1.45], ['Epiglotis', -.82, .78], ['Cuerdas vocales', .85, .12], ['Esófago', .72, -1.02]]
 };
-
-/* ---------- Dibujo de los cortes ---------- */
-
-const puntosDe = (pts, cerrada, n) => new T.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), cerrada, 'centripetal').getPoints(n);
-/* Placa con una silueta: z es la cara que se ve. */
-function placa(pts, m, z, grosor = .01) {
-    const g = new T.ExtrudeGeometry(new T.Shape(pts.map((p) => new T.Vector2(p.x, p.y))), { depth: grosor, bevelEnabled: false, curveSegments: 1 });
-    const o = pieza(g, m, 0, 0, z - grosor);
-    o.castShadow = false; o.receiveShadow = true;
-    return o;
-}
-/* Cinta de ancho variable: [x, y, ancho] */
-function cinta(pts, m, z, grosor = .01) {
-    const eje = puntosDe(pts, false, 60), a = [], b = [];
-    eje.forEach((p, i) => {
-        const q = eje[Math.min(60, i + 1)], r = eje[Math.max(0, i - 1)], d = V(q.x - r.x, q.y - r.y, 0).normalize();
-        const k = i / 60 * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(k)), w = mezcla(pts[j][2], pts[j + 1][2], k - j) / 2;
-        a.push(V(p.x - d.y * w, p.y + d.x * w, 0)); b.push(V(p.x + d.y * w, p.y - d.x * w, 0));
-    });
-    return placa([...a, ...b.reverse()], m, z, grosor);
-}
-const encoge = (pts, k) => pts.map((p, i) => { const q = pts[(i + 1) % pts.length], r = pts[(i - 1 + pts.length) % pts.length], d = V(q.x - r.x, q.y - r.y, 0).normalize(); return V(p.x + d.y * k, p.y - d.x * k, 0); });
-const ovalo = (x, y, rx, ry, m, z, giro = 0) => { const o = pieza(new T.SphereGeometry(1, 28, 18), m, x, y, z); o.scale.set(rx, ry, .03); o.rotation.z = giro; o.castShadow = false; return o; };
 
 /* Laringoscopio de hoja curva: el origen es el talón de la hoja, en la boca. x hacia los pies, y hacia el techo. */
 function laringoscopio() {
@@ -132,21 +109,7 @@ const MUEVE = [-.16, .2]; // cabeza plana y en olfateo
 export function crear() {
     const m = crearMundo(), { esc, pac, cara, mascara, bolsa, enCara } = m;
     const plastico = mat(0xf4f8f6, { roughness: .3 });
-    m.discos.visible = false; // la bata cubre el pecho
-    const bata = pieza(m.cuerpo.geometry.clone(), mat(0xa9cfe0, { roughness: .92 }));
-    {
-        /* La bata es el mismo cuerpo, un poco más ancho y sin cabeza ni antebrazo */
-        const p = bata.geometry.attributes.position, n = bata.geometry.attributes.normal, ind = bata.geometry.index.array, usa = [];
-        const cuello = (x) => 1.12 - .12 * Math.max(0, 1 - Math.abs(x) / .35), manga = (i) => p.getX(i) > 1.05 && p.getY(i) < .35;
-        const dentro = (i) => p.getY(i) < cuello(p.getX(i)) && !manga(i);
-        for (let i = 0; i < ind.length; i += 3) if (dentro(ind[i]) || dentro(ind[i + 1]) || dentro(ind[i + 2])) usa.push(ind[i], ind[i + 1], ind[i + 2]);
-        bata.geometry.deleteAttribute('color');
-        bata.geometry.setIndex(usa);
-        for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * .022, p.getY(i) + n.getY(i) * .022, p.getZ(i) + n.getZ(i) * .022);
-        for (const i of new Set(usa)) if (manga(i)) p.setY(i, .35); else p.setY(i, Math.min(p.getY(i), cuello(p.getX(i)))); // borde parejo
-    }
-    bata.receiveShadow = true;
-    m.cuerpo.add(bata);
+    ponerBata(m);
 
     /* La cabeza se eleva moviendo sus puntos: la cara sigue mirando al techo */
     const pos = m.cuerpo.geometry.attributes.position, z0 = Float32Array.from({ length: pos.count }, (_, i) => pos.getZ(i));
