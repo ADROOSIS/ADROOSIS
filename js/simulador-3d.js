@@ -4,7 +4,7 @@
  */
 import { T, V, mezcla, suave } from './simulador-cuerpo.js';
 
-const { simNuevo, simVitales, simTiempo, simTool, simElige, simNota, simHecho } = window;
+const { simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho } = window;
 const quieto = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Cámara ---------- */
@@ -219,17 +219,41 @@ function pintarPaso(nota = '') {
         orden = p.ops.map((o) => o[0]);
         for (let i = orden.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
     }
-    const lista = p.ops.length > 1 && (!p.tool || st.tool === p.tool), t = guia || lista ? p.t : '¿Qué sigue?'; // en examen, el nombre del paso delata el instrumento
+    const lista = p.ops.length > 1 && (!p.tool || st.tool === p.tool), t = guia || lista || p.compas ? p.t : '¿Qué sigue?'; // en examen, el nombre del paso delata el instrumento
     $('sim-avance').textContent = `Paso ${st.paso + 1} de ${S.pasos.length} · ${t}`;
     const h = p.tool && S.herramientas.find((x) => x.id === p.tool);
     $('sim-tutor').innerHTML = `<h4>${t}</h4>
-        ${guia ? `<p>${p.guia}</p>` : !lista ? '<p>Elige el instrumento que sigue.</p>' : ''}
+        ${guia ? `<p>${p.guia}</p>` : p.compas ? '<p>Haz 30 compresiones al ritmo correcto.</p>' : !lista ? '<p>Elige el instrumento que sigue.</p>' : ''}
         ${guia && h && !lista ? `<p class="sim-toma"><i class="fa-solid ${h.i}"></i> Toca «${h.t}» en la bandeja.</p>` : ''}
         ${lista ? `<p class="sim-pide">${p.pide}</p><div class="sim-ops">${orden.map((id, i) => `<button type="button" data-op="${id}"><b>${'ABCD'[i]}</b><span>${p.ops.find((o) => o[0] === id)[1]}</span></button>`).join('')}</div>` : ''}
         <p class="sim-nota" role="status">${nota}</p>`;
     $('sim-tutor').scrollTop = 0;
+    if (p.compas) pintarCompas(guia);
     marcas(lista && p.tool ? orden : []);
     pintarTools();
+}
+
+/* Compresiones: un toque por cada una. El ritmo sale del tiempo entre la primera y la última. */
+let toques = [];
+function pintarCompas(guia) {
+    toques = [];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sim-compas'; b.innerHTML = '<b>Comprimir</b><span id="sim-cuenta">0 de 30</span>';
+    if (guia) b.classList.add('is-guia');
+    b.onpointerdown = comprimir;
+    b.onclick = (ev) => { if (!ev.detail) comprimir(); }; // con teclado no hay pointerdown
+    b.onkeydown = (ev) => { if (ev.repeat) ev.preventDefault(); };
+    $('sim-tutor').querySelector('.sim-nota').before(b);
+    b.focus({ preventScroll: true });
+}
+function comprimir() {
+    if (!st || st.fin || ocupado || !paso().compas) return;
+    toques.push(performance.now());
+    E.golpe();
+    const n = toques.length, desde = Math.max(0, n - 7), fpm = (a) => Math.round(60000 * (n - 1 - a) / (toques[n - 1] - toques[a]));
+    const ahora = n > 4 ? fpm(desde) : 0;
+    $('sim-cuenta').textContent = `${n} de 30` + (ahora && st.modo === 'guiado' ? ` · ${ahora} por minuto, ${ahora < 100 ? 'más rápido' : ahora > 120 ? 'más despacio' : 'bien'}` : '');
+    if (n === 30) resolver(simCompas(st, fpm(0)), 'listo');
 }
 
 const pintarTools = () => $('sim-tools').querySelectorAll('button').forEach((b) => {
@@ -294,12 +318,16 @@ function fallo(m) {
     aviso(st.modo === 'guiado' ? m : 'No es correcto. El paciente lo siente.', 'mal');
 }
 
-async function elegir(op) {
+function elegir(op) {
     if (!st || ocupado || pendiente || st.fin) return;
-    const r = simElige(st, op), turno = cierre;
+    return resolver(simElige(st, op), op);
+}
+async function resolver(r, op) {
+    const turno = cierre;
     if (!r) return;
     if (!r.ok) {
         [...dlg.querySelectorAll(`[data-op="${op}"]`)].forEach((b) => { b.disabled = true; b.classList.add('mal'); });
+        if (!st.fin && paso().compas) pintarPaso(' ');
         return fallo(r.m);
     }
     const p = S.pasos.find((x) => x.id === r.paso), hacer = E.ACCIONES[r.paso];
@@ -314,12 +342,12 @@ async function elegir(op) {
     }
     if (st.fin === 'paro') return final();
     if (st.modo === 'examen') return st.fin ? final() : pintarPaso();
-    pendiente = r;
+    pendiente = r; st.leyendo = 1;
     $('sim-tutor').innerHTML = `<h4><i class="fa-solid fa-circle-check"></i> ${p.t}</h4><p>${r.m}</p><button type="button" class="sim-cta" id="sim-sigue">${st.fin ? 'Ver el resultado' : 'Continuar'}</button>`;
     $('sim-sigue').focus({ preventScroll: true });
     pintarTools();
 }
-const continuar = () => { if (!pendiente) return; pendiente = null; if (st.fin) final(); else pintarPaso(); };
+const continuar = () => { if (!pendiente) return; pendiente = null; st.leyendo = 0; if (st.fin) final(); else pintarPaso(); };
 
 function final() {
     const nota = simNota(st), min = `${Math.floor(st.seg / 60)}:${String(Math.floor(st.seg % 60)).padStart(2, '0')}`, bien = st.fin === 'bien';
@@ -328,10 +356,10 @@ function final() {
     pintarTools();
     $('sim-avance').textContent = bien ? 'Terminaste' : 'Caso terminado';
     $('sim-tutor').innerHTML = `
-        <h4>${bien ? 'El paciente está estable' : 'El paciente entró en paro'}</h4>
+        <h4>${bien ? S.exito || 'El paciente está estable' : S.fracaso || 'El paciente entró en paro'}</h4>
         ${bien ? `<p class="sim-puntaje"><b>${nota}</b><span>de 100 · ${st.errores.length} ${st.errores.length === 1 ? 'error' : 'errores'} · ${min}</span></p>` : `<p>${S.paro}</p>`}
         ${st.errores.length ? `<h5>Para repasar</h5><ul>${[...new Set(st.errores.map((x) => `<li><b>${x.paso}:</b> ${x.m}</li>`))].join('')}</ul>` : ''}
-        ${bien ? `<h5>Después del tubo</h5><ul>${S.despues.map((d) => `<li>${d}</li>`).join('')}</ul>` : ''}
+        ${bien ? `<h5>${S.despuesT || 'Después del tubo'}</h5><ul>${S.despues.map((d) => `<li>${d}</li>`).join('')}</ul>` : ''}
         <button type="button" class="sim-cta" id="sim-otra">Repetir el caso</button>
         <p class="sim-aviso">Fuentes: ${S.fuentes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('; ')}. Los signos vitales son un modelo didáctico. ${S.aviso}</p>`;
     $('sim-tutor').scrollTop = 0;
@@ -369,6 +397,9 @@ function silbido(seg) {
 
 const campana = (x, c, a) => Math.exp(-(((x - c) / a) ** 2));
 const ondaEcg = (f) => .12 * campana(f, .18, .03) - .12 * campana(f, .275, .009) + campana(f, .3, .012) - .25 * campana(f, .33, .011) + .24 * campana(f, .56, .05);
+const ondaSt = (f) => ondaEcg(f) + .3 * campana(f, .4, .07); // elevación del ST
+const ondaAesp = (f) => .55 * campana(f, .3, .03) - .22 * campana(f, .55, .07);
+const ondaFv = (s) => (.3 + .12 * Math.sin(s * 2.1)) * (Math.sin(s * 27) + .6 * Math.sin(s * 37.7 + 1) + .5 * Math.sin(s * 19.3 + 2));
 const ondaPulso = (f) => campana(f, .5, .11) + .38 * campana(f, .76, .1);
 const ondaCo2 = (f) => f < .5 ? 0 : f < .56 ? (f - .5) / .06 * .85 : f < .94 ? .85 + .15 * (f - .56) / .38 : (1 - f) / .06; // sube al botar el aire
 const trazo = { fase: 0, x: 0, dato: [] };
@@ -376,16 +407,20 @@ function monitor(dt) {
     const c = $('sim-trazo'), w = c.clientWidth, h = c.clientHeight, k = Math.min(2, window.devicePixelRatio || 1), v = simVitales(st), paro = st.fin === 'paro';
     if (!w) return v;
     if (c.width !== Math.round(w * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); trazo.dato = []; trazo.x = 0; }
+    const onda = v.ritmo === 'st' ? ondaSt : v.ritmo === 'aesp' ? ondaAesp : ondaEcg;
     const nuevos = Math.max(1, Math.round(dt * 70));
     for (let i = 0; i < nuevos; i++) {
         const a = trazo.fase;
         trazo.fase += dt / nuevos * v.fc / 60;
-        if (!paro && a % 1 < .3 && trazo.fase % 1 >= .3) pitido(v.spo2);
+        if (!paro && v.pas !== null && a % 1 < .3 && trazo.fase % 1 >= .3) pitido(v.spo2);
         const f = trazo.fase % 1;
         // El QRS es más angosto que un píxel: se toma el pico de cada tramo para no perderlo
         let pico = 0;
-        for (let q = 0; q < 8; q++) { const y = ondaEcg((a + (trazo.fase - a) * q / 8) % 1); if (Math.abs(y) > Math.abs(pico)) pico = y; }
-        trazo.dato[Math.floor(trazo.x) % w] = paro ? [.02 * Math.sin(reloj * 3), 0, 0] : [pico, ondaPulso(f) * Math.max(.18, (v.pas - 50) / 75), ondaCo2((respira / Math.PI / 2 + dt * v.fr / 60 * i / nuevos) % 1)];
+        for (let q = 0; q < 8; q++) { const y = onda((a + (trazo.fase - a) * q / 8) % 1); if (Math.abs(y) > Math.abs(pico)) pico = y; }
+        const seg = reloj + dt * i / nuevos, empuje = v.rcp ? Math.sin(seg * v.rcp / 60 * Math.PI * 2) : 0;
+        if (v.ritmo === 'fv') pico = ondaFv(seg);
+        pico += .22 * empuje;
+        trazo.dato[Math.floor(trazo.x) % w] = paro ? [.02 * Math.sin(reloj * 3), 0, 0] : [pico, v.pas === null ? .16 + .16 * empuje : ondaPulso(f) * Math.max(.18, (v.pas - 50) / 75), ondaCo2((respira / Math.PI / 2 + dt * v.fr / 60 * i / nuevos) % 1)];
         trazo.x++;
     }
     const g = c.getContext('2d'), cab = Math.floor(trazo.x) % w;
@@ -406,9 +441,10 @@ function monitor(dt) {
         g.stroke();
     });
     const pon = (id, t, mal) => { const el = $(id); if (el.textContent !== t) el.textContent = t; el.classList.toggle('mal', mal); };
-    pon('sim-fc', paro ? '0' : String(v.fc), paro || v.fc > 120);
-    pon('sim-pa', paro ? '–/–' : `${v.pas}/${v.pad}`, paro || v.pas < 90);
-    pon('sim-ox', paro ? '–' : `${v.spo2}%`, paro || v.spo2 < 90);
+    pon('sim-fc', paro ? '0' : v.fc === null ? '–' : String(v.fc), paro || v.fc === null || v.fc > 120);
+    const nada = paro || v.pas === null;
+    pon('sim-pa', nada ? '–/–' : `${v.pas}/${v.pad}`, nada || v.pas < 90);
+    pon('sim-ox', nada ? '–' : `${v.spo2}%`, nada || v.spo2 < 90);
     const co2 = v.co2 != null;
     pon('sim-fr-t', co2 ? 'CO₂' : 'FR', false);
     pon('sim-fr', paro ? '0' : String(co2 ? v.co2 : v.fr), paro || (!co2 && (v.fr > 24 || !v.fr)));

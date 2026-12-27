@@ -6576,6 +6576,11 @@ function gsBuildIndex() {
         keys: 'simulador simulacion 3d intubacion orotraqueal secuencia rapida laringoscopio laringoscopia via aerea tubo endotraqueal cuerdas vocales', body: 'preoxigenacion rocuronio ketamina valecula epiglotis capnografia practica procedimiento',
         go: () => { switchTab('estudio'); simuladorAbrir(null, 'intubacion'); }
     });
+    add({
+        g: 'gen', title: 'Simulador 3D: paro cardíaco', sub: 'Estudio: RCP a ritmo, desfibrilación, adrenalina y causas',
+        keys: 'simulador simulacion 3d paro cardiaco cardiorrespiratorio rcp reanimacion compresiones desfibrilador acls', body: 'fibrilacion ventricular adrenalina amiodarona actividad electrica sin pulso causas reversibles practica',
+        go: () => { switchTab('estudio'); simuladorAbrir(null, 'paro'); }
+    });
 
     // Obstetricia y ginecología
     Object.entries(OBS_FICHAS).forEach(([sub, l]) => l.forEach((f, i) => add({

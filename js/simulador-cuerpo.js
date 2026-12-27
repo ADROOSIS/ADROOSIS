@@ -235,3 +235,15 @@ export function crearMundo({ raspones = false } = {}) {
     brazo(0);
     return { esc, cam, pac, piel, pielBrazo, cuerpo, almohada, cara, discos, mascara, bolsa, plastico, enCara, brazo, aire };
 }
+
+/* Catéter en el antebrazo izquierdo. Devuelve el sitio, para apuntarle la jeringa. */
+export function cateter(pac, plastico) {
+    const vena = (() => { let z = 1; const x = 1.42, y = -.62; for (let i = 0; i < 60; i++) { const d = sdCuerpo(x, y, z); if (d < .001) break; z -= d * .8; } const p = V(x, y, z); return { p, n: gradiente(sdCuerpo, p) }; })();
+    const cat = grupo(barra(.03, .035, .01, .12, mat(0xf472b6, { roughness: .4 })), barra(.02, .02, .12, .17, plastico));
+    cat.position.copy(vena.p); cat.quaternion.setFromUnitVectors(V(0, 0, 1), vena.n);
+    const parchePuesto = pieza(new T.SphereGeometry(.12, 20, 12), mat(0xffffff, { transparent: true, opacity: .6, roughness: .4 })); parchePuesto.scale.set(1, 1.3, .12);
+    parchePuesto.position.copy(vena.p); parchePuesto.quaternion.copy(cat.quaternion);
+    pac.add(cat, parchePuesto);
+    return vena;
+}
+export const jeringa = (plastico, color) => grupo(barra(.012, .02, 0, .1, METAL), barra(.03, .07, .1, .16, plastico), barra(.07, .07, .16, .62, mat(0xe2f3fb, { transparent: true, opacity: .6 })), barra(.06, .06, .18, .48, mat(color, { transparent: true, opacity: .85 })), barra(.02, .02, .48, .84, plastico), barra(.075, .075, .82, .85, plastico));

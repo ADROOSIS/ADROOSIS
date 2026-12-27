@@ -2,7 +2,7 @@
  * Escena 3D del simulador de intubación: la paciente, la cabeza cortada por la mitad y la laringe vista desde la boca.
  * Los pasos y la paciente simulada están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, gradiente, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, gradiente, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa } from './simulador-cuerpo.js';
 import { anima, apuntar, entraSale } from './simulador-3d.js';
 
 let E = null;
@@ -191,13 +191,7 @@ export function crear() {
     const cinta2 = grupo(tira(2.135), pieza(new T.TorusGeometry(.05, .02, 8, 20), mat(0xfafafa, { roughness: .95 }), 0, 2.09, pb.z + .06));
     cara.add(cinta2);
 
-    /* Catéter en el antebrazo izquierdo */
-    const vena = (() => { let z = 1; const x = 1.42, y = -.62; for (let i = 0; i < 60; i++) { const d = sdCuerpo(x, y, z); if (d < .001) break; z -= d * .8; } const p = V(x, y, z); return { p, n: gradiente(sdCuerpo, p) }; })();
-    const cat = grupo(barra(.03, .035, .01, .12, mat(0xf472b6, { roughness: .4 })), barra(.02, .02, .12, .17, plastico));
-    cat.position.copy(vena.p); cat.quaternion.setFromUnitVectors(V(0, 0, 1), vena.n);
-    const parchePuesto = pieza(new T.SphereGeometry(.12, 20, 12), mat(0xffffff, { transparent: true, opacity: .6, roughness: .4 })); parchePuesto.scale.set(1, 1.3, .12);
-    parchePuesto.position.copy(vena.p); parchePuesto.quaternion.copy(cat.quaternion);
-    pac.add(cat, parchePuesto);
+    const vena = cateter(pac, plastico);
 
     /* Cortes */
     const corte = cabezaCortada(), glotis = laringe();
@@ -212,7 +206,7 @@ export function crear() {
     glotis.add(tuboG);
     esc.add(corte, glotis);
 
-    const seringa = grupo(barra(.012, .02, 0, .1, METAL), barra(.03, .07, .1, .16, plastico), barra(.07, .07, .16, .62, mat(0xe2f3fb, { transparent: true, opacity: .6 })), barra(.06, .06, .18, .48, mat(0xfde68a, { transparent: true, opacity: .85 })), barra(.02, .02, .48, .84, plastico), barra(.075, .075, .82, .85, plastico));
+    const seringa = jeringa(plastico, 0xfde68a);
     const larP = laringoscopio(); larP.scale.setScalar(.3);
     larP.quaternion.set(.5, -.5, -.5, .5); // x hacia los pies, y hacia el techo
     const larPac = grupo(larP); // dentro de la cara: se mueve con ella
