@@ -6597,6 +6597,11 @@ function gsBuildIndex() {
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'infarto'); }
     });
     add({
+        g: 'gen', title: 'Simulador 3D: mordedura de serpiente', sub: 'Fotos para reconocerla, gravedad, suero antiofídico y reacción',
+        keys: 'simulador simulacion 3d mordedura serpiente culebra ofidico ofidismo mapana equis coral cascabel verrugosa boa venenosa', body: 'suero antiofidico antiveneno prueba de coagulacion todo o nada tubo de vidrio anafilaxia fotos identificar botrops practica',
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'serpiente'); }
+    });
+    add({
         g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Revisión xABCDE, torniquete, faja pélvica y FAST',
         keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'trauma'); }

@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -185,6 +185,24 @@ const cg = simNuevo('guiado', C);
 correr(cg, 900);
 assert.strictEqual(cg.fin, null);
 
+/* Serpiente: dosis del INS, reacción al suero y daño si no se trata */
+const opO = (id) => O.pasos.find((p) => p.id === id).ops.find((o) => o[2])[1], hastaO = (id, modo = 'examen') => recorrer(O, modo, 3, O.pasos.findIndex((p) => p.id === id));
+assert(opO('dosis') === '4 frascos' && opO('control') === 'Dar 2 frascos más');
+assert.strictEqual(parseFloat(opO('reaccion').match(/([\d,]+) mg/)[1].replace(',', '.')), Math.min(.5, Number(O.caso.match(/(\d+) kg/)[1]) * .01));
+const or = hastaO('reaccion');
+assert(simVitales(or).pas > 100);
+correr(or, 8);
+assert(simVitales(or).pas < 90 && simVitales(or).spo2 < 90 && or.ronchas === 1, 'el suero da anafilaxia');
+correr(or, 110);
+assert.strictEqual(or.fin, 'paro', 'sin adrenalina no sobrevive');
+const om = hastaO('tension');
+correr(om, 15);
+assert(simVitales(om).pas > 110 && !om.ronchas);
+const og = simNuevo('guiado', O);
+correr(og, 1200);
+assert.strictEqual(og.fin, null);
+for (const p of O.pasos) for (const f of p.foto || []) assert(O.fotos[f]);
+
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
 const sw = lee('service-worker.js');
@@ -193,6 +211,7 @@ const html = lee('index.html'), modulo = html.slice(html.indexOf('id="tab-simula
 for (const id of Object.keys(SIM_CASOS)) assert(modulo.includes(id === 'torax' ? 'simuladorAbrir(this)' : `simuladorAbrir(this, '${id}')`), `${id} no está en el módulo Simulador 3D`);
 assert.strictEqual(html.split('simuladorAbrir(').length - 1, Object.keys(SIM_CASOS).length);
 for (const a of ['js/simulador-datos.js', 'js/simulador-3d.js', 'js/simulador-cuerpo.js', 'vendor/three/three.min.mjs']) assert(sw.includes(`"./${a}"`), `${a} no se guarda sin conexión`);
+for (const f of Object.keys(O.fotos)) assert(sw.includes(`"./assets/serpientes/${f}.jpg"`) && fs.existsSync(path.join(__dirname, '..', 'assets/serpientes', `${f}.jpg`)), `falta la foto ${f}`);
 for (const c of Object.values(SIM_CASOS)) {
     const archivo = `js/simulador-${c.id}.js`, escena = lee(archivo);
     assert(sw.includes(`"./${archivo}"`), `${archivo} no se guarda sin conexión`);
