@@ -1567,16 +1567,16 @@ const SIM_SERPIENTE = {
     ],
     /* Fotos para comparar, en assets/serpientes/. Observaciones de iNaturalist con especie confirmada por la comunidad. */
     fotos: {
-        mapana: { n: 'Mapaná o equis', sp: 'Bothrops asper', veneno: 1, d: 'Cabeza en punta de lanza y equis o triángulos a los lados. Su grupo causa 9 de cada 10 accidentes en Colombia.', autor: 'Paul Hoekman', lugar: 'Buenaventura', obs: 328364024 },
-        'mapana-cabeza': { n: 'Mapaná, de cerca', sp: 'Bothrops asper', veneno: 1, d: 'Mira la foseta entre el ojo y la nariz, la pupila vertical y las escamas con quilla. Son las señales de una víbora.', autor: 'Hugo Bernal Hernández', lugar: 'Puerto Wilches', obs: 199692305 },
+        mapana: { n: 'Mapaná o equis', sp: 'Bothrops asper', veneno: 1, tipo: 'Botrópico', d: 'Cabeza en punta de lanza y equis o triángulos a los lados. Su grupo causa 9 de cada 10 accidentes en Colombia.', autor: 'Paul Hoekman', lugar: 'Buenaventura', obs: 328364024 },
+        'mapana-cabeza': { n: 'Mapaná, de cerca', sp: 'Bothrops asper', veneno: 1, tipo: 'Botrópico', d: 'Mira la foseta entre el ojo y la nariz, la pupila vertical y las escamas con quilla. Son las señales de una víbora.', autor: 'Hugo Bernal Hernández', lugar: 'Puerto Wilches', obs: 199692305 },
         'falsa-coral': { n: 'Falsa coral', sp: 'Erythrolamprus bizona', veneno: 0, d: 'Los anillos negros van en pares entre los rojos. En la coral verdadera van de uno en uno o de tres en tres.', autor: 'Cullen Hanks', lugar: 'Santa Marta', obs: 30123648 },
-        coral: { n: 'Coral', sp: 'Micrurus dumerilii', veneno: 1, d: 'Anillos completos: rojo, blanco, negro y blanco. Cuello poco marcado y ojos pequeños. Paraliza, y necesita suero anticoral.', autor: 'Josh Baryia', lugar: 'San Rafael, Antioquia', obs: 344322609 },
+        coral: { n: 'Coral', sp: 'Micrurus dumerilii', veneno: 1, tipo: 'Elapídico', d: 'Anillos completos: rojo, blanco, negro y blanco. Cuello poco marcado y ojos pequeños. Paraliza, y necesita suero anticoral.', autor: 'Josh Baryia', lugar: 'San Rafael, Antioquia', obs: 344322609 },
         boa: { n: 'Boa', sp: 'Boa imperator', veneno: 0, d: 'Parece víbora por su cabeza triangular, pero no tiene foseta entre el ojo y la nariz ni colmillos móviles.', autor: 'Luis G. Restrepo', lugar: 'Nuquí, Chocó', obs: 236942680 },
-        verrugosa: { n: 'Verrugosa o rieca', sp: 'Lachesis muta', veneno: 1, d: 'Víbora grande, de escamas abultadas y rombos oscuros. Todo accidente por verrugosa se trata como grave.', autor: 'Sylvain Eichhorn', lugar: 'Colombia', obs: 146499378 },
-        'rabo-aji': { n: 'Rabo de ají', sp: 'Micrurus mipartitus', veneno: 1, d: 'También es coral, aunque sea blanca y negra. El rojo está solo en la cabeza y la cola.', autor: 'Elkin Meriño Florez', lugar: 'Ciénaga, Magdalena', obs: 234466319 },
+        verrugosa: { n: 'Verrugosa o rieca', sp: 'Lachesis muta', veneno: 1, tipo: 'Laquésico', d: 'Víbora grande, de escamas abultadas y rombos oscuros. Todo accidente por verrugosa se trata como grave.', autor: 'Sylvain Eichhorn', lugar: 'Colombia', obs: 146499378 },
+        'rabo-aji': { n: 'Rabo de ají', sp: 'Micrurus mipartitus', veneno: 1, tipo: 'Elapídico', d: 'También es coral, aunque sea blanca y negra. El rojo está solo en la cabeza y la cola.', autor: 'Elkin Meriño Florez', lugar: 'Ciénaga, Magdalena', obs: 234466319 },
         'falsa-coral-2': { n: 'Falsa coral', sp: 'Lampropeltis micropholis', veneno: 0, d: 'Pares de anillos negros con uno blanco en medio. Si dudas, trátala como coral verdadera hasta confirmar.', autor: 'desertnaturalist', lugar: 'Cali', obs: 97505703 },
-        cascabel: { n: 'Cascabel', sp: 'Crotalus durissus', veneno: 1, d: 'Tiene un cascabel en la punta de la cola. Afecta nervios, músculos y riñón más que la piel.', autor: 'Salomão J. Ferreira Bispo', lugar: 'Brasil', obs: 204783291 },
-        pestana: { n: 'Víbora de pestaña o granadilla', sp: 'Bothriechis schlegelii', veneno: 1, d: 'Vive en árboles y tiene escamas levantadas sobre los ojos. Se trata igual que una mapaná.', autor: 'Daniel Mesa', lugar: 'Jardín, Antioquia', obs: 53295614 }
+        cascabel: { n: 'Cascabel', sp: 'Crotalus durissus', veneno: 1, tipo: 'Crotálico', d: 'Tiene un cascabel en la punta de la cola. Afecta nervios, músculos y riñón más que la piel.', autor: 'Salomão J. Ferreira Bispo', lugar: 'Brasil', obs: 204783291 },
+        pestana: { n: 'Víbora de pestaña o granadilla', sp: 'Bothriechis schlegelii', veneno: 1, tipo: 'Botrópico', d: 'Vive en árboles y tiene escamas levantadas sobre los ojos. Se trata igual que una mapaná.', autor: 'Daniel Mesa', lugar: 'Jardín, Antioquia', obs: 53295614 }
     },
     herramientas: [
         { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
@@ -1827,6 +1827,30 @@ function simCompas(e, fpm) {
 /* Nota sobre 100: cada error resta 8. */
 const simNota = (e) => e.fin === 'bien' ? Math.max(0, 100 - 8 * e.errores.length) : 0;
 
+/* Fotos de serpientes: las usan el caso y el algoritmo de ofidismo. */
+const simFoto = (id, alt) => `<img src="assets/serpientes/${id}.jpg" alt="${alt}" loading="lazy">`;
+const simCredito = (f) => `<small>Foto: <a href="https://www.inaturalist.org/observations/${f.obs}" target="_blank" rel="noopener">${f.autor}</a>, ${f.lugar}, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY</a>, recortada</small>`;
+const SIM_TIPOS = ['Botrópico', 'Laquésico', 'Crotálico', 'Elapídico', undefined];
+/* Para practicar esconde la respuesta; como guía la muestra, ordenada por tipo de accidente. */
+function simGaleria(fotos, guia) {
+    const g = document.createElement('dialog');
+    g.className = 'sim-galeria';
+    g.setAttribute('aria-labelledby', 'sim-galeria-t');
+    const lista = Object.entries(fotos), clase = (f) => f.veneno ? 'si' : 'no';
+    if (guia) lista.sort((a, b) => SIM_TIPOS.indexOf(a[1].tipo) - SIM_TIPOS.indexOf(b[1].tipo));
+    const texto = (f) => `<p><b>${f.veneno ? 'Venenosa' : 'No venenosa'}: ${f.n}</b> <i>${f.sp}</i></p>${guia && f.tipo ? `<p>Accidente <b>${f.tipo.toLowerCase()}</b></p>` : ''}<p>${f.d}</p>${simCredito(f)}`;
+    const aviso = '<p class="sim-aviso">Una foto no descarta el veneno. Si hay hinchazón, sangrado, párpados caídos o la sangre no coagula, trata según los signos.</p>';
+    g.innerHTML = `<header><div><h3 id="sim-galeria-t">${guia ? 'Fotos para comparar' : '¿Venenosa o no?'}</h3><p>${guia ? 'Compáralas con la foto o el frasco que traen. No toques la serpiente: aun muerta puede morder por reflejo.' : 'Mira la foto, decide y toca para comprobar.'}</p></div><button type="button" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></header>
+        ${guia ? aviso : ''}<div>${lista.map(([id, f], i) => guia
+        ? `<article class="${clase(f)}">${simFoto(id, f.n)}${texto(f)}</article>`
+        : `<details class="${clase(f)}"><summary>${simFoto(id, `Serpiente ${i + 1}`)}<span>Serpiente ${i + 1}: ver respuesta</span></summary>${texto(f)}</details>`).join('')}</div>
+        ${guia ? '<p class="sim-aviso">Son las más representativas, no todas las de Colombia. Si no la reconoces, no la descartes: consulta a toxicología.</p>' : aviso}`;
+    document.body.appendChild(g);
+    g.addEventListener('close', () => g.remove());
+    g.querySelector('header button').onclick = () => g.close();
+    g.showModal();
+}
+
 if (typeof window !== 'undefined') {
     window.simuladorAbrir = (boton, caso = 'torax') => {
         if (boton) boton.disabled = true;
@@ -1834,6 +1858,6 @@ if (typeof window !== 'undefined') {
             .catch((err) => { console.error(err); alert('No se pudo abrir el simulador. Conéctate a internet una vez y vuelve a intentarlo.'); })
             .finally(() => { if (boton) boton.disabled = false; });
     };
-    Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
+    Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho, simFoto, simCredito, simGaleria });
 }
 if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

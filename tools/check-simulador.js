@@ -202,6 +202,7 @@ const og = simNuevo('guiado', O);
 correr(og, 1200);
 assert.strictEqual(og.fin, null);
 for (const p of O.pasos) for (const f of p.foto || []) assert(O.fotos[f]);
+for (const f of Object.values(O.fotos)) assert(f.veneno ? ['Botrópico', 'Laquésico', 'Crotálico', 'Elapídico'].includes(f.tipo) : !f.tipo, `${f.n}: tipo de accidente`);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
