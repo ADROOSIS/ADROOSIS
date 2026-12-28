@@ -2,7 +2,7 @@
  * Escena 3D del simulador de eclampsia: la embarazada en la camilla, la bomba de magnesio, la rodilla para el reflejo y la bolsa de orina.
  * Los pasos y la paciente simulada están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, gradiente, malla, elip, caps, une, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, ponerBata } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, gradiente, malla, elip, caps, une, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, ponerBata, crearBomba, crearOrina } from './simulador-cuerpo.js';
 import { anima, entraSale, irA } from './simulador-3d.js';
 
 let E = null;
@@ -29,20 +29,6 @@ const ROTULOS = {
 const marcha = (st) => { if (E.usa) return ''; const h = (k) => window.simHecho(st, k); return h('goteo') && !h('toxica') ? 'goteo' : h('carga') && !h('goteo') ? 'carga' : ''; };
 const LADO = 1.08; // giro hacia la izquierda, en radianes
 const espera = (s) => anima(s, () => {});
-
-/* Número digital de siete segmentos. La versión recortada de three.js no trae texturas para escribir texto. */
-const SEGMENTOS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgcde', 'abc', 'abcdefg', 'abcfgd'];
-function numero(cifras, alto) {
-    const m = new T.MeshBasicMaterial({ color: 0x4ade80 }), w = alto * .5, l = alto / 2, g = new T.Group();
-    const sitios = { a: [0, l, 1], g: [0, 0, 1], d: [0, -l, 1], f: [-w / 2, l / 2], b: [w / 2, l / 2], e: [-w / 2, -l / 2], c: [w / 2, -l / 2] };
-    const digitos = Array.from({ length: cifras }, (_, i) => Object.fromEntries(Object.entries(sitios).map(([k, [x, y, tumbado]]) => {
-        const o = pieza(new T.BoxGeometry(...(tumbado ? [w * .8, alto * .11, .01] : [alto * .11, l * .84, .01])), m, x + (i - (cifras - 1) / 2) * alto * .8, y, 0);
-        o.castShadow = false; g.add(o);
-        return [k, o];
-    })));
-    g.pon = (n, color) => { m.color.set(color); const t = String(n).padStart(cifras); digitos.forEach((d, i) => { for (const k in d) d[k].visible = t[i] !== ' ' && SEGMENTOS[t[i]].includes(k); }); };
-    return g;
-}
 
 /* ---------- Rodilla: +z adelante, +y arriba. La pierna cuelga del borde. ---------- */
 
@@ -86,39 +72,17 @@ async function golpear(responde) {
     mango.visible = false; canilla.rotation.x = 0;
 }
 
-/* ---------- Bomba de infusión, bolsa y ampollas de magnesio ---------- */
+/* ---------- Ampollas de magnesio junto a la bomba ---------- */
 
 function crearMagnesio() {
-    const zona = new T.Group(), gris = mat(0x334155, { roughness: .55 }), plastico = mat(0xe2f3fb, { transparent: true, opacity: .3, roughness: .1, depthWrite: false }), claro = mat(0xbfe6f5, { transparent: true, opacity: .8, roughness: .15 });
-    const bolsa = pieza(new T.CapsuleGeometry(.62, .85, 8, 26), plastico, 0, 3.05, 0), liquido = pieza(new T.CapsuleGeometry(.55, .8, 8, 26), claro, 0, 3.0, 0);
-    bolsa.scale.z = liquido.scale.z = .42;
-    const poste = pieza(new T.CylinderGeometry(.05, .05, 7.6, 14), METAL, 0, .9, -.55), gancho = tuboPor([V(0, 4.65, -.55), V(0, 4.6, -.2), V(0, 4.15, 0)], .04, METAL, 16);
-    const camara = pieza(new T.CylinderGeometry(.1, .1, .42, 18), plastico, 0, 1.62, .1), gota = pieza(new T.SphereGeometry(.045, 10, 8), mat(0x7dd3fc, { emissive: 0x38bdf8, emissiveIntensity: .7 }));
-    const tubo = mat(0xd8eef7, { roughness: .3 }), linea = grupo(tuboPor([V(0, 2.05, 0), V(0, 1.83, .1)], .03, tubo, 8), tuboPor([V(0, 1.42, .1), V(.02, 1.2, .12), V(0, .95, .1)], .03, tubo, 12), tuboPor([V(0, -.62, .1), V(-.2, -1.1, .25), V(-.8, -1.4, .4), V(-2.2, -1.5, .5)], .03, tubo, 30));
-    const caja = pieza(new T.BoxGeometry(2.1, 1.5, .75), gris, 0, .16, 0), marco = pieza(new T.BoxGeometry(1.76, .92, .04), mat(0x0f172a), 0, .32, .38), letras = numero(3, .56), luz = pieza(new T.SphereGeometry(.07, 16, 12), mat(0x22c55e, { emissive: 0x22c55e, emissiveIntensity: .8 }), .78, -.38, .39);
-    letras.position.set(0, .32, .405);
-    zona.add(poste, gancho, liquido, bolsa, camara, gota, linea, caja, marco, letras, luz);
-    [0x64748b, 0x64748b, 0xdc2626].forEach((c, i) => zona.add(pieza(new T.BoxGeometry(.3, .16, .08), mat(c, { roughness: .5 }), -.7 + i * .44, -.38, .39)));
+    const { zona, claro, ...bomba } = crearBomba();
     /* Ampollas sobre su bandeja: suben a la bolsa las que se usan */
     const vidrio = mat(0xcdeef8, { transparent: true, opacity: .5, roughness: .08 }), bandeja = pieza(new T.BoxGeometry(2.7, .08, 1.1), mat(0xcfdde2, { roughness: .6 }), 1.0, -1.35, .5);
     bandeja.receiveShadow = true;
     const ampollas = [0, 1, 2, 3].map((i) => { const g = grupo(pieza(new T.CylinderGeometry(.14, .14, .5, 20), vidrio, 0, 0, 0), pieza(new T.CylinderGeometry(.12, .12, .36, 20), claro, 0, -.04, 0), pieza(new T.CylinderGeometry(.055, .12, .16, 16), vidrio, 0, .33, 0), pieza(new T.SphereGeometry(.085, 14, 10), vidrio, 0, .46, 0), pieza(new T.CylinderGeometry(.143, .143, .16, 20, 1, true), mat(0x0f766e), 0, 0, 0)); g.userData.x = .22 + i * .52; zona.add(g); return g; });
     zona.add(bandeja);
     zona.position.set(130, 0, 0);
-    return { magnesio: zona, letras, liquido, gota, luz, ampollas };
-}
-
-/* ---------- Bolsa de orina con medidor ---------- */
-
-function crearOrina() {
-    const zona = new T.Group(), claro = mat(0xe2f3fb, { transparent: true, opacity: .28, roughness: .1, depthWrite: false }), medidor = pieza(new T.BoxGeometry(1.5, 2.7, .7), claro), orina = pieza(new T.BoxGeometry(1.38, 1, .58), mat(0xc98a12, { transparent: true, opacity: .88, roughness: .2, emissive: 0x6b4500, emissiveIntensity: .35 })), letras = numero(2, .42), fondo = pieza(new T.BoxGeometry(1, .72, .06), mat(0x04121a), 0, -1.85, .31);
-    medidor.renderOrder = 2;
-    const marca = new T.MeshBasicMaterial({ color: 0xe2f3f5 });
-    for (const ml of [10, 20, 30, 40, 50]) { const m = pieza(new T.BoxGeometry(ml === 30 ? 1.5 : .5, ml === 30 ? .035 : .02, .01), ml === 30 ? new T.MeshBasicMaterial({ color: 0xfacc15 }) : marca, ml === 30 ? 0 : -.5, -1.3 + ml * .05, .36), n = numero(2, .13); m.castShadow = false; n.pon(ml, ml === 30 ? 0xfacc15 : 0xe2f3f5); n.position.set(-1.0, -1.3 + ml * .05, .36); zona.add(m, n); }
-    letras.position.set(0, -1.85, .36);
-    zona.add(orina, medidor, fondo, letras, pieza(new T.BoxGeometry(1.7, .16, .8), mat(0x94a3b8), 0, 1.42, 0), tuboPor([V(0, 1.45, 0), V(.1, 2.1, .1), V(.9, 2.8, 0), V(2.4, 3.0, -.2)], .07, mat(0xf2d98b, { roughness: .4 }), 40));
-    zona.position.set(160, 0, 0);
-    return { orina: zona, chorro: orina, cuenta: letras };
+    return { magnesio: zona, ...bomba, ampollas };
 }
 
 /* ---------- Escena ---------- */

@@ -1981,7 +1981,232 @@ const SIM_ECLAMPSIA = {
         return 'Está dormida, con las manos y la cara hinchadas. Respira sola y el útero está blando.';
     }
 };
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA };
+const SIM_QUEMADURA = {
+    id: 'quemadura',
+    titulo: 'Quemadura grave',
+    caso: 'Hombre de 40 años y 70 kg, sano. Hace una hora explotó la pipeta de gas en su cocina y quedó varios minutos encerrado en el humo. Llega despierto, con mucho dolor y la voz ronca. No se golpeó ni cayó. Estás en un hospital rural, y ya tiene monitor.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'Va en camino a la unidad de quemados, con la mano a salvo',
+    despuesT: 'En el camino y en las horas que siguen',
+    paro: 'La garganta se cerró por la hinchazón, o le faltaron líquidos. Asegura pronto la vía aérea y empieza los líquidos desde el comienzo.',
+    fuentes: [
+        ['Asociación Americana de Quemaduras 2024: líquidos', 'https://doi.org/10.1093/jbcr/irad125'],
+        ['Asociación Americana de Quemaduras: criterios de remisión', 'https://ameriburn.org/resources/burnreferral/'],
+        ['Manual MSD 2026: quemaduras', 'https://www.msdmanuals.com/professional/injuries-poisoning/burns/burns'],
+        ['Manual MSD 2026: inhalación de humo', 'https://www.msdmanuals.com/professional/injuries-poisoning/burns/smoke-inhalation'],
+        ['Manual MSD: monóxido de carbono', 'https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/carbon-monoxide-poisoning'],
+        ['Guía de escarotomía de Columbia Británica, 2025', 'https://www.phsa.ca/Documents/Critical%20Care%20BC/Escharotomy%20for%20Patients%20with%20Burns%20-%20Provincial%20Clinical%20Practice%20Guideline%20-%20April%202025.pdf'],
+        ['Manual MSD: técnica de escarotomía', 'https://www.msdmanuals.com/professional/injuries-poisoning/how-to-do-skin-soft-tissue-and-minor-surgical-procedures/how-to-do-burn-escharotomy'],
+        ['Servicio de quemados de Victoria: manejo inicial', 'https://www.vicburns.org.au/severe-burns/primary-survey/'],
+        ['Vía aérea en el incendio de una casa, 2023', 'https://doi.org/10.21980/J8TW7N']
+    ],
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'oxigeno', t: 'Oxígeno', i: 'fa-mask-ventilator', no: 'El oxígeno va al comienzo, apenas deja de quemarse.' },
+        { id: 'tubo', t: 'Intubar', i: 'fa-lungs', no: 'Intubar va después del oxígeno y de revisar la garganta.' },
+        { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'Las vías van después de asegurar la vía aérea.' },
+        { id: 'presion', t: 'Presionar la piel', i: 'fa-hand-pointer', no: 'La profundidad se revisa cuando ya respira bien y tiene vías.' },
+        { id: 'ringer', t: 'Lactato de Ringer', i: 'fa-bottle-water', no: 'Para saber a qué goteo pasarlo, primero calcula cuánta piel se quemó.' },
+        { id: 'morfina', t: 'Morfina', i: 'fa-syringe', no: 'La morfina va en la vena, con la vía aérea asegurada.' },
+        { id: 'sonda', t: 'Sonda vesical', i: 'fa-flask', no: 'La sonda sirve para medir la orina cuando ya están pasando los líquidos.' },
+        { id: 'bisturi', t: 'Bisturí', i: 'fa-pen-nib', no: 'El bisturí es solo si la piel dura le corta la circulación, después de elevar el brazo.' },
+        { id: 'plastico', t: 'Película plástica', i: 'fa-scroll', no: 'La quemadura se cubre para el traslado, después de resolver lo urgente.' }
+    ],
+    pasos: [
+        {
+            id: 'ropa', t: 'Detener la quemadura', vista: 'general', pide: 'La camisa sigue caliente. ¿Qué haces primero?',
+            guia: 'Mientras haya algo caliente encima, la piel se sigue quemando.',
+            ops: [
+                ['quitar', 'Quitarle la camisa, el reloj y el anillo', 1, 'En pocas horas el brazo se hincha, y el anillo puede dejar el dedo sin sangre. Cúbrelo con sábanas secas.'],
+                ['hielo', 'Ponerle hielo sobre el pecho y el brazo', 0, 'El hielo no se usa en las quemaduras. Además, una persona con tanta piel quemada se enfría muy rápido.'],
+                ['anillo', 'Quitarle la camisa y dejarle el anillo', 0, 'El brazo se va a hinchar. Después, el anillo no sale y corta la circulación.']
+            ]
+        },
+        {
+            id: 'aire', t: 'Oxígeno', vista: 'pecho', tool: 'oxigeno', puntos: 0, pide: 'La saturación marca 98 %. ¿Le pones oxígeno?',
+            guia: 'Estuvo encerrado en el humo. Piensa en el monóxido de carbono.',
+            ops: [
+                ['cien', 'Sí: al 100 %, con mascarilla de no reinhalación a 15 litros', 1, 'El sensor confunde el monóxido con el oxígeno, y por eso marca 98 %. Con aire tarda unas 4 horas y media en bajar a la mitad; con oxígeno al 100 %, hora y media.'],
+                ['no', 'No: está saturando bien', 0, 'Ese número engaña. El sensor cuenta el monóxido como si fuera oxígeno.'],
+                ['canula', 'Cánula nasal a 2 litros', 0, 'Es muy poco. Para sacar el monóxido necesita oxígeno al 100 %.']
+            ]
+        },
+        {
+            id: 'garganta', t: 'La garganta', vista: 'cara', pide: 'Está cada vez más ronco y ahora hace un silbido al tomar aire. Tiene hollín en la boca. ¿Qué haces?',
+            guia: 'El calor hincha la garganta en las primeras horas, y los líquidos la hinchan más.',
+            ops: [
+                ['intubar', 'Intubarlo ya, antes de que se cierre', 1, 'El silbido al tomar aire se llama estridor: la garganta ya se está cerrando. Tener solo los pelos de la nariz quemados no obliga a intubar.'],
+                ['esperar', 'Esperar a que le baje la saturación', 0, 'Para entonces la garganta puede estar cerrada, y el tubo ya no pasa. Además, la saturación no es confiable.'],
+                ['remitir', 'Mandarlo de una vez en la ambulancia', 0, 'Se puede cerrar en el camino, donde es más difícil intubarlo. La vía aérea se asegura antes de salir.']
+            ]
+        },
+        {
+            id: 'tubo', t: 'Intubar', vista: 'cara', tool: 'tubo', puntos: 0, pide: '¿Cómo lo intubas?',
+            guia: 'Va a ser difícil: hay hollín y todo está hinchado. Di el plan en voz alta antes de empezar.',
+            ops: [
+                ['plan', 'Ketamina y mirar primero, con tubos más pequeños y bisturí a mano', 1, 'Con ketamina sigue respirando mientras miras. Si no pasa el tubo, sigue la vía aérea por el cuello. Ya hay onda de CO₂: está en la tráquea.'],
+                ['relajante', 'Relajante muscular de una vez, sin mirar antes', 0, 'Deja de respirar. Si no logras pasar el tubo ni ventilarlo con la bolsa, se muere.'],
+                ['grande', 'Un solo tubo, el más grande que haya', 0, 'Es mejor que sea amplio, pero puede no pasar por la hinchazón. Ten a mano varios más pequeños.']
+            ]
+        },
+        {
+            id: 'via', t: 'Vías venosas', vista: 'vena', tool: 'cateter', guia: 'Va a necesitar mucho líquido. El brazo izquierdo está sano.',
+            ops: [['dos', 'Poner dos vías gruesas, en piel sana', 1, 'De una vez salen las muestras: hemograma, creatinina, gases con lactato y, si se puede, carboxihemoglobina.']]
+        },
+        {
+            id: 'profunda', t: '¿Qué tan profunda?', vista: 'cuerpo', tool: 'presion', pide: '¿En cuál zona se quemó todo el espesor de la piel?',
+            guia: 'Presiona y mira si la piel se pone blanca y recupera el color. Toca también si está húmeda o dura.',
+            ops: [
+                ['brazo', 'El brazo: pálido, seco y duro como cuero', 1, 'No cambia al presionar y casi no le duele, porque se destruyeron los nervios. Le da toda la vuelta al brazo: vigila la mano.'],
+                ['pecho', 'El pecho: rosado, húmedo y con ampollas', 0, 'Se pone blanco al presionar y duele mucho: es de espesor parcial.'],
+                ['cara', 'La cara: roja y seca, sin ampollas', 0, 'Es superficial, como una quemadura de sol. No se cuenta en el porcentaje.']
+            ]
+        },
+        {
+            id: 'cuanto', t: '¿Cuánta piel?', vista: 'cuerpo', pide: 'Se quemó todo el frente del tronco y todo el brazo derecho. La cara solo está roja. ¿Qué porcentaje es?',
+            guia: 'Regla de los nueve en adultos: cabeza 9, cada brazo 9, frente del tronco 18, espalda 18 y cada pierna 18.',
+            ops: [
+                ['veintisiete', '27 %', 1, 'Son 18 del frente del tronco y 9 del brazo. Para manchas sueltas, la mano abierta del paciente, con los dedos, es cerca de 1 %.'],
+                ['treinta', '31 %, contando la cara', 0, 'Lo que solo está rojo, sin ampollas, no se cuenta. Si lo sumas, le pasas líquidos de más.'],
+                ['dieciocho', '18 %, solo el tronco', 0, 'Falta el brazo derecho completo, que es otro 9 %.']
+            ]
+        },
+        {
+            id: 'liquidos', t: 'Los líquidos', vista: 'bomba', tool: 'ringer', puntos: 0, pide: 'Pesa 70 kg, tiene 27 % quemado y se quemó hace una hora. Con 2 mL por kilo y por porcentaje son 3.780 mL en 24 horas. ¿Cómo empiezas?',
+            guia: 'La mitad va en las primeras 8 horas. El reloj empieza cuando se quemó, no cuando llegó.',
+            ops: [
+                ['siete', 'La mitad en las 7 horas que quedan: 270 mL por hora', 1, 'Son 1.890 mL en 7 horas. Mientras calculas, en un adulto puedes empezar a 500 mL por hora. La fórmula es solo el inicio: después manda la orina.'],
+                ['ocho', 'La mitad en 8 horas desde que llegó', 0, 'Ya pasó una hora desde la quemadura. Para la primera mitad quedan 7.'],
+                ['todo', 'Los 3.780 mL en las primeras 8 horas', 0, 'Es el doble. El exceso hincha la garganta, los pulmones y el brazo quemado.'],
+                ['dextrosa', 'Dextrosa al 5 % a goteo libre', 0, 'Se usa lactato de Ringer, a un goteo medido.']
+            ]
+        },
+        {
+            id: 'dolor', t: 'El dolor', vista: 'vena', tool: 'morfina', puntos: 0, pide: 'Está intubado, pero suda y tiene el pulso en 128. ¿Qué haces con el dolor?',
+            guia: 'La quemadura del pecho duele mucho, aunque no lo pueda decir.',
+            ops: [
+                ['vena', 'Morfina 2 a 5 mg en la vena, y repetir cada 5 minutos según responda', 1, 'Mírale el pulso y la presión con cada dosis. Puede necesitar bastante, y también sedación mientras tenga el tubo.'],
+                ['musculo', 'Morfina 10 mg intramuscular', 0, 'En un quemado grave, lo que va al músculo se absorbe de forma impredecible. Siempre en la vena.'],
+                ['nada', 'Nada: con el tubo ya está dormido', 0, 'Dormido no es lo mismo que sin dolor. El pulso rápido y el sudor lo muestran.']
+            ]
+        },
+        {
+            id: 'frio', t: 'El frío', vista: 'general', pide: 'La temperatura está en 34,6 °C. ¿Qué haces?',
+            guia: 'Sin piel sana, el cuerpo pierde calor muy rápido.',
+            ops: [
+                ['calentar', 'Secarlo, cubrirlo con mantas y pasarle los líquidos tibios', 1, 'Calienta también el cuarto y la ambulancia. Por debajo de 35 °C se deja de enfriar la quemadura.'],
+                ['agua', 'Echarle agua fría en el pecho por 20 minutos', 0, 'Enfriar 20 minutos sirve en las primeras 3 horas, pero no si ya está por debajo de 35 °C.'],
+                ['destapado', 'Dejarlo destapado, para vigilar la piel', 0, 'Se enfría más. Destapa solo la parte que estés revisando.']
+            ]
+        },
+        {
+            id: 'orina', t: 'La orina', vista: 'orina', tool: 'sonda', puntos: 0, pide: 'Pusiste la sonda. En la última hora orinó 20 mL. ¿Qué haces con el goteo?',
+            guia: 'La orina dice si los líquidos alcanzan. La meta en adultos es 0,5 mL por kilo por hora: aquí, 35.',
+            ops: [
+                ['tercio', 'Subirlo una tercera parte: de 270 a 360 mL por hora', 1, 'Se sube un tercio si orina menos de 30 mL, y se baja un tercio si pasa de 50. Se revisa cada hora.'],
+                ['bolo', 'Pasar 2 litros a chorro', 0, 'El exceso se sale de los vasos y lo hincha más. Sube el goteo poco a poco, según la orina.'],
+                ['furosemida', 'Ponerle furosemida', 0, 'Orina poco porque le falta líquido en los vasos. La furosemida le quitaría más.']
+            ]
+        },
+        {
+            id: 'mano', t: 'La mano', vista: 'brazo', pide: 'Han pasado 4 horas y la ambulancia no llega. La mano derecha está pálida y fría, y satura 86 %. La izquierda satura 98 %. ¿Qué haces?',
+            guia: 'La piel quemada quedó dura y no cede. Por dentro el brazo se hincha y se aprieta.',
+            ops: [
+                ['elevar', 'Elevar el brazo y llamar a la unidad de quemados', 1, 'Lo elevas y la mano sigue igual: satura menos de 95 %. El cirujano indica por teléfono hacer la escarotomía, que es abrir la piel dura para que vuelva a pasar la sangre.'],
+                ['pulso', 'Esperar: todavía se le siente el pulso', 0, 'El pulso se pierde tarde. Si esperas a eso, puede perder la mano.'],
+                ['venda', 'Ponerle una venda apretada para bajar la hinchazón', 0, 'Lo aprieta todavía más. Nada debe darle la vuelta al brazo.']
+            ]
+        },
+        {
+            id: 'corte', t: 'Dónde cortar', vista: 'codo', tool: 'bisturi', pide: 'Está sedado, con el brazo limpio y la palma hacia arriba. ¿Por dónde va el corte?',
+            guia: 'El corte va a lo largo del brazo, lejos de nervios y pliegues.',
+            ops: [
+                ['borde', 'Por el borde del lado del pulgar, a lo largo de toda la piel dura', 1, 'Empieza y termina 1 cm dentro de la piel sana, si la hay, y cruza las articulaciones. Primero un lado; si la mano no mejora, se abre el otro.'],
+                ['pliegue', 'Por el frente, cruzando el pliegue del codo', 0, 'Ahí están los vasos, y la cicatriz no deja estirar el codo. El corte va por el borde.'],
+                ['cubital', 'Por detrás del codo, del lado del meñique', 0, 'Ahí pasa el nervio cubital, justo debajo de la piel. Si cortas ese lado, pasa por delante del codo.']
+            ]
+        },
+        {
+            id: 'fondo', t: 'Qué tan hondo', vista: 'corte', pide: '¿Hasta dónde profundizas?',
+            guia: 'Solo hay que abrir la piel que aprieta.',
+            ops: [
+                ['grasa', 'Hasta ver la grasa y que los bordes se separen', 1, 'La mano se pone rosada y satura 97 %. Controla el sangrado con presión o electrobisturí. Mantén el brazo elevado y revisa la mano cada hora.'],
+                ['raya', 'Apenas marcar la piel', 0, 'Si los bordes no se separan, la piel sigue apretando. Debe abrirse todo el espesor.'],
+                ['musculo', 'Hasta el músculo', 0, 'Eso es una fasciotomía, y es para otro problema. Aquí no se pasa de la grasa.']
+            ]
+        },
+        {
+            id: 'cubrir', t: 'Cubrir', vista: 'cuerpo', tool: 'plastico', puntos: 0, pide: 'Sale en una hora. ¿Con qué cubres las quemaduras?',
+            guia: 'El cirujano necesita ver la piel apenas llegue.',
+            ops: [
+                ['largo', 'Película plástica en tiras a lo largo, sin dar la vuelta al brazo', 1, 'Va sobre la piel limpia y seca. Sirve para traslados de menos de 6 horas. En el corte van gasas flojas.'],
+                ['vuelta', 'Película plástica bien enrollada en el brazo', 0, 'El brazo se sigue hinchando, y enrollada aprieta como un torniquete.'],
+                ['crema', 'Una capa gruesa de crema con plata', 0, 'La crema tapa la quemadura y no deja evaluarla al llegar. Para trasladar, solo cobertura limpia y seca.']
+            ]
+        },
+        {
+            id: 'vacuna', t: 'Prevenir infecciones', vista: 'general', pide: 'Tiene el esquema de tétanos completo y el último refuerzo fue hace 8 años. ¿Qué le pones?',
+            guia: 'Una quemadura es una herida con riesgo de tétanos.',
+            ops: [
+                ['refuerzo', 'Refuerzo de tétanos, sin antibiótico', 1, 'Va refuerzo si pasaron más de 5 años. Si nunca completó el esquema, también inmunoglobulina. El antibiótico se deja para cuando haya infección.'],
+                ['antibiotico', 'Antibiótico en la vena, para prevenir', 0, 'No se recomienda de rutina. Se usa si aparece una infección.'],
+                ['nada', 'Nada: hace menos de 10 años', 0, 'En una quemadura así, el límite es 5 años.']
+            ]
+        },
+        {
+            id: 'remitir', t: 'El traslado', vista: 'general', pide: 'Llegó la ambulancia. ¿Qué haces?',
+            guia: 'Mira lo que tiene: humo, un brazo con quemadura profunda y más de 10 % del cuerpo.',
+            ops: [
+                ['unidad', 'Remitirlo a una unidad de quemados, con personal que maneje el tubo', 1, 'Cualquiera de esas tres razones basta para remitir. Anota la hora de la quemadura, los líquidos que lleva y la orina de cada hora.'],
+                ['quedarse', 'Dejarlo aquí con curaciones diarias', 0, 'Necesita cuidado intensivo y cirugía. La piel del brazo no va a cicatrizar sola.'],
+                ['manana', 'Esperar a mañana, para ver cómo amanece', 0, 'El traslado no se demora: necesita cuidado intensivo y cirugía.']
+            ]
+        }
+    ],
+    despues: [
+        'Oxígeno al 100 % y onda de CO₂ todo el camino. Lleva bolsa con mascarilla, tubos y succión.',
+        'Si la presión sigue baja, hay acidosis marcada o no reacciona, piensa en cianuro por el humo: el antídoto es la hidroxocobalamina.',
+        'Con más de 20 % quemado se pone sonda nasogástrica, y nada por boca.',
+        'Revisa cada hora la orina, la temperatura y la mano. El corte puede sangrar cuando vuelve la circulación.',
+        'En niños cambia todo: la cabeza pesa más en el porcentaje y la meta de orina es 1 mL por kilo por hora. Usa la calculadora y consulta pronto.'
+    ],
+
+    /* Paciente: dano, de 0 a 1, es lo que sufre sin tratamiento; mano, de 0 a 1, la circulación de la mano derecha. */
+    inicio: () => ({ dano: 0, fc: 126, pas: 138, spo2: 98, fr: 28, temp: 35.2, mano: 1 }),
+    vitales: (e) => {
+        const h = (id) => simHecho(e, id), mano = h('orina') && !h('cubrir');
+        return {
+            ritmo: 'normal', fc: Math.round(e.fc), pas: Math.round(e.pas), pad: Math.round(e.pas * .6), spo2: Math.round(e.spo2), fr: Math.round(e.fr), co2: h('tubo') ? 38 : null,
+            extra: mano ? ['Mano', `${Math.round(86 + 11 * e.mano)}%`, e.mano < .8] : h('dolor') && !h('orina') ? ['T °C', e.temp.toFixed(1).replace('.', ','), e.temp < 35] : null
+        };
+    },
+    tiempo(e, dt, va) {
+        const h = (id) => simHecho(e, id);
+        va('spo2', h('tubo') || e.dano < .45 ? 98 : 84, .4); // el monóxido la muestra normal hasta que la garganta se cierra
+        va('fr', h('tubo') ? 14 : h('garganta') ? 32 : 28, .3);
+        va('fc', !h('tubo') ? 126 : !h('dolor') ? 128 : h('orina') ? 98 : 112, .15);
+        va('pas', !h('tubo') ? 138 : h('orina') ? 122 : h('liquidos') ? 112 : 104, .25);
+        va('temp', h('frio') ? 36.4 : h('via') ? 34.6 : 35.2, 6);
+        va('mano', h('orina') && !h('fondo') ? 0 : 1, 3);
+        if (h('orina') || e.fin) return;
+        const s = !h('garganta') ? 260 : !h('tubo') ? 160 : h('liquidos') ? 900 : 500;
+        if (!e.leyendo) SIM_QUEMADURA.avanza(e, dt / s);
+    },
+    avanza(e, cuanto) {
+        e.dano = Math.min(e.modo === 'guiado' ? .4 : 1, e.dano + cuanto);
+        if (e.dano >= 1) e.fin = 'paro';
+    },
+    alAcertar: (e, id) => { if (id === 'tubo') e.dano = Math.min(e.dano, .3); },
+    alFallar: (e) => SIM_QUEMADURA.avanza(e, .06),
+    alUsar(e) {
+        const h = (id) => simHecho(e, id);
+        if (!h('tubo')) return 'Voz ronca, tos con hollín y pelos de la nariz quemados. Los dos pulmones suenan igual.';
+        if (h('orina') && !h('fondo')) return 'La mano derecha está pálida y fría, y tarda en recuperar el color. El brazo se siente duro como una tabla.';
+        if (h('fondo')) return 'La mano derecha está rosada y tibia. El corte sangra poco. El pecho se mueve bien.';
+        return 'El tubo está en su sitio y el pecho se mueve bien. El frente del tronco tiene ampollas, y el brazo derecho está duro por todos lados.';
+    }
+};
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA, quemadura: SIM_QUEMADURA };
 
 /* ---------- Motor común ---------- */
 
@@ -2074,4 +2299,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho, simFoto, simCredito, simGaleria });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, SIM_QUEMADURA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
