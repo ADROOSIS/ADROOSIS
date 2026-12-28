@@ -6567,39 +6567,39 @@ function gsBuildIndex() {
 
     // Simulador 3D
     add({
-        g: 'gen', title: 'Simulador 3D: tubo de tórax', sub: 'Estudio: neumotórax a tensión, descompresión con aguja y sello de agua',
+        g: 'gen', title: 'Simulador 3D: tubo de tórax', sub: 'Neumotórax a tensión, descompresión con aguja y sello de agua',
         keys: 'simulador simulacion 3d tubo de torax toracostomia sonda a torax neumotorax a tension descompresion con aguja', body: 'triangulo de seguridad sello de agua practica procedimiento trauma',
-        go: () => { switchTab('estudio'); simuladorAbrir(); }
+        go: () => { switchTab('simulador'); simuladorAbrir(); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: intubación', sub: 'Estudio: secuencia rápida, laringoscopia, tubo y capnografía',
+        g: 'gen', title: 'Simulador 3D: intubación', sub: 'Secuencia rápida, laringoscopia, tubo y capnografía',
         keys: 'simulador simulacion 3d intubacion orotraqueal secuencia rapida laringoscopio laringoscopia via aerea tubo endotraqueal cuerdas vocales', body: 'preoxigenacion rocuronio ketamina valecula epiglotis capnografia practica procedimiento',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'intubacion'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'intubacion'); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: paro cardíaco', sub: 'Estudio: RCP a ritmo, desfibrilación, adrenalina y causas',
+        g: 'gen', title: 'Simulador 3D: paro cardíaco', sub: 'RCP a ritmo, desfibrilación, adrenalina y causas',
         keys: 'simulador simulacion 3d paro cardiaco cardiorrespiratorio rcp reanimacion compresiones desfibrilador acls', body: 'fibrilacion ventricular adrenalina amiodarona actividad electrica sin pulso causas reversibles practica',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'paro'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'paro'); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: parto y hemorragia posparto', sub: 'Estudio: expulsivo, alumbramiento, atonía y paquete de respuesta',
+        g: 'gen', title: 'Simulador 3D: parto y hemorragia posparto', sub: 'Expulsivo, alumbramiento, atonía y paquete de respuesta',
         keys: 'simulador simulacion 3d parto vaginal expulsivo alumbramiento placenta hemorragia posparto atonia uterina hpp', body: 'perine circular de cordon hombros oxitocina masaje uterino acido tranexamico bolsa codigo rojo practica',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'parto'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'parto'); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: reanimación del recién nacido', sub: 'Estudio: ventilación, compresiones 3 a 1 y adrenalina',
+        g: 'gen', title: 'Simulador 3D: reanimación del recién nacido', sub: 'Ventilación, compresiones 3 a 1 y adrenalina',
         keys: 'simulador simulacion 3d reanimacion neonatal recien nacido neonato no respira minuto de oro asfixia', body: 'meconio mascarilla bolsa presion positiva pulgares cordon vena umbilical saturacion preductal practica',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'neonatal'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'neonatal'); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Estudio: revisión xABCDE, torniquete, faja pélvica y FAST',
+        g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Revisión xABCDE, torniquete, faja pélvica y FAST',
         keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'trauma'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'trauma'); }
     });
     add({
-        g: 'gen', title: 'Simulador 3D: sutura de heridas', sub: 'Estudio: examen, lidocaína, lavado, puntos simples y tétanos',
+        g: 'gen', title: 'Simulador 3D: sutura de heridas', sub: 'Examen, lidocaína, lavado, puntos simples y tétanos',
         keys: 'simulador simulacion 3d sutura suturar coser herida laceracion cortada puntos nailon nylon', body: 'lidocaina dosis maxima anestesia local irrigacion vidrio nervio mediano tendon nudo tetanos vacuna retiro de puntos practica',
-        go: () => { switchTab('estudio'); simuladorAbrir(null, 'sutura'); }
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'sutura'); }
     });
 
     // Obstetricia y ginecología
