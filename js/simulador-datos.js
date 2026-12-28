@@ -31,7 +31,7 @@ const SIM_TORAX = {
     ],
     /*
      * tool: instrumento; sin tool, es una decisión. ops: [id, texto, acierta, explicación].
-     * vista: cámara. dentro: 1 muestra el tórax por dentro. puntos: 0 si las opciones no se marcan en la escena.
+     * vista: cámara. foto: fotos del caso que tapan la escena. dentro: 1 muestra el tórax por dentro. puntos: 0 si las opciones no se marcan en la escena.
      */
     pasos: [
         {
@@ -1546,7 +1546,228 @@ const SIM_INFARTO = {
     }
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO };
+/* ---------- Mordedura de serpiente ---------- */
+
+const SIM_SERPIENTE = {
+    id: 'serpiente',
+    titulo: 'Mordedura de serpiente',
+    caso: 'Hombre de 34 años y 70 kg. Hace 2 horas, sembrando, lo mordió una serpiente encima del tobillo derecho. Tiene dolor fuerte, la pierna hinchada y las encías le sangran un poco. Su hermano trae la serpiente en un frasco de vidrio. Estás en un hospital rural y ya tiene monitor.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'El sangrado cedió y va en camino a nivel III',
+    fracaso: 'El paciente entró en paro',
+    despuesT: 'En las horas y días que siguen',
+    paro: 'El veneno siguió actuando sin antídoto, o la reacción al suero no se trató. Pasa el suero antiofídico pronto y ten la adrenalina lista.',
+    fuentes: [
+        ['Accidente ofídico: guía de urgencias toxicológicas, Academia Nacional de Medicina de Colombia', 'https://encolombia.com/medicina/guiasmed/emergencias-toxicologicas/accidente-ofidico/'],
+        ['INS e INVIMA: uso seguro de los sueros antiofídicos', 'https://www.invima.gov.co/biblioteca/download/91079'],
+        ['INS: informe de accidente ofídico 2024', 'https://www.ins.gov.co/buscador-eventos/Informesdeevento/ACCIDENTE%20OFIDICO%20INFORME%20DE%20EVENTO%202024.pdf'],
+        ['Manual MSD: mordeduras de serpiente', 'https://www.msdmanuals.com/professional/injuries-poisoning/bites-and-stings/snakebites'],
+        ['MedlinePlus: mordeduras de serpiente', 'https://medlineplus.gov/ency/article/000031.htm'],
+        ['WAO: tratamiento de la anafilaxia', 'https://waojournal.biomedcentral.com/articles/10.1097/WOX.0b013e318211496c/tables/5']
+    ],
+    /* Fotos para comparar, en assets/serpientes/. Observaciones de iNaturalist con especie confirmada por la comunidad. */
+    fotos: {
+        mapana: { n: 'Mapaná o equis', sp: 'Bothrops asper', veneno: 1, d: 'Cabeza en punta de lanza y equis o triángulos a los lados. Su grupo causa 9 de cada 10 accidentes en Colombia.', autor: 'Paul Hoekman', lugar: 'Buenaventura', obs: 328364024 },
+        'mapana-cabeza': { n: 'Mapaná, de cerca', sp: 'Bothrops asper', veneno: 1, d: 'Mira la foseta entre el ojo y la nariz, la pupila vertical y las escamas con quilla. Son las señales de una víbora.', autor: 'Hugo Bernal Hernández', lugar: 'Puerto Wilches', obs: 199692305 },
+        'falsa-coral': { n: 'Falsa coral', sp: 'Erythrolamprus bizona', veneno: 0, d: 'Los anillos negros van en pares entre los rojos. En la coral verdadera van de uno en uno o de tres en tres.', autor: 'Cullen Hanks', lugar: 'Santa Marta', obs: 30123648 },
+        coral: { n: 'Coral', sp: 'Micrurus dumerilii', veneno: 1, d: 'Anillos completos: rojo, blanco, negro y blanco. Cuello poco marcado y ojos pequeños. Paraliza, y necesita suero anticoral.', autor: 'Josh Baryia', lugar: 'San Rafael, Antioquia', obs: 344322609 },
+        boa: { n: 'Boa', sp: 'Boa imperator', veneno: 0, d: 'Parece víbora por su cabeza triangular, pero no tiene foseta entre el ojo y la nariz ni colmillos móviles.', autor: 'Luis G. Restrepo', lugar: 'Nuquí, Chocó', obs: 236942680 },
+        verrugosa: { n: 'Verrugosa o rieca', sp: 'Lachesis muta', veneno: 1, d: 'Víbora grande, de escamas abultadas y rombos oscuros. Todo accidente por verrugosa se trata como grave.', autor: 'Sylvain Eichhorn', lugar: 'Colombia', obs: 146499378 },
+        'rabo-aji': { n: 'Rabo de ají', sp: 'Micrurus mipartitus', veneno: 1, d: 'También es coral, aunque sea blanca y negra. El rojo está solo en la cabeza y la cola.', autor: 'Elkin Meriño Florez', lugar: 'Ciénaga, Magdalena', obs: 234466319 },
+        'falsa-coral-2': { n: 'Falsa coral', sp: 'Lampropeltis micropholis', veneno: 0, d: 'Pares de anillos negros con uno blanco en medio. Si dudas, trátala como coral verdadera hasta confirmar.', autor: 'desertnaturalist', lugar: 'Cali', obs: 97505703 },
+        cascabel: { n: 'Cascabel', sp: 'Crotalus durissus', veneno: 1, d: 'Tiene un cascabel en la punta de la cola. Afecta nervios, músculos y riñón más que la piel.', autor: 'Salomão J. Ferreira Bispo', lugar: 'Brasil', obs: 204783291 },
+        pestana: { n: 'Víbora de pestaña o granadilla', sp: 'Bothriechis schlegelii', veneno: 1, d: 'Vive en árboles y tiene escamas levantadas sobre los ojos. Se trata igual que una mapaná.', autor: 'Daniel Mesa', lugar: 'Jardín, Antioquia', obs: 53295614 }
+    },
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'marcador', t: 'Marcador', i: 'fa-pen', no: 'El marcador sirve para señalar hasta dónde llega la hinchazón.' },
+        { id: 'cinta', t: 'Cinta métrica', i: 'fa-ruler', no: 'La cinta compara las dos piernas, después de marcar el borde.' },
+        { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'La vía se pone una sola vez y sirve para tomar la sangre.' },
+        { id: 'tubo', t: 'Tubo de vidrio', i: 'fa-vial', no: 'El tubo se usa cuando ya tienes la sangre.' },
+        { id: 'suero', t: 'Antiofídico', i: 'fa-prescription-bottle-medical', no: 'El suero antiofídico se decide con la gravedad y la coagulación.' },
+        { id: 'bolsa', t: 'Solución salina', i: 'fa-flask', no: 'La solución salina es para diluir el antiofídico ya calculado.' },
+        { id: 'adrenalina', t: 'Adrenalina', i: 'fa-syringe', no: 'La adrenalina se tiene lista y se pone si aparece una reacción grave.' }
+    ],
+    pasos: [
+        {
+            id: 'frasco', t: 'La serpiente', vista: 'frasco', pide: 'El hermano dice que ya está muerta. ¿Qué haces con ella?',
+            guia: 'Es común que la traigan. Reconocerla ayuda a elegir el suero, pero sin arriesgar a nadie más.',
+            ops: [
+                ['foto', 'Dejarla en el frasco cerrado y tomarle una foto', 1, 'La foto alcanza para reconocerla. Una serpiente muerta puede morder por reflejo durante varias horas.'],
+                ['sacar', 'Sacarla con la mano para mirarle los colmillos', 0, 'Aun muerta puede morder por reflejo durante varias horas. No la toques, y menos la cabeza.'],
+                ['botar', 'Botarla sin mirarla', 0, 'Reconocerla ayuda: el suero para víboras no sirve para la coral. Mírala sin abrir el frasco.']
+            ]
+        },
+        {
+            id: 'identificar', t: 'Identificarla', vista: 'frasco', foto: ['mapana', 'mapana-cabeza'], pide: 'Esta es la serpiente. ¿Cuál es?',
+            guia: 'Mira la forma de la cabeza, la pupila, el dibujo de los lados y si hay una foseta entre el ojo y la nariz.',
+            ops: [
+                ['mapana', 'Mapaná: venenosa', 1, 'Tiene foseta entre el ojo y la nariz, pupila vertical, cabeza en lanza y equis a los lados. Es una víbora del grupo Bothrops. Si no la hubieran traído, tratarías igual, según los signos.'],
+                ['boa', 'Boa: no venenosa', 0, 'La boa también tiene cabeza triangular, pero no tiene foseta entre el ojo y la nariz.'],
+                ['cascabel', 'Cascabel: venenosa', 0, 'Es víbora, pero no tiene cascabel en la cola. El dibujo de los lados es el de una mapaná.'],
+                ['coral', 'Coral: venenosa', 0, 'La coral tiene anillos de colores alrededor del cuerpo, cabeza pequeña y pupila redonda.']
+            ]
+        },
+        {
+            id: 'auxilios', t: 'Primeros cuidados', vista: 'pierna', pide: 'La familia quiere ayudar. ¿Qué haces con la pierna?',
+            guia: 'En 2024, 35 de cada 100 personas mordidas llegaron con succión y 28 con torniquete. Nada de eso ayuda.',
+            ops: [
+                ['inmovil', 'Quitar lo que apriete e inmovilizarla a la altura del corazón', 1, 'Quita zapatos, medias y todo lo que apriete, porque se va a hinchar más. La férula va floja.'],
+                ['torniquete', 'Amarrar un torniquete arriba de la rodilla', 0, 'Corta la circulación y puede causar necrosis. No se recomienda en mordedura de víbora.'],
+                ['cortar', 'Cortar la herida y succionar el veneno', 0, 'No saca el veneno, y le abres una herida a alguien que no está coagulando.'],
+                ['hielo', 'Poner hielo sobre la mordida', 0, 'El hielo no detiene el veneno y puede dañar más la piel.']
+            ]
+        },
+        {
+            id: 'marcar', t: 'Marcar', vista: 'pierna', tool: 'marcador', pide: '¿Dónde haces la marca?',
+            guia: 'Así vas a saber si el veneno sigue avanzando.',
+            ops: [
+                ['borde', 'En el borde de arriba de la hinchazón', 1, 'Anota la hora junto a la línea y repite cada 15 a 30 minutos. Si la hinchazón la pasa, sigue avanzando.'],
+                ['mordida', 'Alrededor de los colmillos', 0, 'Ahí ya sabes que está hinchado. Lo útil es ver hasta dónde sube.'],
+                ['muslo', 'En la mitad del muslo', 0, 'Hasta allá no ha llegado. Marca donde termina ahora.']
+            ]
+        },
+        {
+            id: 'medir', t: 'Medir', vista: 'piernas', tool: 'cinta', guia: 'Mide las dos piernas a la misma altura y compáralas.',
+            ops: [['ambas', 'Medir las dos pantorrillas', 1, 'La derecha mide 6 cm más que la izquierda. Más de 4 cm de diferencia habla de un accidente moderado.']]
+        },
+        {
+            id: 'via', t: 'Vía venosa', vista: 'vena', tool: 'cateter', puntos: 0, pide: '¿Dónde pones la vía?',
+            guia: 'Necesitas una vena para el suero y para tomar 5 mL de sangre.',
+            ops: [
+                ['brazo', 'En el antebrazo', 1, 'Siempre en una extremidad sana. De una vez salen las muestras: tiempos de coagulación, fibrinógeno, hemograma, creatinina, CK y orina.'],
+                ['pie', 'En el pie derecho', 0, 'Es la pierna mordida: está hinchada y sangra con facilidad. Usa una extremidad sana.']
+            ]
+        },
+        {
+            id: 'tubo', t: 'Prueba de coagulación', vista: 'tubo', tool: 'tubo', puntos: 0, pide: '¿Cómo haces la prueba al lado de la cama?',
+            guia: 'Se llama prueba del todo o nada. Sirve donde el laboratorio está lejos o se demora.',
+            ops: [
+                ['quieto', '5 mL en un tubo de vidrio limpio y seco, quieto 20 minutos', 1, 'Déjalo en la gradilla a temperatura ambiente, sin moverlo. Al cumplirse los 20 minutos, lo inclinas.'],
+                ['agitar', '5 mL en un tubo de vidrio, agitándolo cada minuto', 0, 'Si lo agitas, el resultado no es confiable. Debe quedar quieto los 20 minutos.'],
+                ['morado', 'En un tubo de tapa morada, quieto 20 minutos', 0, 'Ese tubo trae anticoagulante: la sangre nunca coagularía, aunque estuviera bien.']
+            ]
+        },
+        {
+            id: 'leer', t: 'Leer la prueba', vista: 'tubo', pide: 'Pasaron 20 minutos. El tubo de la izquierda es el del paciente; el otro es de una persona sana. ¿Qué ves?',
+            guia: 'Al inclinarlo, un coágulo se queda en su sitio y la sangre líquida corre.',
+            ops: [
+                ['no', 'No coaguló: el veneno está actuando', 1, 'Eso confirma que hubo veneno y que necesita suero. Corrobora con los tiempos de coagulación, pero no esperes el resultado para tratar.'],
+                ['si', 'Coaguló: no necesita suero', 0, 'Compáralos: la del paciente corre como agua y la otra se queda quieta.'],
+                ['dudosa', 'No dice nada: hay que esperar el laboratorio', 0, 'La prueba es válida para decidir cuando el laboratorio no está a la mano. Esperar deja al veneno actuando.']
+            ]
+        },
+        {
+            id: 'gravedad', t: 'Gravedad', vista: 'piernas', pide: 'Pie y pierna hinchados, 6 cm de diferencia, encías que sangran, sangre que no coagula y presión normal. ¿Qué gravedad es?',
+            guia: 'La gravedad se define por la hinchazón, el sangrado y la presión. De ella depende la dosis.',
+            ops: [
+                ['moderado', 'Moderado', 1, 'Son 2 o 3 segmentos, más de 4 cm de diferencia y sangrado lejos de la mordida. Pide la remisión desde ahora y vuelve a clasificar en las primeras 12 horas.'],
+                ['leve', 'Leve', 0, 'En el leve no hay sangrado lejos de la mordida y la diferencia es de 4 cm o menos.'],
+                ['grave', 'Grave', 0, 'Sería grave con hinchazón que llega al tronco, necrosis, choque, falla renal o sangrado cerebral.']
+            ]
+        },
+        {
+            id: 'dosis', t: 'Dosis', vista: 'mesa', tool: 'suero', puntos: 0, pide: 'Tienes el suero polivalente del INS. ¿Cuántos frascos?',
+            guia: 'El INS indica 2, 4 o 6 frascos según sea leve, moderado o grave.',
+            ops: [
+                ['cuatro', '4 frascos', 1, 'Es la dosis del INS para un accidente moderado. Mira siempre el fabricante: con Probiol, Bioclon o Clodomiro Picado, la guía indica 8.'],
+                ['dos', '2 frascos', 0, 'Es la dosis del leve. Se quedaría corta.'],
+                ['seis', '6 frascos', 0, 'Es la dosis del grave. Este caso es moderado.'],
+                ['peso', '1 frasco por cada 20 kg de peso', 0, 'La dosis depende de la gravedad, no del peso. Un niño recibe los mismos frascos.']
+            ]
+        },
+        {
+            id: 'pasar', t: 'Pasar el suero', vista: 'general', tool: 'bolsa', puntos: 0, pide: '¿Cómo lo pasas?',
+            guia: 'Ten lista la adrenalina antes de abrir la llave: el suero viene de caballo y puede dar una reacción.',
+            ops: [
+                ['lento', 'En 250 mL de solución salina: lento al inicio y todo en 1 hora', 1, 'Empieza con goteo lento y mira la piel, la respiración y la presión. En niños se diluye en 100 mL.'],
+                ['directo', 'Directo en la vena, en 2 minutos', 0, 'Pasarlo muy rápido es la causa más común de reacción. Va diluido y en 1 hora.'],
+                ['musculo', 'Inyectado alrededor de la mordida', 0, 'La vía es intravenosa. Además, no coagula: cada pinchazo puede sangrar.']
+            ]
+        },
+        {
+            id: 'reaccion', t: 'Reacción', vista: 'pecho', tool: 'adrenalina', puntos: 0, pide: 'A los 10 minutos tiene ronchas, le silba el pecho y se le cae la presión. ¿Qué haces?',
+            guia: 'A los 10 minutos le salen ronchas, le silba el pecho y se le cae la presión: es anafilaxia. No esperes.',
+            ops: [
+                ['muslo', 'Parar el suero y poner 0,5 mg IM en el muslo sano', 1, 'La dosis es de 0,01 mg/kg, máximo 0,5 mg en adultos. Suma líquidos y oxígeno, y repite a los 5 minutos si no mejora.'],
+                ['sigue', 'Poner 0,5 mg IM sin parar el suero', 0, 'Mientras el suero siga entrando, la reacción sigue. Primero se detiene.'],
+                ['vena', 'Parar el suero y poner 1 mg directo en la vena', 0, 'Esa es la dosis del paro cardíaco. Con pulso puede causar una arritmia: va en el músculo.']
+            ]
+        },
+        {
+            id: 'seguir', t: '¿Y el suero?', vista: 'general', pide: 'Ya respira bien y la presión subió. ¿Qué haces con el suero que falta?',
+            guia: 'La reacción pasó, pero el veneno sigue en el cuerpo.',
+            ops: [
+                ['despacio', 'Seguir más despacio, hasta completar los 4 frascos', 1, 'Es lo que indica la guía: tratar la reacción y completar toda la dosis a menor velocidad, sin quitarle los ojos de encima.'],
+                ['nunca', 'No darle más: es alérgico', 0, 'Sin el resto de la dosis seguiría sangrando. Se reanuda más despacio.'],
+                ['igual', 'Seguir a la misma velocidad', 0, 'La reacción puede volver. Va más despacio.']
+            ]
+        },
+        {
+            id: 'tension', t: 'La pierna', vista: 'pierna', pide: 'La pierna sigue hinchada y duele. El pie está tibio y con pulso. ¿Qué haces?',
+            guia: 'La hinchazón por mapaná asusta. Decide con el pulso, la sensibilidad y la presión medida.',
+            ops: [
+                ['vigilar', 'Elevarla y vigilar pulso, sensibilidad y movimiento', 1, 'Si sospechas síndrome compartimental, mide la presión: importa desde 30 mmHg durante más de 1 hora.'],
+                ['fasciotomia', 'Hacer una fasciotomía ya', 0, 'La hinchazón sola no la justifica, y la sangre no coagula. Se reserva para presión alta medida, que no cede con el suero.'],
+                ['antibiotico', 'Empezar antibiótico para prevenir infección', 0, 'Rara vez se infecta. El antibiótico se da solo si hay signos de infección.']
+            ]
+        },
+        {
+            id: 'control', t: 'Control', vista: 'tubo', tool: 'suero', puntos: 0, pide: 'A las 12 horas repites la prueba y las encías aún sangran. La hinchazón no subió más. ¿Qué sigue?',
+            guia: 'Pasaron 12 horas y repetiste la prueba. Compara otra vez los dos tubos al inclinarlos.',
+            ops: [
+                ['mas', 'Dar 2 frascos más', 1, 'Es la dosis adicional con el suero del INS. Se decide por la coagulación, el sangrado o el daño renal, no por la hinchazón.'],
+                ['nada', 'Nada: la hinchazón ya no sube', 0, 'La sangre sigue sin coagular y las encías sangran. Eso es lo que decide la dosis adicional.'],
+                ['plasma', 'Pasar plasma en vez de suero', 0, 'El veneno también consumiría los factores del plasma. Primero, suficiente suero.']
+            ]
+        },
+        {
+            id: 'remitir', t: 'Lo que sigue', vista: 'general', pide: 'Dejó de sangrar y el tubo ya coagula. ¿A dónde va?',
+            guia: 'La ambulancia que pediste ya llegó.',
+            ops: [
+                ['nivel', 'Remitirlo a nivel III o IV y notificar el caso', 1, 'Todo accidente moderado o grave se remite. Notifica al SIVIGILA con el código 100 y anota la marca del suero y el número de frascos.'],
+                ['casa', 'A la casa, con control mañana', 0, 'El sangrado puede volver y el riñón puede fallar después. Necesita vigilancia y laboratorio.'],
+                ['queda', 'Dejarlo aquí, porque ya mejoró', 0, 'Un accidente moderado se remite aunque mejore: puede necesitar cuidado intensivo.']
+            ]
+        }
+    ],
+    despues: [
+        'Repite los tiempos de coagulación, la creatinina y el parcial de orina.',
+        'Pon la vacuna antitetánica según sus dosis previas.',
+        'Limpia y cubre la herida todos los días. Las ampollas se revisan entre el día 3 y el 10.',
+        'Explica que pueden aparecer fiebre, ronchas o dolor en las articulaciones hasta 4 semanas después: es la enfermedad del suero.',
+        'Si fue una coral, el suero es otro, el anticoral, y va en las primeras 2 horas, antes de que aparezca la parálisis.'
+    ],
+
+    /* Paciente: dano, de 0 a 1, es lo que avanza el veneno. */
+    inicio: () => ({ dano: 0, sangra: 1, ronchas: 0, pas: 118, fc: 104, spo2: 97, fr: 21 }),
+    /* No empieza mientras lee o mientras se pasa el suero. quieto lo pone la escena. */
+    reacciona: (e) => simHecho(e, 'pasar') && !simHecho(e, 'reaccion') && !e.leyendo && !e.quieto,
+    vitales: (e) => ({ ritmo: 'normal', fc: Math.round(e.fc), pas: Math.round(e.pas), pad: Math.round(e.pas * .63), spo2: Math.round(e.spo2), fr: Math.round(e.fr) }),
+    tiempo(e, dt, va) {
+        const listo = (id) => simHecho(e, id), mal = SIM_SERPIENTE.reacciona(e), sigue = listo('seguir'), k = mal ? .1 : .2;
+        va('pas', mal ? 74 : (sigue ? 122 : 118) - 30 * e.dano, k);
+        va('fc', mal ? 134 : (sigue ? 84 : 104) + 26 * e.dano, k);
+        va('spo2', mal ? 87 : 97, k);
+        va('fr', mal ? 32 : sigue ? 17 : 21, k);
+        va('ronchas', mal ? 1 : listo('reaccion') ? 0 : e.ronchas, 3);
+        va('sangra', listo('control') ? 0 : 1, 3);
+        if (sigue || e.fin) return;
+        SIM_SERPIENTE.avanza(e, dt / (mal ? 100 : 900) * (e.leyendo ? 0 : 1));
+    },
+    avanza(e, cuanto) {
+        e.dano = Math.min(e.modo === 'guiado' ? .6 : 1, e.dano + cuanto);
+        if (e.dano >= 1) e.fin = 'paro';
+    },
+    alFallar: (e) => SIM_SERPIENTE.avanza(e, .06),
+    alUsar(e) {
+        if (SIM_SERPIENTE.reacciona(e)) return 'Tiene ronchas en el pecho y el cuello, y silba al respirar.';
+        if (simHecho(e, 'control')) return 'Las encías ya no sangran. El pie está tibio, con buen pulso.';
+        return 'Dos puntos de colmillo encima del tobillo, morado alrededor y encías que sangran. El pie está tibio, con pulso.';
+    }
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE };
 
 /* ---------- Motor común ---------- */
 
@@ -1615,4 +1836,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

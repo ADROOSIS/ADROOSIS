@@ -33,7 +33,7 @@ function moverCamara(dt, w, h) {
     E.cam.aspect = asp;
     E.cam.updateProjectionMatrix();
 }
-const irA = (v) => {
+export const irA = (v) => {
     const zona = E.VISTAS[v].zona;
     cam.vista = v;
     for (const k in E.zonas) E.zonas[k].visible = k === zona;
@@ -117,6 +117,7 @@ function ventana() {
             <dl><div class="fc"><dt>FC</dt><dd id="sim-fc"></dd></div><div class="pa"><dt id="sim-pa-t">PA</dt><dd id="sim-pa"></dd></div><div class="ox"><dt>SpO₂</dt><dd id="sim-ox"></dd></div><div class="fr"><dt id="sim-fr-t">FR</dt><dd id="sim-fr"></dd></div></dl></section>
         <div class="sim-escena" id="sim-escena"><canvas id="sim-lienzo" role="img" aria-label="Paciente en 3D"></canvas><div id="sim-marcas" aria-hidden="true"></div>
             <div class="sim-ver"><button type="button" id="sim-dentro" aria-pressed="false"><i class="fa-solid fa-lungs"></i> Por dentro</button><button type="button" id="sim-centrar" aria-label="Centrar la vista"><i class="fa-solid fa-arrows-to-dot"></i></button></div>
+            <div class="sim-foto" id="sim-foto" hidden></div>
             <p class="sim-carga" id="sim-carga">Preparando al paciente…</p></div>
         <section class="sim-tutor" id="sim-tutor"></section>
         <nav class="sim-tools" id="sim-tools" aria-label="Instrumentos"></nav>`;
@@ -134,6 +135,7 @@ function ventana() {
         else if (b.dataset.modo) empezar(b.dataset.modo);
         else if (b.id === 'sim-sigue') continuar();
         else if (b.id === 'sim-otra') portada();
+        else if (b.id === 'sim-comparar') galeria();
     };
     $('sim-marcas').onclick = (ev) => { const b = ev.target.closest('[data-op]'); if (b) elegir(b.dataset.op); };
     dlg.addEventListener('keydown', (ev) => {
@@ -205,15 +207,37 @@ export async function abrir(id = 'torax') {
     if (!raf) raf = requestAnimationFrame(cuadro);
 }
 
+/* Fotos reales: las del paso tapan la escena, y la galería las muestra todas para practicar. */
+const imagen = (id, alt) => `<img src="assets/serpientes/${id}.jpg" alt="${alt}" loading="lazy">`;
+const credito = (f) => `<small>Foto: <a href="https://www.inaturalist.org/observations/${f.obs}" target="_blank" rel="noopener">${f.autor}</a>, ${f.lugar}, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY</a>, recortada</small>`;
+function fotos(ids) {
+    $('sim-foto').hidden = !ids;
+    $('sim-foto').innerHTML = (ids || []).map((id, i) => `<figure>${imagen(id, `La serpiente que trajeron, foto ${i + 1} de ${ids.length}`)}<figcaption>${credito(S.fotos[id])}</figcaption></figure>`).join('');
+}
+const BOTON_FOTOS = '<button type="button" class="sim-comparar" id="sim-comparar"><i class="fa-solid fa-images"></i> Practica: ¿venenosa o no?</button>';
+function galeria() {
+    const g = document.createElement('dialog');
+    g.className = 'sim-galeria';
+    g.setAttribute('aria-labelledby', 'sim-galeria-t');
+    g.innerHTML = `<header><div><h3 id="sim-galeria-t">¿Venenosa o no?</h3><p>Mira la foto, decide y toca para comprobar.</p></div><button type="button" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></header>
+        <div>${Object.entries(S.fotos).map(([id, f], i) => `<details class="${f.veneno ? 'si' : 'no'}"><summary>${imagen(id, `Serpiente ${i + 1}`)}<span>Serpiente ${i + 1}: ver respuesta</span></summary><p><b>${f.veneno ? 'Venenosa' : 'No venenosa'}: ${f.n}</b> <i>${f.sp}</i></p><p>${f.d}</p>${credito(f)}</details>`).join('')}</div>
+        <p class="sim-aviso">Una foto no descarta el veneno. Si hay hinchazón, sangrado, párpados caídos o la sangre no coagula, trata según los signos.</p>`;
+    document.body.appendChild(g);
+    g.addEventListener('close', () => g.remove());
+    g.querySelector('header button').onclick = () => g.close();
+    g.showModal();
+}
+
 function portada() {
     cierre++;
     anims = []; ocupado = false; pendiente = null; verDentro = false;
     st = simNuevo('portada', S);
-    soltar(); E.reponer(); irA('general'); pintarDentro(); marcas(); pintarTools();
+    soltar(); E.reponer(); irA('general'); fotos(); pintarDentro(); marcas(); pintarTools();
     $('sim-avance').textContent = 'Caso clínico';
     $('sim-tutor').innerHTML = `<h4>El caso</h4><p>${S.caso}</p>
         <div class="sim-modos"><button type="button" class="sim-cta" data-modo="guiado"><b>Modo guiado</b><span>El tutor te lleva paso a paso</span></button>
         <button type="button" data-modo="examen"><b>Modo examen</b><span>Sin ayudas, con reloj y nota${mejor() ? `. Tu mejor nota: ${mejor()}` : ''}</span></button></div>
+        ${S.fotos ? BOTON_FOTOS : ''}
         <p class="sim-aviso">${S.aviso}</p>`;
 }
 
@@ -227,6 +251,7 @@ function pintarPaso(nota = '') {
     pendiente = null;
     if (!nota) {
         irA(p.vista);
+        fotos(p.foto);
         verDentro = !!p.dentro;
         pintarDentro();
         orden = p.ops.map((o) => o[0]);
@@ -377,6 +402,7 @@ function final() {
         ${st.errores.length ? `<h5>Para repasar</h5><ul>${[...new Set(st.errores.map((x) => `<li><b>${x.paso}:</b> ${x.m}</li>`))].join('')}</ul>` : ''}
         ${bien ? `<h5>${S.despuesT || 'Después del tubo'}</h5><ul>${S.despues.map((d) => `<li>${d}</li>`).join('')}</ul>` : ''}
         <button type="button" class="sim-cta" id="sim-otra">Repetir el caso</button>
+        ${S.fotos ? BOTON_FOTOS : ''}
         <p class="sim-aviso">Fuentes: ${S.fuentes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('; ')}. Los signos vitales son un modelo didáctico. ${S.aviso}</p>`;
     $('sim-tutor').scrollTop = 0;
 }
