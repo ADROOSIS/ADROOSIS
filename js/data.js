@@ -997,7 +997,7 @@ const vademecumTanda2 = [
     },
     {
         name: 'Adenosina', group: 'Urgencias / Reanimación',
-        adult: 'TSV: 6 mg IV en bolo rápido (1 - 2 s) seguido de 20 mL de SSN; si no responde en 1-2 min, 12 mg; puede repetirse 12 mg una vez más',
+        adult: 'TSV: 6 mg IV en bolo rápido (1 - 2 s) seguido de 20 mL de SSN; si no responde en 1-2 min, 12 mg',
         ped: '0.1 mg/kg IV rápido (máx 6 mg); luego 0.2 mg/kg (máx 12 mg)',
         renal: 'Sin ajuste',
         warning: 'ALTO RIESGO: asistolia transitoria y sensación de muerte inminente (avisar al paciente). Contraindicada en asma con broncoespasmo y en bloqueo AV de 2º-3er grado sin marcapasos. Usar vena proximal grande con llave de 3 vías; monitoreo y desfibrilador disponibles',

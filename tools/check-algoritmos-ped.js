@@ -10,6 +10,13 @@ const dosis = (alg, nodo, nombre, kg, pob = 'pediatrico') =>
     ALG_DATA.find(a => a.id === alg).nodos[nodo].dosis.find(d => d.n.startsWith(nombre)).f(kg, pob);
 const empieza = (texto, esperado) => assert.ok(texto.startsWith(esperado), `"${texto}" no empieza por "${esperado}"`);
 
+// Arritmias (AHA 2025)
+assert.strictEqual(dosis('arritmias', 'fa', 'Diltiazem', 70, 'adulto'), '17.5 mg IV');
+assert.ok(dosis('arritmias', 'tv', 'Procainamida', 70, 'adulto').includes('máx 1190 mg'));
+assert.strictEqual(dosis('arritmias', 'cardioversion', 'Fibrilación', NaN, 'adulto'), '200 J');
+const preexc = ALG_DATA.find(a => a.id === 'arritmias').nodos.preexc.dosis.map(d => d.n).join();
+assert.strictEqual(preexc, 'Procainamida', 'preexcitación: nada que frene el nodo AV');
+
 // EPOC (GOLD 2027): sin dosis altas de salbutamol
 for (const nodo of ['leve', 'moderada', 'grave', 'vital'])
     empieza(dosis('epoc', nodo, 'Salbutamol', NaN, 'adulto'), '1-2 inhalaciones de 100 mcg');
