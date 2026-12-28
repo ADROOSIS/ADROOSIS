@@ -8861,6 +8861,11 @@ const ALG_DATA = [
    ALGORITMOS · LOTE 2
    ===================================================================== */
 const fx = (n, txt, nota) => ({ n, nota, fijo: true, f: () => txt });
+/* Ofidismo: lo comparten varios desenlaces. */
+const SUERO_GOTEO = 'Diluye la dosis en solución salina normal, 250 mL en adultos o 100 mL en niños, y pásala IV en 1 hora. Empieza lento, con adrenalina lista: si hay reacción, suspende, trátala y reanuda más despacio hasta completar';
+const CROTALICO = [SUERO_GOTEO,
+    'Dosis adicional si sigue el sangrado, la coagulación alterada o el daño renal (no por el edema): 2 a 4 frascos; 2 si es del INS',
+    'Hidratación abundante y vigilancia de la orina oscura (mioglobinuria) y de la función renal', 'Vigila la función ventilatoria y el compromiso neuromuscular; evita los AINE'];
 
 // Reutilizables de asma
 ALG_DATA.push(
@@ -9258,8 +9263,8 @@ ALG_DATA.push(
 {
     id: 'ofidismo', titulo: 'Accidente ofídico (mordedura de serpiente)', area: 'Urgencias de campo', pob: ['adulto', 'pediatrico'], peso: false,
     fuente: { t: 'INS e INVIMA · protocolo de accidente ofídico en Colombia', url: 'https://www.ins.gov.co/buscador-eventos/Informesdeevento/ACCIDENTE%20OFIDICO%20INFORME%20DE%20EVENTO%202024.pdf' },
-    revisado: '1 nov 2026',
-    alcance: 'Predominio de los envenenamientos botrópicos (≈ 90% de los casos), dosis del suero antiofídico polivalente y antielapídico por gravedad según el material del INS/INVIMA, y medidas de primeros auxilios. La dosis del suero depende del lote: confirma con el inserto y con toxicología. No se verificaron las dosis para crotálico y laquésico.',
+    revisado: '27 dic 2026',
+    alcance: 'Predominio de los envenenamientos botrópicos (≈ 90% de los casos), dosis del suero antiofídico polivalente y antielapídico por gravedad según el material del INS/INVIMA, y medidas de primeros auxilios. La dosis del suero depende del lote: confirma con el inserto y con toxicología. Las dosis para crotálico, laquésico y coral son las de la guía de urgencias toxicológicas de la Academia Nacional de Medicina de Colombia (tablas 91 y 92, encolombia.com) y cambian según el laboratorio que fabrica el suero.',
     kw: 'accidente ofidico mordedura serpiente culebra mapana talla equis cascabel coral verrugosa suero antiofidico veneno botropico crotalico elapidico',
     nodos: {
         inicio: { tipo: 'act', corto: 'Primeros auxilios',
@@ -9318,16 +9323,37 @@ ALG_DATA.push(
             links: [{ l: 'Notificar (SIVIGILA)', tab: 'sivigila' }] },
         lachesis: { tipo: 'fin', tono: 'crit', corto: 'Laquésico',
             t: 'Accidente laquésico: trátalo como GRAVE y remite a nivel III-IV',
-            det: ['El INS declara su suero polivalente eficaz frente a Bothrops y Crotalus, no frente a Lachesis: define con toxicología, de inmediato, qué antiveneno y qué dosis usar (no se incluyó una dosis en esta versión)',
+            det: ['El INS declara su suero polivalente eficaz frente a Bothrops y Crotalus, no frente a Lachesis: si tienes otro, úsalo primero, y define con toxicología de inmediato qué antiveneno poner',
                   'No retrases el suero ni la remisión si no puedes distinguirlo de un accidente botrópico: consulta a toxicología',
-                  'Monitoreo continuo y líquidos IV: vigila bradicardia, hipotensión, sangrado, coagulación y función renal; evita los AINE'] },
-        crotalus: { tipo: 'fin', tono: 'crit', corto: 'Crotálico',
-            t: 'Accidente crotálico: trátalo como GRAVE y remite a nivel III-IV',
-            det: ['Suero antiofídico según la tabla del INS y la indicación de toxicología (no se incluyó una dosis en esta versión)', 'Hidratación abundante y vigilancia de la orina oscura (mioglobinuria) y de la función renal', 'Vigila la función ventilatoria y el compromiso neuromuscular; evita los AINE'] },
+                  SUERO_GOTEO,
+                  'Dosis adicional si sigue el sangrado, la coagulación alterada o el daño renal (no por el edema): 2 a 4 frascos; 2 si es del INS',
+                  'Monitoreo continuo y líquidos IV: vigila bradicardia, hipotensión, sangrado, coagulación y función renal; evita los AINE'],
+            dosis: [fx('Suero de Probiol, Bioclon o Instituto Clodomiro Picado', '12 frascos IV', 'Misma dosis en niños. Confirma con el inserto y con toxicología.'),
+                    fx('Suero polivalente del INS, si es el único disponible', '6 a 12 frascos IV', 'La guía da esta dosis, pero el INS no lo declara eficaz frente a Lachesis: decídelo con toxicología.')] },
+        crotalus: { tipo: 'q', corto: 'Gravedad crotálica',
+            t: 'Clasifica la gravedad del accidente crotálico',
+            det: ['En general se maneja como moderado o grave, aunque la mordida se vea poco inflamada',
+                  'Moderado: mialgias, coagulación alterada, ptosis, visión borrosa o doble, oftalmoplejía o disartria',
+                  'Grave: lo anterior más falla renal, mioglobinuria (orina oscura) o falla ventilatoria'],
+            opts: [{ t: 'Moderado', to: 'sc1' }, { t: 'Grave', to: 'sc2' }] },
+        sc1: { tipo: 'fin', tono: 'crit', corto: 'Suero: moderado',
+            t: 'Accidente crotálico MODERADO: suero antiofídico y remisión a nivel III-IV',
+            det: CROTALICO,
+            dosis: [fx('Suero polivalente del INS', '12 frascos IV (rango 10 a 15)', 'Misma dosis en niños. Confirma con el inserto y con toxicología.'),
+                    fx('Suero de Probiol, Bioclon o Instituto Clodomiro Picado', '12 frascos IV', 'Confirma con el inserto y con toxicología.')] },
+        sc2: { tipo: 'fin', tono: 'crit', corto: 'Suero: grave',
+            t: 'Accidente crotálico GRAVE: suero antiofídico y remisión urgente a UCI',
+            det: CROTALICO,
+            dosis: [fx('Suero polivalente del INS, Probiol o Bioclon', '20 frascos IV (rango 20 a 30)', 'Misma dosis en niños. Confirma con el inserto y con toxicología.'),
+                    fx('Suero del Instituto Clodomiro Picado', '20 frascos IV', 'Confirma con el inserto y con toxicología.')] },
         micrurus: { tipo: 'fin', tono: 'crit', corto: 'Elapídico',
             t: 'Accidente elapídico (coral): suero antielapídico y vigilancia ventilatoria',
-            det: ['El cuadro puede evolucionar en horas hacia la parálisis respiratoria: mantén la vía aérea y la ventilación a mano', 'Remite a un nivel de mayor complejidad con ventilación mecánica'],
-            dosis: [fx('Suero antielapídico (anticoral)', '5 viales si no hay signos paralíticos o solo ptosis; 10 viales si el cuadro es moderado a grave', 'Confirma con el inserto del suero y con toxicología.')] }
+            det: ['Ponlo en las primeras 2 horas, aunque todavía no haya parálisis: después de que aparece, el suero ya no la revierte',
+                  'Usa el suero ANTICORAL: el antiofídico polivalente no sirve para la coral, y las cajas se parecen',
+                  SUERO_GOTEO,
+                  'El cuadro puede evolucionar en horas hacia la parálisis respiratoria: mantén la vía aérea y la ventilación a mano', 'Remite a un nivel de mayor complejidad con ventilación mecánica'],
+            dosis: [fx('Suero anticoral del INS', '5 frascos IV si no hay signos paralíticos o solo ptosis; 10 si el cuadro es moderado a grave', 'En la Orinoquia y la Amazonia la guía indica 10 frascos. Misma dosis en niños. Confirma con el inserto y con toxicología.'),
+                    fx('Suero anticoral de Probiol', '10 frascos IV', 'Confirma con el inserto y con toxicología.')] }
     }
 },
 {

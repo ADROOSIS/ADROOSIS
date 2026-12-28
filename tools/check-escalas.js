@@ -49,7 +49,13 @@ const destino = (n, texto) => n.opts.find((o) => o.t.toLowerCase().includes(text
 assert.strictEqual(destino(nodos('rabia_tetanos').animal2, 'murciélago'), 'v3');
 assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3');
 assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
-assert(!nodos('ofidismo').lachesis.dosis);
+// Tabla 92 de la guía: frascos por tipo de accidente y laboratorio
+const suero = (nodo) => nodos('ofidismo')[nodo].dosis.map((d) => d.n + ': ' + d.f()).join(' | ');
+assert.match(suero('lachesis'), /Probiol, Bioclon.*: 12 frascos.*INS.*: 6 a 12 frascos/);
+assert.strictEqual(destino(nodos('ofidismo').tipo, 'crotálico'), 'crotalus');
+assert.match(suero('sc1'), /INS: 12 frascos IV \(rango 10 a 15\).*Probiol.*: 12 frascos/);
+assert.match(suero('sc2'), /INS.*: 20 frascos IV \(rango 20 a 30\).*Clodomiro Picado: 20 frascos/);
+assert.match(suero('micrurus'), /anticoral del INS: 5 frascos.*10 si.*Probiol: 10 frascos/);
 // Potasio alto: calcio solo con ECG alterado, dosis adulto y pediátrica con sus topes
 const hk = nodos('hiperpotasemia');
 const dosisHk = (nodo, i, kg, pob) => hk[nodo].dosis[i].f(kg, pob);
