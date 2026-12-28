@@ -10,6 +10,12 @@ const dosis = (alg, nodo, nombre, kg, pob = 'pediatrico') =>
     ALG_DATA.find(a => a.id === alg).nodos[nodo].dosis.find(d => d.n.startsWith(nombre)).f(kg, pob);
 const empieza = (texto, esperado) => assert.ok(texto.startsWith(esperado), `"${texto}" no empieza por "${esperado}"`);
 
+// Embolia pulmonar (AHA/ACC 2026)
+assert.strictEqual(dosis('tep', 'trombolisis', 'Alteplasa', 50, 'adulto'), '100 mg IV en 2 horas');
+assert.strictEqual(dosis('tep', 'hosp', 'Enoxaparina', 70, 'adulto'), '70 mg SC c/12h');
+assert.strictEqual(dosis('tep', 'hosp', 'Heparina', 70, 'adulto'), 'Bolo 5600 UI IV; luego 1260 UI/h');
+assert.ok(!ALG_DATA.find(a => a.id === 'tep').nodos.hosp.opts.some(o => o.to === 'trombolisis'), 'categoría C no va directo a trombólisis');
+
 // Arritmias (AHA 2025)
 assert.strictEqual(dosis('arritmias', 'fa', 'Diltiazem', 70, 'adulto'), '17.5 mg IV');
 assert.ok(dosis('arritmias', 'tv', 'Procainamida', 70, 'adulto').includes('máx 1190 mg'));
