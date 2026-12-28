@@ -4896,10 +4896,10 @@ const VAD_VERIF4 = {
     },
     'Hidrocortisona': {
         fuente: { t: 'Guía de la Endocrine Society (insuficiencia suprarrenal) y monografía de dosificación (Drugs.com)', url: 'https://eguideline.guidelinecentral.com/i/1140169/9' },
-        alcance: 'Crisis suprarrenal (adulto y pediátrica) y choque séptico del adulto. La dosis de anafilaxia y el choque séptico pediátrico no están verificados.',
-        adult: 'Crisis suprarrenal: 1 L de solución salina en la primera hora, hidrocortisona 100 mg IV en bolo y luego 200 mg en infusión continua en 24 h (o 50 mg IV c/6h); al día siguiente 100 mg. Choque séptico que requiere vasopresor: 200 mg/día (infusión continua o 50 mg c/6h). Anafilaxia (adyuvante): 200 mg IV (no verificado)',
-        ped: 'Crisis suprarrenal: 50 - 100 mg/m² IV en bolo (alternativa: 2 - 3 mg/kg, máx 100 mg), luego 50 - 100 mg/m²/día dividido c/6h; bolo de solución salina 20 mL/kg y glucosa si hay hipoglucemia. Choque séptico pediátrico: no verificado',
-        warning: 'En insuficiencia suprarrenal no retrases la dosis por pruebas diagnósticas. Hiperglucemia y retención de sodio. En anafilaxia nunca reemplaza a la adrenalina.'
+        alcance: 'Crisis suprarrenal (adulto y pediátrica) y choque séptico del adulto. Anafilaxia: Resuscitation Council UK 2021. El choque séptico pediátrico no está verificado.',
+        adult: 'Crisis suprarrenal: 1 L de solución salina en la primera hora, hidrocortisona 100 mg IV en bolo y luego 200 mg en infusión continua en 24 h (o 50 mg IV c/6h); al día siguiente 100 mg. Choque séptico que requiere vasopresor: 200 mg/día (infusión continua o 50 mg c/6h). Anafilaxia: no de rutina; solo si persiste después de la adrenalina y la reanimación inicial, 200 mg IV',
+        ped: 'Crisis suprarrenal: 50 - 100 mg/m² IV en bolo (alternativa: 2 - 3 mg/kg, máx 100 mg), luego 50 - 100 mg/m²/día dividido c/6h; bolo de solución salina 20 mL/kg y glucosa si hay hipoglucemia. Anafilaxia refractaria: 4 mg/kg IV (máx 200 mg). Choque séptico pediátrico: no verificado',
+        warning: 'En insuficiencia suprarrenal no retrases la dosis por pruebas diagnósticas. Hiperglucemia y retención de sodio. En anafilaxia nunca reemplaza ni retrasa la adrenalina, y no hay prueba clara de que evite la reacción bifásica.'
     },
     'Salbutamol (Albuterol)': {
         fuente: { t: 'AFP 2024 · asma aguda, TREKK y guías MSF', url: 'https://www.aafp.org/afp/2024/0100/acute-asthma-exacerbations' },
@@ -5143,7 +5143,7 @@ const VAD_VERIF7 = {
         adult: 'Antiinflamatorio: 0.75 - 9 mg/día VO según la enfermedad (0.02 - 0.3 mg/kg/día). Crisis asmática: 40 - 60 mg/día VO/IV x 3 - 5 días. Crup: 0.15 - 0.6 mg/kg dosis única. Náuseas por quimioterapia: 10 - 20 mg IV antes',
         ped: 'Crup: 0.15 - 0.6 mg/kg dosis única (máx 10 mg). Crisis asmática: 0.6 mg/kg (máx 16 mg) dosis única o c/24h',
         renal: 'Sin ajuste renal',
-        warning: 'Hiperglucemia, retención de líquidos, úlcera e infecciones. Ante sospecha de linfoma puede enmascarar el diagnóstico antes de la biopsia. Suprime el eje suprarrenal con uso prolongado: retirar en forma gradual si dura > 2 semanas.'
+        warning: 'Hiperglucemia, retención de líquidos, úlcera e infecciones. Ante sospecha de linfoma puede enmascarar el diagnóstico antes de la biopsia. Suprime el eje suprarrenal con uso prolongado: retirar en forma gradual si dura > 2 semanas. No se usa de rutina en anafilaxia: el tratamiento es la adrenalina IM.'
     },
     'Gluconato de calcio': {
         verificado: true, nota: 'Discrepancia documentada: la dosis de paro de las guías de reanimación es 30 mg/kg, mientras que la ficha FDA para hipocalcemia da 29 - 60 mg/kg en niños y 1000 - 2000 mg en el adulto. Confirma según la indicación.',
