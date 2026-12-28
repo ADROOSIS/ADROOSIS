@@ -51,6 +51,8 @@ assert.strictEqual(destino(nodos('rabia_tetanos').animal3, 'murciélago'), 'v3')
 assert.strictEqual(destino(nodos('ofidismo').tipo, 'laquésico'), 'lachesis');
 // Tabla 92 de la guía: frascos por tipo de accidente y laboratorio
 const suero = (nodo) => nodos('ofidismo')[nodo].dosis.map((d) => d.n + ': ' + d.f()).join(' | ');
+[['sb1', 2, 4], ['sb2', 4, 8], ['sb3', 6, 12]].forEach(([n, ins, otros]) => assert.match(suero(n), new RegExp(`INS\\): ${ins} frascos.*Probiol, Bioclon.*: ${otros} frascos`)));
+assert.match(suero('repetir'), /INS\): 2 frascos.*Probiol.*: 2 a 4 frascos/);
 assert.match(suero('lachesis'), /Probiol, Bioclon.*: 12 frascos.*INS.*: 6 a 12 frascos/);
 assert.strictEqual(destino(nodos('ofidismo').tipo, 'crotálico'), 'crotalus');
 assert.match(suero('sc1'), /INS: 12 frascos IV \(rango 10 a 15\).*Probiol.*: 12 frascos/);
