@@ -6602,6 +6602,11 @@ function gsBuildIndex() {
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'serpiente'); }
     });
     add({
+        g: 'gen', title: 'Simulador 3D: quemadura grave', sub: 'Vía aérea, porcentaje quemado, líquidos, orina, escarotomía y traslado',
+        keys: 'simulador simulacion 3d quemadura quemado quemaduras fuego incendio explosion gas humo', body: 'parkland regla de los nueve lactato de ringer monoxido de carbono cianuro estridor intubar escarotomia hipotermia tetanos remision practica',
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'quemadura'); }
+    });
+    add({
         g: 'gen', title: 'Simulador 3D: eclampsia', sub: 'Convulsión, sulfato de magnesio, presión, intoxicación y traslado',
         keys: 'simulador simulacion 3d eclampsia preeclampsia convulsion embarazo embarazada gestante sulfato de magnesio', body: 'labetalol gluconato de calcio reflejo rotuliano hellp betametasona doppler fetal hipertension remision practica',
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'eclampsia'); }

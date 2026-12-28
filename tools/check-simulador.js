@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, SIM_QUEMADURA: Q, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -225,6 +225,29 @@ assert(simVitales(lr).fr === 16 && !lr.mg);
 const lg = simNuevo('guiado', L);
 correr(lg, 1200);
 assert.strictEqual(lg.fin, null);
+
+/* Quemadura: 2 mL por kilo y por porcentaje, la mitad en las 8 horas desde la quemadura, orina, frío y mano sin circulación */
+const opQ = (id) => Q.pasos.find((p) => p.id === id).ops.find((o) => o[2])[1], hastaQ = (id, modo = 'examen') => recorrer(Q, modo, 3, Q.pasos.findIndex((p) => p.id === id));
+const kgQ = Number(Q.caso.match(/(\d+) kg/)[1]), sctq = parseInt(opQ('cuanto'), 10), dia = 2 * kgQ * sctq, gotQ = dia / 2 / 7;
+assert(sctq === 18 + 9 && dia === 3780 && gotQ === 270 && /una hora/.test(Q.caso));
+assert(opQ('liquidos').includes(`${gotQ} mL por hora`) && Q.pasos.find((p) => p.id === 'liquidos').pide.includes('3.780 mL'));
+assert(opQ('orina').includes(`de ${gotQ} a ${gotQ * 4 / 3} mL`) && Q.pasos.find((p) => p.id === 'orina').guia.includes(`aquí, ${kgQ / 2}.`));
+const q0 = simNuevo('examen', Q);
+assert.strictEqual(simVitales(q0).spo2, 98, 'el monóxido engaña al sensor');
+correr(q0, 400);
+assert.strictEqual(q0.fin, 'paro', 'sin vía aérea no sobrevive');
+const qf = hastaQ('frio');
+correr(qf, 20);
+assert(simVitales(qf).extra[2] && qf.temp < 35);
+const qm = hastaQ('fondo');
+correr(qm, 8);
+assert(simVitales(qm).extra[0] === 'Mano' && simVitales(qm).extra[1] === '86%');
+const qc = hastaQ('cubrir');
+correr(qc, 8);
+assert(simVitales(qc).extra[1] === '97%' && !simVitales(qc).extra[2]);
+const qg = simNuevo('guiado', Q);
+correr(qg, 1200);
+assert.strictEqual(qg.fin, null);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
