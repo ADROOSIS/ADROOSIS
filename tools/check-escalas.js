@@ -20,6 +20,14 @@ assert.deepStrictEqual(opciones.pas, ['111-219 (0)', '101-110 (1)', '91-100 (2)'
 assert.deepStrictEqual(opciones.fc, ['51-90 (0)', '41-50 o 91-110 (1)', '111-130 (2)', '≤ 40 o ≥ 131 (3)']);
 assert.strictEqual(opciones.sat.length, 8);
 
+// PESI, sPESI y Ginebra revisado (AHA/ACC 2026)
+const pesi = (o = {}) => corre('pesi', Object.fromEntries(Object.entries({ edad: 50, fc: 80, pas: 120, sat: 96, fr: 16, temp: 37, sexo: false, mental: false, can: false, ic: false, enf: false, ...o }).map(([k, v]) => ['pesi-' + k, [v]])))[0];
+assert.match(pesi(), /PESI: 50 pts — Clase I, .*sPESI: 0 — riesgo bajo/);
+assert.match(pesi({ sexo: true, fc: 110, fr: 30 }), /PESI: 100 pts — Clase III, .*sPESI: 1 /);
+assert.match(pesi({ edad: 81, sexo: true, mental: true, can: true, ic: true, enf: true, fc: 120, pas: 90, sat: 85, fr: 32, temp: 35 }), /PESI: 311 pts — Clase V, .*sPESI: 6 /);
+assert.match(pesi({ pas: '' }), /Completa/);
+assert(corre('geneva', {}).some((t) => t.includes('Geneva: 22 pts')), 'Ginebra revisado: máximo 22');
+
 for (const [id, p] of [['wells-tep', 'wtep'], ['wells-pe', 'wpe']]) {
   const todas = corre(id, {});
   assert.strictEqual(todas.length, 128);

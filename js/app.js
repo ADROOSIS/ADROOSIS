@@ -2067,15 +2067,21 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                     <input id="pesi-pas" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 120"></div>
                 <div><label class="block font-medium text-slate-500 mb-0.5">SatO₂ (%):</label>
                     <input id="pesi-sat" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 95"></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">FR (rpm):</label>
+                    <input id="pesi-fr" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 18"></div>
+                <div><label class="block font-medium text-slate-500 mb-0.5">Temperatura (°C):</label>
+                    <input id="pesi-temp" type="number" class="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold" placeholder="Ej: 37"></div>
             </div>
             <div class="space-y-1">
-                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-can" class="cn-chk"> Cáncer activo (+30)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-sexo" class="cn-chk"> Sexo masculino (+10)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-mental" class="cn-chk"> Alteración del estado mental (+60)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-can" class="cn-chk"> Cáncer, activo o previo (+30)</label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-ic" class="cn-chk"> Insuficiencia cardíaca (+10)</label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesi-enf" class="cn-chk"> Enfermedad pulmonar crónica (+10)</label>
             </div>
             <button onclick="calcPESI()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Calcular PESI</button>
             <div id="pesi-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-            <p class="text-[10px] text-slate-500 leading-relaxed">PESI clase I-II (≤ 85): bajo riesgo, considerar manejo ambulatorio. sPESI: 0 = bajo riesgo.</p>
+            <p class="text-[10px] text-slate-500 leading-relaxed">PESI clase I-II (≤ 85) o sPESI 0: riesgo bajo; considera manejo ambulatorio si Hestia es negativo. PESI > 85 o sPESI ≥ 1: hospitaliza. Fuente: AHA/ACC 2026.</p>
         </div>
     `
 },
@@ -2928,7 +2934,9 @@ id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
         <div class="space-y-2 text-xs">
             <div class="space-y-1">
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-tvp" class="cn-chk"> TVP o TEP previo (+3)</label>
-                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-fc" class="cn-chk"> FC > 95 lpm (+5)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-edad" class="cn-chk"> Edad > 65 años (+1)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-fc75" class="cn-chk"> FC 75-94 lpm (+3)</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-fc" class="cn-chk"> FC ≥ 95 lpm (+5)</label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-hem" class="cn-chk"> Hemoptisis (+2)</label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-can" class="cn-chk"> Cáncer activo (+2)</label>
                 <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="geneva-unilat" class="cn-chk"> Dolor unilateral de pierna (+3)</label>
@@ -2955,8 +2963,10 @@ id: 'geneva', cat: 'urgencias', title: 'Geneva (Probabilidad de TEP)',
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-6" class="cn-chk"> Historia de HIT</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-7" class="cn-chk"> Dolor que requiere analgesia IV</label>
             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-8" class="cn-chk"> Comorbilidad médica o social que requiere hospitalización</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-9" class="cn-chk"> Historia de TEP con anticoagulación</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-10" class="cn-chk"> Barriers para tratamiento o seguimiento</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-9" class="cn-chk"> La embolia apareció estando anticoagulado</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-11" class="cn-chk"> Necesita oxígeno por más de 24 h para SatO₂ > 90%</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-12" class="cn-chk"> Insuficiencia hepática grave</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="hestia-10" class="cn-chk"> Barreras para el tratamiento o el seguimiento</label>
             <button onclick="calcHestia()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl mt-2">Evaluar Hestia</button>
             <div id="hestia-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
         </div>
@@ -7748,6 +7758,11 @@ const ASMA_SABA_VITAL = { n: 'Salbutamol (SABA) nebulizado', fijo: true, nota: '
     f: (kg, pob) => pob === 'pediatrico' ? '5 años o menos: 2.5 mg · desde 6 años: 5 mg' : '5 mg' };
 const ASMA_IPRA = { n: 'Bromuro de ipratropio (crisis moderada, grave o amenaza vital)', fijo: true, nota: 'Junto con cada dosis de salbutamol, hasta 3 veces. No aporta después de las primeras 1-2 horas.',
     f: (kg, pob) => pob === 'pediatrico' ? '4 inhalaciones de 20 mcg, o 0.25 mg nebulizado' : '4 inhalaciones de 20 mcg, o 0.25 mg nebulizado (la guía británica usa 0.5 mg)' };
+// Embolia pulmonar (AHA/ACC 2026; dosis de las fichas FDA)
+const TEP_APIX = { n: 'Apixabán', fijo: true, nota: 'No lo inicies si está inestable o puede necesitar trombólisis.', f: () => '10 mg VO c/12h por 7 días; luego 5 mg c/12h' };
+const TEP_RIVA = { n: 'Rivaroxabán', fijo: true, nota: 'Con comida. Evítalo si ClCr < 15 mL/min.', f: () => '15 mg VO c/12h por 21 días; luego 20 mg c/24h' };
+const TEP_ENOX = { n: 'Enoxaparina', nota: '1 mg/kg c/12h. Si ClCr < 30 mL/min: 1 mg/kg c/24h. Si pesa más de 150 kg, individualiza la dosis.', f: kg => `${Math.round(kg)} mg SC c/12h` };
+const TEP_HNF = { n: 'Heparina no fraccionada (alternativa)', nota: 'Bolo de 80 UI/kg y luego 18 UI/kg/h. No la sumes a la enoxaparina.', f: kg => `Bolo ${Math.round(80 * kg)} UI IV; luego ${Math.round(18 * kg)} UI/h` };
 // Arritmias del adulto con pulso (AHA 2025)
 const ARR_ADENO = { n: 'Adenosina', fijo: true, nota: 'Vena grande y proximal, seguida de bolo de solución salina. Contraindicada en asma. Con catéter central o trasplante cardíaco puede bastar 1 mg.', f: () => '6 mg IV rápido; si no cede, 12 mg' };
 const ARR_DILT = { n: 'Diltiazem', nota: '0.25 mg/kg en 2 min; luego 5-10 mg/h. No en hipotensión, falla cardíaca, infarto ni QRS ancho.', f: kg => `${fmtN(0.25 * kg)} mg IV` };
@@ -8227,66 +8242,152 @@ const ALG_DATA = [
     }
 },
 {
-    id: 'tep', titulo: 'Tromboembolismo pulmonar (TEP)', area: 'Urgencias', pob: ['adulto'], peso: true,
-    fuente: { t: 'ESC 2019 · Guías de TEP', url: 'https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Acute-Pulmonary-Embolism' },
-    revisado: '26 nov 2026',
-    alcance: 'Estratificación de riesgo, anticoagulación y trombólisis.',
-    kw: 'tep tromboembolismo pulmonar embolia pulmonar wells score d dimero anticoagulacion trombolisis',
+    id: 'tep', titulo: 'Embolia pulmonar (TEP)', area: 'Urgencias', pob: ['adulto'], peso: true,
+    fuente: { t: 'AHA/ACC 2026 · Embolia pulmonar aguda en adultos', url: 'https://doi.org/10.1161/CIR.0000000000001415' },
+    revisado: '28 dic 2026',
+    alcance: 'Adulto con sospecha o diagnóstico de embolia pulmonar: diagnóstico, categorías A-E, anticoagulación y trombólisis, según AHA/ACC 2026. Dosis de alteplasa, apixabán y rivaroxabán: fichas FDA. En paro por embolia: AHA 2025.',
+    kw: 'tep tromboembolismo pulmonar embolia pulmonar wells years perc dimero d anticoagulacion trombolisis alteplasa pesi hestia',
     nodos: {
-        inicio: { tipo: 'q', corto: 'Sospechar TEP',
-            t: '¿Hay sospecha de TEP (disnea súbita, dolor pleurítico, taquipnea, síncope, hemoptisis)?',
-            det: ['Factores de riesgo: inmovilización, cirugía reciente, cáncer, TVP previa, embarazo, ACO',
-                  'Signos: taquipnea, taquicardia, hipotensión, SatO₂ baja, signos de TVP'],
-            opts: [{ t: 'Sí: sospecha de TEP', to: 'wells' },
-                   { t: 'No: otra causa', to: 'no_tep' }] },
-        no_tep: { tipo: 'fin', tono: 'ok', corto: 'No es TEP',
-            t: 'Buscar otra causa de los síntomas',
-            det: ['NAC, neumotórax, pericarditis, insuficiencia cardíaca, ansiedad'] },
-        wells: { tipo: 'q', corto: 'Wells para TEP',
-            t: '¿El score de Wells para TEP es > 4 (TEP probable)?',
-            det: ['Wells: TVP (3), TEP más probable que alternativa (3), FC > 100 (1.5), inmovilización/cirugía (1.5), TVP o TEP previo (1.5), hemoptisis (1), cáncer (1)',
-                  'Si Wells ≤ 4: TEP improbable → D-dímero',
-                  'Si Wells > 4: TEP probable → angio-TC de tórax'],
-            opts: [{ t: 'Wells > 4 (TEP probable)', to: 'angio' },
-                   { t: 'Wells ≤ 4 (TEP improbable)', to: 'ddimero' }] },
-        ddimero: { tipo: 'q', corto: 'D-dímero',
-            t: '¿El D-dímero es positivo (> 500 ng/mL o ajustado por edad)?',
-            det: ['D-dímero negativo excluye TEP si Wells ≤ 4',
-                  'D-dímero positivo: realizar angio-TC de tórax'],
-            opts: [{ t: 'Positivo', to: 'angio' },
-                   { t: 'Negativo', to: 'excluido' }] },
-        excluido: { tipo: 'fin', tono: 'ok', corto: 'TEP excluido',
-            t: 'TEP excluido: buscar otra causa',
-            det: ['Considera NAC, neumotórax, insuficiencia cardíaca, ansiedad'] },
-        angio: { tipo: 'q', corto: 'Angio-TC de tórax',
-            t: '¿La angio-TC confirma TEP?',
-            det: ['Angio-TC de tórax con contraste es el estándar diagnóstico',
-                  'Si no es posible: gammagrafía V/Q o ecocardiograma (si hay inestabilidad)'],
-            opts: [{ t: 'Sí: TEP confirmado', to: 'riesgo' },
-                   { t: 'No: TEP excluido', to: 'excluido' }] },
-        riesgo: { tipo: 'q', corto: 'Estratificar riesgo',
-            t: '¿El paciente está hemodinámicamente inestable (PAS < 90 o caída > 40 mmHg)?',
-            det: ['Alto riesgo (masivo): hipotensión o shock',
-                  'Intermedio (submasivo): normotenso con disfunción VD o troponina elevada',
-                  'Bajo riesgo: normotenso sin disfunción VD'],
-            opts: [{ t: 'Inestable (alto riesgo)', to: 'trombolisis' },
-                   { t: 'Estable (intermedio/bajo)', to: 'anticoag' }] },
+        inicio: { tipo: 'q', corto: 'Sospechar embolia',
+            t: '¿Sospechas embolia pulmonar? ¿Está estable?',
+            det: ['Síntomas: disnea, dolor pleurítico; menos frecuentes, síncope, hemoptisis y choque',
+                  'Riesgo: cirugía, trauma, inmovilización, cáncer, trombosis previa, embarazo, estrógenos',
+                  'Inestable: PAS < 90 o caída > 40 mmHg que persiste, choque o paro'],
+            opts: [{ t: 'Sospecha, estable', to: 'prob' },
+                   { t: 'Sospecha, inestable', to: 'inestable' },
+                   { t: 'Poco probable, hay otra causa', to: 'excluido' }] },
+        inestable: { tipo: 'q', corto: 'Sospecha inestable',
+            t: 'Inestable: soporte ya. ¿Se confirma o es muy probable la embolia?',
+            det: ['Pide ayuda, oxígeno, monitor y dos vías venosas; remite desde ya',
+                  'Angiotomografía si puede ir seguro al tomógrafo',
+                  'El ecocardiograma solo no confirma ni descarta; un ventrículo derecho dilatado apoya la sospecha y orienta a otras causas',
+                  'Si la imagen se demora y el riesgo de sangrado es bajo: anticoagula sin esperar',
+                  'Otras causas: taponamiento, neumotórax a tensión, infarto, disección aórtica, sepsis, hemorragia',
+                  'Si entra en paro: usa el algoritmo de paro. La trombólisis es razonable si la embolia está confirmada y se puede considerar si solo se sospecha'],
+            opts: [{ t: 'Sí', to: 'choque' },
+                   { t: 'No', to: 'excluido' }] },
+        prob: { tipo: 'q', corto: 'Probabilidad clínica',
+            t: '¿Qué probabilidad clínica tiene?',
+            det: ['Baja (< 15%): Wells < 2',
+                  'Intermedia (15-50%): Wells 2 a 6',
+                  'Alta (> 50%): Wells > 6',
+                  'También sirven Ginebra revisado o tu juicio clínico',
+                  'Embarazo: no uses PERC; pasa al dímero D con los criterios YEARS adaptados al embarazo',
+                  'Si ya está anticoagulado, el dímero D no es confiable: ve directo a la imagen'],
+            links: [{ l: 'Wells', calc: 'wells-tep' }, { l: 'Ginebra', calc: 'geneva' }],
+            opts: [{ t: 'Baja', to: 'perc' },
+                   { t: 'Intermedia o embarazo', to: 'ddimero' },
+                   { t: 'Alta', to: 'angio' }] },
+        perc: { tipo: 'q', corto: 'Regla PERC',
+            t: '¿Cumple los 8 criterios PERC?',
+            det: ['Edad < 50 años, FC < 100 y SatO₂ ≥ 95%',
+                  'Sin hemoptisis, sin estrógenos y sin trombosis o embolia previas',
+                  'Sin edema de una sola pierna',
+                  'Sin cirugía ni trauma con hospitalización en las últimas 4 semanas'],
+            links: [{ l: 'PERC', calc: 'perc' }],
+            opts: [{ t: 'Sí, todos', to: 'excluido' },
+                   { t: 'No', to: 'ddimero' }] },
+        ddimero: { tipo: 'q', corto: 'Dímero D y YEARS',
+            t: '¿El dímero D está por debajo del umbral?',
+            det: ['Criterios YEARS: signos de trombosis venosa, hemoptisis, o embolia como diagnóstico más probable',
+                  'Ningún criterio YEARS: umbral 1000 ng/mL',
+                  'Uno o más criterios: umbral 500 ng/mL',
+                  'Alternativa a YEARS en mayores de 50 años: edad × 10 ng/mL',
+                  'Valores en unidades equivalentes de fibrinógeno (FEU): revisa las unidades de tu laboratorio',
+                  'Embarazo con síntomas en una pierna: haz ecografía; si hay trombosis, trata sin necesidad de tomografía'],
+            opts: [{ t: 'Sí, por debajo', to: 'excluido' },
+                   { t: 'No, igual o mayor', to: 'angio' }] },
+        excluido: { tipo: 'fin', tono: 'ok', corto: 'Sin embolia',
+            t: 'Embolia descartada o poco probable: busca otra causa',
+            det: ['Neumonía, neumotórax, falla cardíaca, síndrome coronario, pericarditis, asma o EPOC',
+                  'Con angiotomografía negativa no hace falta ecografía venosa para seguir buscando embolia',
+                  'Explica los signos de alarma y cuándo volver'] },
+        angio: { tipo: 'q', corto: 'Angiotomografía',
+            t: '¿La imagen confirma embolia pulmonar?',
+            det: ['Angiotomografía de tórax: es la primera opción',
+                  'Si no se puede hacer: gammagrafía de ventilación y perfusión',
+                  'Pide que informen la relación entre ventrículo derecho e izquierdo',
+                  'Si no hay imagen disponible: remite. Si sospechas compromiso del ventrículo derecho o mayor gravedad y el riesgo de sangrado es bajo, anticoagula antes de la imagen'],
+            opts: [{ t: 'Sí', to: 'riesgo' },
+                   { t: 'No', to: 'excluido' }] },
+        riesgo: { tipo: 'q', corto: 'Categoría A-E',
+            t: '¿En qué categoría AHA/ACC está?',
+            det: ['A: hallazgo incidental, sin síntomas. B: con síntomas y puntaje bajo (PESI ≤ 85 o sPESI 0)',
+                  'C: puntaje alto (PESI > 85 o sPESI ≥ 1). C1: ventrículo derecho y biomarcadores normales; C2: uno de los dos alterado; C3: ambos alterados',
+                  'D1: hipotensión transitoria (< 15 min) o que responde a líquidos',
+                  'D2: PA normal con mala perfusión: lactato > 2 mmol/L, falla renal aguda, diuresis < 0.5 mL/kg/h, confusión o PAM < 60',
+                  'E1: hipotensión persistente o recurrente con choque. E2: choque refractario o paro',
+                  'Desde C: pide troponina o péptido natriurético, lactato y ecocardiograma. Agrega R si hay compromiso respiratorio (SatO₂ < 90%, FR ≥ 30 u oxígeno)'],
+            links: [{ l: 'PESI y sPESI', calc: 'pesi' }],
+            opts: [{ t: 'A o B', to: 'ambulatorio' },
+                   { t: 'C', to: 'hosp' },
+                   { t: 'D', to: 'incipiente' },
+                   { t: 'E', to: 'choque' }] },
+        ambulatorio: { tipo: 'act', corto: 'Categoría A o B',
+            t: 'Categoría A o B: anticoagulante oral directo',
+            det: ['Puede manejarse en casa si Hestia es negativo, tiene el medicamento desde hoy y control rápido asegurado',
+                  'No uses anticoagulante oral directo en embarazo, lactancia, síndrome antifosfolípido con trombosis ni cirrosis Child-Pugh C',
+                  'Embarazo: enoxaparina o heparina. Tampoco warfarina',
+                  'No des trombólisis: hace más daño que beneficio'],
+            dosis: [TEP_APIX, TEP_RIVA],
+            links: [{ l: 'Hestia', calc: 'hestia' }],
+            opts: [{ t: 'Anticoagulación iniciada', to: 'seguimiento' }] },
+        hosp: { tipo: 'act', corto: 'Categoría C',
+            t: 'Categoría C: hospitaliza y anticoagula',
+            det: ['Enoxaparina mejor que heparina no fraccionada',
+                  'C1 y C2: no des trombólisis, por riesgo de sangrado mayor e intracraneal',
+                  'C3: el beneficio de la trombólisis es incierto. Vigila de cerca y comenta con un centro de mayor nivel',
+                  'Hipoxemia moderada o grave: cánula de alto flujo si la hay',
+                  'Reevalúa PA, perfusión, lactato y oxígeno: puede cambiar de categoría'],
+            dosis: [TEP_ENOX, TEP_HNF],
+            opts: [{ t: 'Estable o mejora', to: 'seguimiento' },
+                   { t: 'Hipotensión transitoria o mala perfusión', to: 'incipiente' },
+                   { t: 'Choque', to: 'choque' }] },
+        incipiente: { tipo: 'act', corto: 'Categoría D',
+            t: 'Categoría D: anticoagula, monitoriza y remite a UCI',
+            det: ['Líquidos con cautela: bolos de máximo 500 mL, y solo si parece faltarle volumen. El exceso empeora el ventrículo derecho',
+                  'D2: inicia vasopresor o inotrópico',
+                  'Evita la sedación profunda y la intubación si no son indispensables: pueden causar colapso. Si toca, ten listo el vasopresor',
+                  'La trombólisis se puede considerar si el riesgo de sangrado es aceptable: decídelo con el centro de referencia'],
+            dosis: [TEP_ENOX, TEP_HNF, { n: 'Dobutamina', fijo: true, nota: 'Opción inicial en D2, con PA normal y mala perfusión. Puede bajar la PA.', f: () => 'Desde 2-2.5, hasta 10 mcg/kg/min' }],
+            opts: [{ t: 'Mejora', to: 'seguimiento' },
+                   { t: 'Se decide trombólisis', to: 'trombolisis' },
+                   { t: 'Hipotensión persistente o choque', to: 'choque' }] },
+        choque: { tipo: 'act', corto: 'Categoría E',
+            t: 'Embolia con choque: soporte y decide la trombólisis',
+            det: ['Noradrenalina de primera elección. No cargues con líquidos',
+                  'Anticoagula: enoxaparina o, si el choque es refractario, también heparina no fraccionada',
+                  'Si vas a dar alteplasa, la ficha indica anticoagular al final de la infusión o justo después',
+                  'Evita intubar si no es indispensable; si toca, inicia antes el vasopresor',
+                  'Contraindican la trombólisis: sangrado activo, ACV reciente, cirugía o trauma craneal o espinal en 3 meses, lesión intracraneal que sangre fácil, trastorno de coagulación, hipertensión grave no controlada'],
+            dosis: [{ n: 'Noradrenalina', fijo: true, nota: 'Ajusta a la PA. Si necesitas más de 15 mcg/min, agrega un segundo vasopresor.', f: () => 'Hasta 15 mcg/min IV' }, TEP_ENOX, TEP_HNF],
+            opts: [{ t: 'Trombólisis posible', to: 'trombolisis' },
+                   { t: 'Contraindicada', to: 'refractaria' }] },
         trombolisis: { tipo: 'act', corto: 'Trombólisis',
-            t: 'TEP masivo: trombólisis sistémica',
-            det: ['Alteplasa 100 mg IV en 2 h (o 0.6 mg/kg en 15 min, máx 50 mg)',
-                  'Si hay contraindicación: embolectomía quirúrgica o percutánea',
-                  'Anticoagulación después de la trombólisis',
-                  'Soporte hemodinámico: noradrenalina, líquidos'],
-            dosis: [{ n: 'Alteplasa', nota: '100 mg IV en 2 h (o 0.6 mg/kg en 15 min, máx 50 mg).',
-                      f: (kg, pob) => `${Math.min(50, Math.round(0.6 * kg))} mg IV en 15 min` }],
-            opts: [{ t: 'Estabilizado', to: 'anticoag' }] },
-        anticoag: { tipo: 'fin', tono: 'ok', corto: 'Anticoagulación',
-            t: 'Anticoagulación y manejo',
-            det: ['Heparina no fraccionada (bolo + infusión) o enoxaparina 1 mg/kg c/12h',
-                  'Warfarina o DOAC (rivaroxabán, apixabán, edoxabán, dabigatrán) para mantenimiento',
-                  'Duración: 3 meses mínimo; indefinida si hay cáncer o recurrencia',
-                  'Si hay contraindicación a anticoagulación: filtro de vena cava inferior',
-                  'Buscar la causa (TVP, cáncer, trombofilia)'] }
+            t: 'Trombólisis sistémica con alteplasa',
+            det: ['Revisa de nuevo las contraindicaciones y explica el riesgo: sangrado grave cerca de 10% e intracraneal cerca de 2%',
+                  'Evita inyecciones intramusculares y punciones; monitor continuo',
+                  'Anticoagula al final de la infusión o justo después, cuando el TTP sea de 2 veces lo normal o menos',
+                  'Dosis reducida (50 mg): se puede considerar para bajar el sangrado; la evidencia es limitada',
+                  'Sangrado grave o deterioro neurológico: detén la infusión y pide tomografía de cráneo'],
+            dosis: [{ n: 'Alteplasa', fijo: true, nota: 'Dosis total estándar; no se calcula por peso.', f: () => '100 mg IV en 2 horas' }],
+            opts: [{ t: 'Mejora', to: 'seguimiento' },
+                   { t: 'Sigue en choque', to: 'refractaria' }] },
+        refractaria: { tipo: 'fin', tono: 'crit', corto: 'Choque sin respuesta',
+            t: 'Remisión inmediata para terapia avanzada',
+            det: ['Opciones en el centro de referencia: trombectomía mecánica, trombólisis por catéter, embolectomía quirúrgica o ECMO',
+                  'Mantén el vasopresor y el oxígeno durante el traslado',
+                  'Continúa la anticoagulación si no hay contraindicación',
+                  'Lleva la hora y la dosis de cada medicamento'] },
+        seguimiento: { tipo: 'fin', tono: 'ok', corto: 'Anticoagulación y control',
+            t: 'Anticoagulación oral y seguimiento',
+            det: ['Al estabilizarse, pasa a un anticoagulante oral directo; se prefiere sobre la warfarina',
+                  'Warfarina: síndrome antifosfolípido con trombosis o cirrosis Child-Pugh C. En lactancia: warfarina o heparinas',
+                  'Embarazo: enoxaparina o heparina',
+                  'Duración: 3 a 6 meses. Continúa después si no hubo un factor desencadenante mayor y reversible, o si el factor persiste, como el cáncer',
+                  'Filtro de vena cava solo si no se puede anticoagular; recuperable y retirarlo pronto',
+                  'Contacto a la semana y control antes de 3 meses. Pregunta por disnea en cada consulta durante 1 año'],
+            dosis: [TEP_APIX, TEP_RIVA] }
     }
 },
 {
@@ -11786,7 +11887,9 @@ window.onload = function() {
             const g = id => document.getElementById(id);
             let score = 0;
             if (g('geneva-tvp')?.checked) score += 3;
+            if (g('geneva-edad')?.checked) score += 1;
             if (g('geneva-fc')?.checked) score += 5;
+            else if (g('geneva-fc75')?.checked) score += 3;
             if (g('geneva-hem')?.checked) score += 2;
             if (g('geneva-can')?.checked) score += 2;
             if (g('geneva-unilat')?.checked) score += 3;
@@ -11804,7 +11907,7 @@ window.onload = function() {
 
         function calcHestia() {
             const g = id => document.getElementById(id);
-            const checks = ['hestia-1','hestia-2','hestia-3','hestia-4','hestia-5','hestia-6','hestia-7','hestia-8','hestia-9','hestia-10'];
+            const checks = ['hestia-1','hestia-2','hestia-3','hestia-4','hestia-5','hestia-6','hestia-7','hestia-8','hestia-9','hestia-10','hestia-11','hestia-12'];
             const anyPositive = checks.some(id => g(id)?.checked);
             const res = g('hestia-res');
             if (!res) return;
@@ -12279,34 +12382,28 @@ window.onload = function() {
             if (allNegative) {
                 res.innerHTML = `<div class="font-bold text-emerald-700 dark:text-emerald-400">PERC negativo → TEP excluido (sin pruebas adicionales)</div>`;
             } else {
-                res.innerHTML = `<div class="font-bold text-amber-700 dark:text-amber-400">PERC positivo → realizar D-dímero o angio-TC</div>`;
+                res.innerHTML = `<div class="font-bold text-amber-700 dark:text-amber-400">PERC positivo → realizar dímero D</div>`;
             }
             res.classList.remove('hidden');
         }
 
         function calcPESI() {
             const g = id => document.getElementById(id);
-            const edad = parseFloat(g('pesi-edad')?.value || 0);
-            const fc = parseFloat(g('pesi-fc')?.value || 0);
-            const pas = parseFloat(g('pesi-pas')?.value || 0);
-            const sat = parseFloat(g('pesi-sat')?.value || 0);
-            let score = edad;
-            if (fc >= 110) score += 10;
-            if (pas < 100) score += 30;
-            if (sat < 90) score += 20;
-            if (g('pesi-can')?.checked) score += 30;
-            if (g('pesi-ic')?.checked) score += 10;
-            if (g('pesi-enf')?.checked) score += 10;
             const res = g('pesi-res');
             if (!res) return;
-            let clase = '', interp = '';
-            if (score <= 65) { clase = 'I'; interp = 'Muy bajo riesgo (1.6%)'; }
-            else if (score <= 85) { clase = 'II'; interp = 'Bajo riesgo (3.5%)'; }
-            else if (score <= 105) { clase = 'III'; interp = 'Riesgo intermedio (3.2%)'; }
-            else if (score <= 125) { clase = 'IV'; interp = 'Alto riesgo (4.0%)'; }
-            else { clase = 'V'; interp = 'Muy alto riesgo (10.4%)'; }
-            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">PESI: ${Math.round(score)} pts — Clase ${clase} — ${interp}</div>`;
+            const [edad, fc, pas, sat, fr, temp] = ['edad', 'fc', 'pas', 'sat', 'fr', 'temp'].map(k => parseFloat(g('pesi-' + k)?.value));
             res.classList.remove('hidden');
+            if (![edad, fc, pas, sat, fr, temp].every(v => v > 0)) {
+                res.innerHTML = '<div class="font-bold text-amber-700 dark:text-amber-400">Completa la edad y todos los signos vitales.</div>';
+                return;
+            }
+            const si = id => !!g('pesi-' + id)?.checked;
+            const score = edad + 10 * si('sexo') + 30 * si('can') + 10 * si('ic') + 10 * si('enf') + 60 * si('mental')
+                + 20 * (fc >= 110) + 30 * (pas < 100) + 20 * (fr >= 30) + 20 * (temp < 36) + 20 * (sat < 90);
+            const spesi = (edad > 80) + si('can') + (si('ic') || si('enf')) + (fc >= 110) + (pas < 100) + (sat < 90);
+            const [clase, interp] = score <= 65 ? ['I', 'riesgo bajo'] : score <= 85 ? ['II', 'riesgo bajo']
+                : score <= 105 ? ['III', 'riesgo elevado'] : score <= 125 ? ['IV', 'riesgo elevado'] : ['V', 'riesgo elevado'];
+            res.innerHTML = `<div class="font-bold text-slate-800 dark:text-slate-200">PESI: ${Math.round(score)} pts — Clase ${clase}, ${interp}</div><div class="font-bold text-slate-800 dark:text-slate-200">sPESI: ${spesi} — ${spesi ? 'riesgo elevado' : 'riesgo bajo'}</div>`;
         }
 
         function calcGlasgowBlatchford() {
