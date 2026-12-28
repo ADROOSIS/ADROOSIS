@@ -42,4 +42,7 @@ for (const m of PED_MEDS) {
     assert.strictEqual(pedDose(m, 10, m.mgkg, m.presentaciones[0].mgPorMl).topado, false, m.id + ': topa a 10 kg');
 }
 
+// La dexametasona es mucho más potente que la prednisona: 40-60 mg al día no es una dosis de asma
+assert(/Crisis asmática: 12 - 16 mg VO c\/24h x 1 - 2 días/.test(require('fs').readFileSync(__dirname + '/../js/app.js', 'utf8')), 'dexametasona en asma');
+
 console.log('OK: ' + PED_MEDS.length + ' medicamentos, cálculo de dosis pediátrica correcto');
