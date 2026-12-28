@@ -378,6 +378,55 @@ export function crearOrina() {
     return { orina: zona, chorro: orina, cuenta: letras };
 }
 
+/* ---------- Vía aérea ---------- */
+
+/* Vaso del nebulizador, bajo la mascarilla */
+export function crearVaso(plastico) {
+    const vaso = grupo(pieza(new T.CylinderGeometry(.09, .06, .26, 20), plastico, 0, 0, 0), pieza(new T.CylinderGeometry(.075, .055, .1, 20), mat(0x7dd3fc, { transparent: true, opacity: .8 }), 0, -.07, 0), tuboPor([V(0, -.13, 0), V(.05, -.4, .05), V(.5, -.7, .1), V(1.3, -.6, -.2)], .018, plastico, 30));
+    vaso.position.set(0, 1.76, .62);
+    return vaso;
+}
+
+/* Tubo en la boca con su bolsa, el capnógrafo y la cinta que lo sujeta */
+export function crearVia(enCara) {
+    const claro = mat(0xf4f8f6, { roughness: .3 });
+    const via = new T.Group(); via.position.copy(enCara(0, 2.075));
+    via.add(barra(.042, .042, -.08, .52, mat(0xeaf3f0, { transparent: true, opacity: .85, roughness: .25 })), barra(.055, .055, .5, .62, claro), pieza(new T.SphereGeometry(.075, 16, 12), claro, 0, 0, .68), pieza(new T.CylinderGeometry(.05, .06, .26, 16).rotateZ(Math.PI / 2), claro, -.17, 0, .7),
+        pieza(new T.BoxGeometry(.15, .15, .13), mat(0xfacc15, { roughness: .4 }), 0, 0, .56), tuboPor([V(0, .07, .56), V(.12, .4, .62), V(.5, .75, .3), V(1.1, 1.0, -.3)], .012, mat(0xfacc15), 40));
+    const bvm = pieza(new T.CapsuleGeometry(.2, .32, 10, 24).rotateZ(Math.PI / 2), mat(0x3b82c4, { transparent: true, opacity: .85, roughness: .35 }), -.62, 0, .74), sujeta = tuboPor([-.24, -.12, 0, .12, .24].map((x) => enCara(x, 2.12).add(V(0, 0, .012))), .018, mat(0xdbe7ea, { roughness: .95 }), 40);
+    bvm.castShadow = false; via.add(bvm); // su sombra tapaba la cara
+    return { via, bvm, sujeta };
+}
+
+/* ---------- Bronquio por dentro: anillos hacia el fondo ---------- */
+
+export function crearBronquio() {
+    const azar = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+    const zona = new T.Group(), n = 11, mucosa = [], musculo = [];
+    for (let i = 0; i < n; i++) {
+        const k = 1 - .8 * i / n, c = (r, g, b) => new T.Color(r * k, g * k, b * k);
+        const a = pieza(new T.TorusGeometry(1.22, .46, 18, 56), mat(c(.86, .38, .36), { roughness: .32 }), 0, 0, -i * .42), b = pieza(new T.TorusGeometry(1.72, .17, 12, 56), mat(c(.55, .12, .12), { roughness: .6 }), 0, 0, -i * .42 + .12);
+        for (const o of [a, b]) o.receiveShadow = true;
+        mucosa.push(a); musculo.push(b); zona.add(a, b);
+    }
+    const fondo = pieza(new T.SphereGeometry(1.7, 24, 16), new T.MeshBasicMaterial({ color: 0x12060a }), 0, 0, -6.2); zona.add(fondo);
+    const moco = [0, 1, 2, 3, 4].map((i) => { const o = pieza(new T.SphereGeometry(.15 + .05 * azar(i + 3), 16, 12), mat(0xe8e6b0, { transparent: true, opacity: .75, roughness: .15 })); o.userData.a = i * 1.35 + .5; o.userData.z = .25 - i * .5; zona.add(o); return o; });
+    const aire = Array.from({ length: 18 }, (_, i) => { const o = pieza(new T.SphereGeometry(.05, 8, 6), mat(0x9fd8ea, { transparent: true, opacity: .9, emissive: 0x7dd3fc, emissiveIntensity: .8 })); o.userData.a = i * 2.4; o.userData.r = .25 + .65 * azar(i + 9); o.castShadow = false; zona.add(o); return o; });
+    zona.position.set(130, 0, 0);
+    return { bronquio: zona, mucosa, musculo, moco, soplo: aire, viaje: 0 };
+}
+
+/* El músculo aprieta y la pared se hincha: cierre va de 0 a 1 */
+export function moverBronquio(E, cierre, s, dt) {
+    const paso = mezcla(1.35, .1, cierre) + .05 * s * (1 - cierre); // radio por donde pasa el aire
+    const grueso = mezcla(.27, .52, cierre);
+    E.mucosa.forEach((o, i) => { const g = grueso + .03 * Math.sin(i * 1.9), k = (paso + g) / 1.22; o.scale.set(k, k * (1 - .06 * cierre * Math.sin(i * 2.3)), g / .46); });
+    E.musculo.forEach((o) => { o.scale.setScalar((paso + 2 * grueso + .1) / 1.72); });
+    E.moco.forEach((o) => { const r = paso + .04; o.position.set(Math.cos(o.userData.a) * r, Math.sin(o.userData.a) * r, o.userData.z); o.scale.setScalar(mezcla(.55, 1, cierre)); });
+    E.viaje += dt * mezcla(1.7, .35, cierre) * (s >= 0 ? -1 : 1);
+    E.soplo.forEach((o, i) => { const f = ((E.viaje + i / 18) % 1 + 1) % 1, r = o.userData.r * paso * .85; o.position.set(Math.cos(o.userData.a) * r, Math.sin(o.userData.a) * r, 1.6 - 5.4 * f); o.visible = i < mezcla(18, 5, cierre); });
+}
+
 /* ---------- Dibujo de los cortes ---------- */
 
 export const puntosDe = (pts, cerrada, n) => new T.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), cerrada, 'centripetal').getPoints(n);

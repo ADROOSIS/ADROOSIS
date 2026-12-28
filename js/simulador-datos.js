@@ -2418,7 +2418,204 @@ const SIM_ANAFILAXIA = {
         return 'Respira tranquilo y habla sin dificultad. Las ronchas se están borrando.';
     }
 };
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA, quemadura: SIM_QUEMADURA, anafilaxia: SIM_ANAFILAXIA };
+const SIM_ASMA = {
+    id: 'asma',
+    titulo: 'Crisis asmática grave',
+    caso: 'Hombre de 24 años y 60 kg, con asma desde niño. Solo usa salbutamol cuando se ahoga y ayer gastó medio inhalador. Lleva dos días con gripa y desde anoche no puede respirar. Llega al hospital rural sentado, porque acostado se ahoga más. Ya tiene monitor.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'Va en camino a cuidado intensivo, bien ventilado y sin aire atrapado',
+    despuesT: 'En el traslado, y si tu paciente mejora sin tubo',
+    paro: 'Se agotó y el corazón se detuvo. En el asma grave, el salbutamol con ipratropio va en los primeros minutos, y el tubo, antes de que deje de respirar.',
+    fuentes: [
+        ['GINA 2024: crisis de asma', 'https://ginasthma.org/wp-content/uploads/2024/05/GINA-2024-Strategy-Report-24_05_22_WMS.pdf'],
+        ['Guía británica SIGN 158: asma aguda', 'https://www.sign.ac.uk/media/1773/sign158-updated.pdf'],
+        ['Gayen 2024: asma grave en cuidado intensivo', 'https://doi.org/10.3390/jcm13030859'],
+        ['La Via 2022: ketamina en asma', 'https://doi.org/10.1007/s00228-022-03374-3'],
+        ['Guihard 2019: dosis de rocuronio', 'https://doi.org/10.1001/jama.2019.18254']
+    ],
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'oxigeno', t: 'Oxígeno', i: 'fa-mask-ventilator', no: 'El oxígeno va de primero, ajustado a la saturación. Aquí falta otra cosa.' },
+        { id: 'nebulizador', t: 'Nebulizar', i: 'fa-wind', no: 'La nebulización va apenas tenga oxígeno, y se repite cada 20 minutos en la primera hora.' },
+        { id: 'corticoide', t: 'Corticoide', i: 'fa-pills', no: 'El corticoide va en la primera hora, pero no abre el bronquio de inmediato.' },
+        { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'La vía sirve para el magnesio. No demores el oxígeno ni la nebulización por buscarla.' },
+        { id: 'magnesio', t: 'Sulfato de magnesio', i: 'fa-gauge-high', no: 'El magnesio no es lo primero: va si no responde a la nebulización y ya tiene vía.' },
+        { id: 'gases', t: 'Gases arteriales', i: 'fa-vial', no: 'Los gases no son de rutina. Sirven si no mejora o si empeora, y no demoran el tratamiento.' },
+        { id: 'farmacos', t: 'Dormir e intubar', i: 'fa-syringe', no: 'Intubar a un asmático es difícil y riesgoso. Se hace cuando se está agotando, no antes.' },
+        { id: 'ventilador', t: 'Ventilador', i: 'fa-lungs', no: 'El ventilador se ajusta cuando ya tenga el tubo.' }
+    ],
+    pasos: [
+        {
+            id: 'gravedad', t: '¿Qué tan grave es?', vista: 'general', pide: 'Habla palabra por palabra, hunde el cuello al respirar, tiene pulso de 128 y satura 88 %. ¿Cómo la clasificas?',
+            guia: 'Mira cómo habla, el cuello, el pulso, la respiración y la saturación.',
+            ops: [
+                ['grave', 'Crisis grave', 1, 'Habla en palabras, respira a más de 30, tiene el pulso en más de 120 y satura menos de 90 %. Si además hay sueño, confusión o el pecho no suena, está en peligro de muerte.'],
+                ['moderada', 'Crisis moderada', 0, 'En la moderada habla en frases y tiene el pulso entre 100 y 120. Él solo dice palabras.'],
+                ['ansiedad', 'Ansiedad', 0, 'Está angustiado porque no puede respirar. Satura 88 %: no es ansiedad.']
+            ]
+        },
+        {
+            id: 'oxigeno', t: 'Oxígeno', vista: 'cara', tool: 'oxigeno', puntos: 0, pide: 'Satura 88 %. ¿Cómo le das oxígeno?',
+            guia: 'Ni le puede faltar ni conviene pasarse.',
+            ops: [
+                ['ajustado', 'Con cánula o mascarilla, ajustado para que sature 93 a 95 %', 1, 'Así les va mejor que con oxígeno al 100 %. En niños la meta es 94 a 98 %. Si no tienes saturómetro, dáselo igual.'],
+                ['todo', 'Al 100 % todo el tiempo, sature lo que sature', 0, 'En crisis graves, el oxígeno al 100 % dio peores resultados que el ajustado a la saturación.'],
+                ['nada', 'Nada: con el salbutamol sube solo', 0, 'Satura 88 %. El salbutamol ayuda, pero necesita oxígeno desde ya.']
+            ]
+        },
+        {
+            id: 'nebulizar', t: 'Abrir los bronquios', vista: 'cara', tool: 'nebulizador', puntos: 0, pide: '¿Qué nebulizas?',
+            guia: 'En una crisis grave se combinan dos medicamentos, con el nebulizador conectado al oxígeno.',
+            ops: [
+                ['ambos', 'Salbutamol 5 mg e ipratropio 0,5 mg', 1, 'Juntos abren más el bronquio y evitan hospitalizaciones. El salbutamol se repite cada 20 minutos en la primera hora. Sin nebulizador: 4 a 10 inhalaciones de salbutamol con inhalocámara cada 20 minutos.'],
+                ['solo', 'Solo ipratropio', 0, 'El ipratropio es un apoyo y tarda más. El principal es el salbutamol.'],
+                ['adrenalina', 'Mejor adrenalina en el músculo', 0, 'La adrenalina es para la crisis con anafilaxia: ronchas, hinchazón o presión baja. Aquí no va de rutina.']
+            ]
+        },
+        {
+            id: 'corticoide', t: 'La hinchazón', vista: 'bronquio', tool: 'corticoide', puntos: 0, pide: 'El salbutamol relaja el músculo, pero la pared sigue hinchada y con moco. ¿Qué le das?',
+            guia: 'Así se ve el bronquio por dentro. La hinchazón tarda horas en bajar, por eso se trata temprano.',
+            ops: [
+                ['prednisolona', 'Prednisolona 50 mg por boca, ya', 1, 'Va en la primera hora, porque tarda mínimo 4 horas en hacer efecto. Por boca sirve igual que en la vena. Si no puede tragar o vomita: hidrocortisona 100 mg en la vena cada 6 horas.'],
+                ['antibiotico', 'Un antibiótico', 0, 'La mayoría de estas crisis son por virus. El antibiótico va solo si hay señales claras de infección en el pulmón.'],
+                ['esperar', 'Nada todavía: ver si basta con nebulizar', 0, 'Si esperas, el efecto llega más tarde. En una crisis grave el corticoide va en la primera hora.']
+            ]
+        },
+        {
+            id: 'via', t: 'Una hora después', vista: 'vena', tool: 'cateter', guia: 'Van tres nebulizaciones. Mejoró muy poco: sigue hablando en palabras y hundiendo el cuello.',
+            ops: [['poner', 'Poner una vía en el brazo izquierdo', 1, 'La respuesta en la primera hora predice mejor que la llegada si se debe hospitalizar. Él no mejoró: necesita algo más.']]
+        },
+        {
+            id: 'magnesio', t: 'Si no responde', vista: 'bomba', tool: 'magnesio', puntos: 0, pide: 'Tienes ampollas de sulfato de magnesio al 20 %, de 2 g en 10 mL. ¿Qué pasas?',
+            guia: 'Es una sola dosis, y no puede pasar de golpe.',
+            ops: [
+                ['lento', '2 g completados a 100 mL de solución salina, en 20 minutos', 1, 'En la bomba son 300 mL por hora. Relaja el músculo del bronquio y evita algunas hospitalizaciones. Vigila la presión mientras pasa.'],
+                ['golpe', '2 g directo en la vena, en un minuto', 0, 'Muy rápido puede bajar la presión. Va en 20 minutos.'],
+                ['aminofilina', 'Mejor aminofilina en la vena', 0, 'No abre más el bronquio y puede causar vómito y arritmias graves. No se recomienda.']
+            ]
+        },
+        {
+            id: 'silencio', t: 'Ya no pita', vista: 'alveolos', pide: 'Ahora está callado y con sueño. Respira 14 veces por minuto y ya no le oyes pitos. ¿Qué pasó?',
+            guia: 'Mira los alvéolos: están llenos de aire que no logra salir.',
+            ops: [
+                ['agota', 'Se está agotando: casi no le pasa aire', 1, 'Para que suene un pito tiene que pasar aire. El pecho silencioso, el sueño y la respiración lenta son señales de peligro de muerte. Pide ayuda ya.'],
+                ['mejoro', 'Mejoró: ya no pita y respira tranquilo', 0, 'Si mejorara, hablaría mejor y saturaría más. Tiene sueño y satura menos.'],
+                ['sedante', 'Está cansado: ponerle un sedante para que duerma', 0, 'Un sedante le quita la poca fuerza que le queda para respirar. En una crisis de asma se evitan.']
+            ]
+        },
+        {
+            id: 'gases', t: 'Los gases', vista: 'muneca', tool: 'gases', puntos: 0, pide: 'El CO₂ en la arteria salió en 44, dentro de lo normal. ¿Cómo lo interpretas?',
+            guia: 'Alguien que respira rápido bota mucho CO₂ y lo tiene bajo.',
+            ops: [
+                ['alarma', 'Es una alarma: debería estar bajo', 1, 'En una crisis el CO₂ suele estar por debajo de 40. Si es normal o alto, ya no logra botarlo. Más de 45 ya es falla respiratoria.'],
+                ['normal', 'Es normal: puede ir a observación', 0, 'En él, un CO₂ «normal» quiere decir que se está cansando.'],
+                ['bajo', 'Está bajo: que respire en una bolsa', 0, 'No está bajo. Respirar en una bolsa le quitaría oxígeno.']
+            ]
+        },
+        {
+            id: 'neumotorax', t: 'Antes del tubo', vista: 'pecho', pide: 'Empeoró de repente. ¿Qué debes descartar mientras alistas todo?',
+            guia: 'El aire atrapado puede romper el pulmón.',
+            ops: [
+                ['buscar', 'Un neumotórax: comparar los dos lados y hacer ecografía o radiografía portátil', 1, 'Los dos lados se mueven y suenan igual de poco, y la ecografía no muestra neumotórax. La radiografía no es de rutina en el asma, pero aquí sí: no mejora y va a necesitar ventilador.'],
+                ['tubo', 'Nada: poner un tubo de tórax en cada lado por si acaso', 0, 'Sin señales de neumotórax, el tubo le puede dañar el pulmón, que está muy inflado.'],
+                ['tomografia', 'Un tromboembolismo: llevarlo a tomografía', 0, 'No está para salir de la sala. Primero asegura la respiración.']
+            ]
+        },
+        {
+            id: 'decidir', t: 'La decisión', vista: 'cara', pide: 'Se duerme, satura 89 % y hace poco esfuerzo. ¿Qué haces?',
+            guia: 'Piensa si puede proteger su garganta y cuánto más va a aguantar.',
+            ops: [
+                ['intubar', 'Intubarlo ya, con la persona de más experiencia', 1, 'Es difícil y la presión puede caer: ten líquidos corriendo. No suspendas la nebulización mientras alistas todo.'],
+                ['mascara', 'Ventilación con mascarilla, y sedarlo para que la aguante', 0, 'La evidencia en asma es débil, y con sueño no sirve: puede vomitar y ahogarse. Nunca se seda a alguien para eso.'],
+                ['otra', 'Otra hora de nebulizaciones', 0, 'No tiene otra hora. Si esperas, lo intubas en paro.']
+            ]
+        },
+        {
+            id: 'farmacos', t: 'Dormirlo', vista: 'vena', tool: 'farmacos', puntos: 0, pide: 'Pesa 60 kg y tiene 112/68 de presión. ¿Qué le pones?',
+            guia: 'Van dos medicamentos: uno para dormirlo y otro para relajarlo.',
+            ops: [
+                ['dos', 'Ketamina 60 mg y rocuronio 72 mg', 1, 'Son 1 mg por kilo y 1,2 mg por kilo. La ketamina casi no baja la presión. Puede relajar el bronquio, pero no se ha demostrado que mejore la crisis.'],
+                ['solo', 'Solo rocuronio 72 mg', 0, 'Quedaría paralizado y despierto. Primero va el que lo duerme.'],
+                ['midazolam', 'Solo midazolam, poco a poco', 0, 'Le quita la respiración sin dejarlo listo para el tubo, y le baja la presión.']
+            ]
+        },
+        {
+            id: 'frecuencia', t: 'El ventilador', vista: 'ventilador', tool: 'ventilador', puntos: 0, pide: 'Está programado a 28 por minuto. Mira la curva: no alcanza a bajar antes de la siguiente respiración. ¿Cómo lo programas?',
+            guia: 'Con el bronquio cerrado, el aire entra pero sale muy despacio. Necesita tiempo.',
+            ops: [
+                ['lento', '12 por minuto, volumen bajo y mucho tiempo para botar el aire', 1, 'La espiración debe durar 4 a 5 veces lo que dura la inspiración. Así la curva llega abajo. Mantén la presión meseta en menos de 30.'],
+                ['rapido', 'Más rápido, a 35 por minuto, para bajar el CO₂', 0, 'Queda menos tiempo para que salga. El pulmón se infla más, la presión cae y se puede romper.'],
+                ['peep', 'Dejarlo en 28 y subir el PEEP a 15', 0, 'Con el pulmón ya inflado, más PEEP lo infla más y puede bajar la presión.']
+            ]
+        },
+        {
+            id: 'co2', t: 'El CO₂ sube', vista: 'ventilador', pide: 'Ahora satura 95 %, con CO₂ de 65 y pH de 7,24. ¿Qué haces?',
+            guia: 'Decide qué es más peligroso: el CO₂ alto o el aire atrapado.',
+            ops: [
+                ['tolerar', 'Tolerarlo y seguir a 12 por minuto', 1, 'Un CO₂ alto se tolera bien mientras el bronquio abre. Con pH por encima de 7,20 y el corazón estable, no hace falta corregirlo.'],
+                ['subir', 'Subir a 28 por minuto hasta que sea normal', 0, 'Corregirías un número y volverías a atrapar aire, que es lo que mata.'],
+                ['bicarbonato', 'Pasar bicarbonato de una vez', 0, 'El bicarbonato se convierte en más CO₂. Se piensa en él con pH por debajo de 7,20.']
+            ]
+        },
+        {
+            id: 'desconectar', t: 'Se cae la presión', vista: 'alveolos', pide: 'Al pasarlo a la camilla de traslado lo ventilaron rápido con la bolsa. La presión cayó a 64/38. ¿Qué haces primero?',
+            guia: 'Los alvéolos, llenos de aire, aprietan el corazón y no dejan que se llene.',
+            ops: [
+                ['soltar', 'Desconectar el tubo 30 a 60 segundos y dejar salir el aire', 1, 'Al salir el aire, el corazón se vuelve a llenar. Si no sube, pasa líquidos y busca un neumotórax. Después, vuelve a ventilar despacio.'],
+                ['rapido', 'Ventilar más rápido con la bolsa', 0, 'Eso fue lo que lo dejó así: cada respiración atrapa más aire.'],
+                ['noradrenalina', 'Noradrenalina, y seguir igual con la bolsa', 0, 'No quita la causa. Mientras el pecho siga lleno de aire, el corazón no se llena.']
+            ]
+        },
+        {
+            id: 'remitir', t: '¿A dónde va?', vista: 'general', pide: 'Presión de 110/66, satura 95 %. ¿Qué sigue?',
+            guia: 'El bronquio todavía está cerrado: puede volver a pasar en el camino.',
+            ops: [
+                ['uci', 'Cuidado intensivo, con alguien que sepa manejar el tubo', 1, 'Sigue con salbutamol por el tubo, corticoide, sedación y ventilación lenta. Dile a quien lo lleve que, si cae la presión, primero lo desconecte.'],
+                ['despertar', 'Despertarlo y quitarle el tubo aquí', 0, 'El bronquio tarda horas en abrir. Si lo quitas ahora, se vuelve a agotar.'],
+                ['piso', 'Hospitalizarlo en el piso de tu hospital', 0, 'Necesita ventilador, gases y vigilancia continua.']
+            ]
+        }
+    ],
+    despues: [
+        'En el camino: sedación continua, ventilación lenta y equipo a la mano para un neumotórax.',
+        'Mide el potasio: el salbutamol y el corticoide lo bajan.',
+        'Si mejora sin tubo, puede salir cuando respire bien y sople más del 60 % de su mejor flujo, si tiene quien lo controle.',
+        'Al salir: prednisolona 40 a 50 mg al día por 5 a 7 días y un inhalador con corticoide, ojalá con formoterol. Nunca solo salbutamol.',
+        'Revisa cómo usa el inhalador, entrégale un plan escrito y cítalo entre 2 y 7 días.'
+    ],
+
+    /* Paciente: dano, de 0 a 1, es lo que sufre sin tratamiento; cierre, de 0 a 1, qué tan apretado está el bronquio; atrapa, de 0 a 1, el aire que no sale; esfuerzo, de 0 a 1, cuánto hunde el cuello. */
+    inicio: () => ({ dano: 0, fc: 128, pas: 134, spo2: 88, fr: 34, cierre: .85, atrapa: .55, esfuerzo: 1 }),
+    vitales: (e) => ({ ritmo: 'normal', fc: Math.round(e.fc), pas: Math.round(e.pas), pad: Math.round(e.pas * .6), spo2: Math.round(e.spo2), fr: Math.round(e.fr), extra: null }),
+    tiempo(e, dt, va) {
+        const h = (id) => simHecho(e, id), solto = h('desconectar'), choque = h('co2') && !solto, lento = h('frecuencia'), tubo = h('farmacos'), agota = h('magnesio') && !tubo;
+        va('fc', choque ? 144 : solto ? 108 : lento ? 114 : tubo ? 124 : agota ? 138 : h('nebulizar') ? 124 : 128 + 14 * e.dano, choque ? .15 : .4);
+        va('pas', choque ? 64 : solto ? 110 : lento ? 108 : tubo ? 98 : agota ? 112 : 134, choque || solto ? .08 : .3);
+        va('spo2', choque ? 90 : tubo ? 95 : agota ? 89 - 10 * e.dano : h('oxigeno') ? 93 : 88 - 10 * e.dano, 1.1);
+        va('fr', choque ? 30 : lento ? 12 : tubo ? 28 : agota ? 14 : h('nebulizar') ? 31 : 34, .5);
+        va('cierre', solto ? .55 : tubo ? .72 : agota ? .97 : h('nebulizar') ? .74 : .85, 9);
+        va('atrapa', choque ? 1 : solto ? .25 : lento ? .4 : tubo ? .8 : agota ? 1 : .55, solto ? 5 : 7);
+        va('esfuerzo', tubo ? 0 : agota ? .3 : h('nebulizar') ? .8 : 1, 4);
+        if (solto || (tubo && !choque) || e.fin) return;
+        const s = choque ? 150 : agota ? 330 : !h('nebulizar') ? 170 : 420;
+        if (!e.leyendo) SIM_ASMA.avanza(e, dt / s);
+    },
+    avanza(e, cuanto) {
+        e.dano = Math.min(e.modo === 'guiado' ? .4 : 1, e.dano + cuanto);
+        if (e.dano >= 1) e.fin = 'paro';
+    },
+    alAcertar: (e, id) => { if (id === 'nebulizar' || id === 'farmacos') e.dano = Math.min(e.dano, .25); },
+    alFallar: (e) => SIM_ASMA.avanza(e, .06),
+    alUsar(e) {
+        const h = (id) => simHecho(e, id);
+        if (!h('nebulizar')) return 'Pitos en los dos pulmones, sobre todo al botar el aire. Hunde el cuello y los espacios entre las costillas. No tiene ronchas ni hinchazón.';
+        if (!h('magnesio')) return 'Siguen los pitos en los dos pulmones. Entra un poco más de aire, pero todavía hunde el cuello.';
+        if (!h('farmacos')) return 'Casi no entra aire en ninguno de los dos lados y no hay pitos. Responde poco. La tráquea está en el centro.';
+        if (h('co2') && !h('desconectar')) return 'El pecho está muy inflado y casi no se mueve. El pulso es muy débil.';
+        return 'El tubo está en su sitio y entra aire en los dos lados. Todavía hay pitos.';
+    }
+};
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA, quemadura: SIM_QUEMADURA, anafilaxia: SIM_ANAFILAXIA, asma: SIM_ASMA };
 
 /* ---------- Motor común ---------- */
 
@@ -2511,4 +2708,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho, simFoto, simCredito, simGaleria });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, SIM_QUEMADURA, SIM_ANAFILAXIA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, SIM_QUEMADURA, SIM_ANAFILAXIA, SIM_ASMA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, SIM_QUEMADURA: Q, SIM_ANAFILAXIA: X, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, SIM_QUEMADURA: Q, SIM_ANAFILAXIA: X, SIM_ASMA: Z, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -266,6 +266,30 @@ assert(simVitales(xf).pas === 122 && simVitales(xf).spo2 === 97 && simVitales(xf
 const xg = simNuevo('guiado', X);
 correr(xg, 1200);
 assert.strictEqual(xg.fin, null);
+
+/* Asma: dosis por peso, agotamiento, caída de presión por aire atrapado y cómo se recupera */
+const opZ = (id) => Z.pasos.find((p) => p.id === id).ops.find((o) => o[2])[1], hastaZ = (id, modo = 'examen') => recorrer(Z, modo, 3, Z.pasos.findIndex((p) => p.id === id));
+const kgZ = Number(Z.caso.match(/(\d+) kg/)[1]);
+assert.strictEqual(opZ('farmacos'), `Ketamina ${kgZ} mg y rocuronio ${Math.round(kgZ * 1.2)} mg`);
+assert(/300 mL por hora/.test(Z.pasos.find((p) => p.id === 'magnesio').ops[0][3]) && 100 / 20 * 60 === 300);
+const z0 = simNuevo('examen', Z);
+correr(z0, 200);
+assert.strictEqual(z0.fin, 'paro', 'sin nebulizar no sobrevive');
+const zs = hastaZ('silencio');
+correr(zs, 15);
+assert(simVitales(zs).fr === 14 && simVitales(zs).spo2 < 91 && zs.atrapa > .9, 'se agota y atrapa aire');
+const zc = hastaZ('co2');
+correr(zc, 20);
+assert(simVitales(zc).fr === 12 && simVitales(zc).pas > 100 && simVitales(zc).spo2 === 95);
+const zd = hastaZ('desconectar');
+correr(zd, 15);
+assert(simVitales(zd).pas === 64 && zd.atrapa > .9, 'el aire atrapado tumba la presión');
+const zf = hastaZ('remitir');
+correr(zf, 20);
+assert(simVitales(zf).pas === 110 && simVitales(zf).spo2 === 95 && zf.atrapa < .3);
+const zg = simNuevo('guiado', Z);
+correr(zg, 1200);
+assert.strictEqual(zg.fin, null);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
