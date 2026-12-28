@@ -626,7 +626,7 @@ const vademecumTanda2 = [
     {
         name: 'Prednisolona / Prednisona', group: 'Respiratorio',
         adult: 'Exacerbación de asma o EPOC: 40 - 50 mg VO c/24h x5 días (sin descenso gradual). Prednisona y prednisolona son equivalentes en mg',
-        ped: 'Asma: 1 - 2 mg/kg/día VO (máx 40 - 60 mg/día) c/24h x3-5 días',
+        ped: 'Asma: 1 - 2 mg/kg/día VO (máx 40 mg/día; 30 mg de 2 a 5 años; 20 mg en menores de 2) c/24h x3-5 días',
         renal: 'Sin ajuste',
         warning: 'Hiperglucemia, hipertensión, alteraciones del ánimo e infecciones con uso prolongado. Con más de 2-3 semanas: descenso gradual',
         indicaciones: ['Exacerbación asmática', 'Exacerbación de EPOC', 'Croup (alternativa a dexametasona)', 'Enfermedades inflamatorias y autoinmunes'],

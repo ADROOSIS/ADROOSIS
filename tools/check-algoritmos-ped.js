@@ -25,6 +25,9 @@ empieza(dosis('paro', 'desfib', 'Desfibrilación', 10), '1.er choque 20 J (2 J/k
 
 empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 10), '500 mg');
 empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 60), '2000 mg');
+// GINA 2024: tope de prednisolona 40 mg/día en niños
+empieza(dosis('asma', 'grave', 'Corticoide', 20), 'Prednisolona o prednisona 20 mg');
+empieza(dosis('asma', 'grave', 'Corticoide', 55), 'Prednisolona o prednisona 40 mg');
 assert.strictEqual(dosis('asma', 'grave', 'Sulfato de magnesio', 70, 'adulto'), '2 g IV');
 
 empieza(dosis('cetoacidosis', 'reanimar', 'Potasio', 10), 'K⁺ < 3.0: máximo 5 mEq/h');
