@@ -2,7 +2,7 @@
  * Escena 3D del simulador de quemadura grave: el paciente con el frente del tronco y el brazo derecho quemados, el tubo, la bomba, la orina y la escarotomía.
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, gradiente, enPiel, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, ponerBata, crearBomba, crearOrina } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, gradiente, enPiel, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, ponerBata, crearBomba, crearOrina, crearVia } from './simulador-cuerpo.js';
 import { anima, apuntar, entraSale, irA } from './simulador-3d.js';
 
 let E = null;
@@ -124,13 +124,8 @@ export function crear() {
     pac.add(cojines);
 
     /* Boca, tubo con su bolsa y capnógrafo */
-    const pb = enCara(0, 2.075), claro = mat(0xf4f8f6, { roughness: .3 });
     cara.add(tuboPor([-.12, -.06, 0, .06, .12].map((x) => enCara(x, 2.075)), .022, mat(0x7c3a34, { roughness: .45 }), 14));
-    const via = new T.Group(); via.position.copy(pb);
-    via.add(barra(.042, .042, -.08, .52, mat(0xeaf3f0, { transparent: true, opacity: .85, roughness: .25 })), barra(.055, .055, .5, .62, claro), pieza(new T.SphereGeometry(.075, 16, 12), claro, 0, 0, .68), pieza(new T.CylinderGeometry(.05, .06, .26, 16).rotateZ(Math.PI / 2), claro, -.17, 0, .7),
-        pieza(new T.BoxGeometry(.15, .15, .13), mat(0xfacc15, { roughness: .4 }), 0, 0, .56), tuboPor([V(0, .07, .56), V(.12, .4, .62), V(.5, .75, .3), V(1.1, 1.0, -.3)], .012, mat(0xfacc15), 40));
-    const bvm = pieza(new T.CapsuleGeometry(.2, .32, 10, 24).rotateZ(Math.PI / 2), mat(0x3b82c4, { transparent: true, opacity: .85, roughness: .35 }), -.62, 0, .74), sujeta = tuboPor([-.24, -.12, 0, .12, .24].map((x) => enCara(x, 2.12).add(V(0, 0, .012))), .018, mat(0xdbe7ea, { roughness: .95 }), 40);
-    bvm.castShadow = false; via.add(bvm); cara.add(via, sujeta); // su sombra tapaba la cara
+    const { via, bvm, sujeta } = crearVia(enCara); cara.add(via, sujeta);
 
     const n0 = pac.children.length, vena = cateter(pac, plastico), cat = pac.children.slice(n0);
     const inst = { morfina: jeringa(plastico, 0xf9a8d4), dedo: pieza(new T.CapsuleGeometry(.075, .7, 8, 18).translate(0, .42, 0).rotateX(Math.PI / 2), mat(0x3b82c4, { roughness: .5 })), bisturi: grupo(pieza(new T.CylinderGeometry(.006, .034, .2, 4).rotateX(-Math.PI / 2), METAL, 0, 0, .1), barra(.03, .038, .2, 1.1, mat(0x94a3b8, { metalness: .6, roughness: .35 }))) };

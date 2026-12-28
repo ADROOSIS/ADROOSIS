@@ -2,7 +2,7 @@
  * Escena 3D del simulador de anafilaxia: el paciente con ronchas, el corte del muslo con la aguja, el bronquio por dentro y la bomba de adrenalina.
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, gradiente, enPiel, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, crearBomba } from './simulador-cuerpo.js';
+import { T, V, mezcla, suave, sdCuerpo, gradiente, enPiel, mat, METAL, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, crearBomba, crearBronquio, moverBronquio, crearVaso } from './simulador-cuerpo.js';
 import { anima, entraSale } from './simulador-3d.js';
 
 let E = null;
@@ -71,23 +71,6 @@ function crearCorte(plastico) {
     return { corte: zona, aguja, nube, empuja };
 }
 
-/* ---------- Bronquio por dentro: anillos hacia el fondo ---------- */
-
-function crearBronquio() {
-    const zona = new T.Group(), n = 11, mucosa = [], musculo = [];
-    for (let i = 0; i < n; i++) {
-        const k = 1 - .8 * i / n, c = (r, g, b) => new T.Color(r * k, g * k, b * k);
-        const a = pieza(new T.TorusGeometry(1.22, .46, 18, 56), mat(c(.86, .38, .36), { roughness: .32 }), 0, 0, -i * .42), b = pieza(new T.TorusGeometry(1.72, .17, 12, 56), mat(c(.55, .12, .12), { roughness: .6 }), 0, 0, -i * .42 + .12);
-        for (const o of [a, b]) o.receiveShadow = true;
-        mucosa.push(a); musculo.push(b); zona.add(a, b);
-    }
-    const fondo = pieza(new T.SphereGeometry(1.7, 24, 16), new T.MeshBasicMaterial({ color: 0x12060a }), 0, 0, -6.2); zona.add(fondo);
-    const moco = [0, 1, 2, 3, 4].map((i) => { const o = pieza(new T.SphereGeometry(.15 + .05 * azar(i + 3), 16, 12), mat(0xe8e6b0, { transparent: true, opacity: .75, roughness: .15 })); o.userData.a = i * 1.35 + .5; o.userData.z = .25 - i * .5; zona.add(o); return o; });
-    const aire = Array.from({ length: 18 }, (_, i) => { const o = pieza(new T.SphereGeometry(.05, 8, 6), mat(0x9fd8ea, { transparent: true, opacity: .9, emissive: 0x7dd3fc, emissiveIntensity: .8 })); o.userData.a = i * 2.4; o.userData.r = .25 + .65 * azar(i + 9); o.castShadow = false; zona.add(o); return o; });
-    zona.position.set(130, 0, 0);
-    return { bronquio: zona, mucosa, musculo, moco, soplo: aire, viaje: 0 };
-}
-
 /* ---------- Escena ---------- */
 
 export function crear() {
@@ -109,8 +92,7 @@ export function crear() {
     bulto.scale.z = .3; aguijon.position.z = .035; sitio.position.set(-.02, -.36, .168); codo.add(sitio);
     const tarjeta = pieza(new T.BoxGeometry(.34, .5, .012), mat(0x2dd4bf, { roughness: .4 })); codo.add(tarjeta);
     /* Vaso del nebulizador bajo la mascarilla */
-    const vaso = grupo(pieza(new T.CylinderGeometry(.09, .06, .26, 20), plastico, 0, 0, 0), pieza(new T.CylinderGeometry(.075, .055, .1, 20), mat(0x7dd3fc, { transparent: true, opacity: .8 }), 0, -.07, 0), tuboPor([V(0, -.13, 0), V(.05, -.4, .05), V(.5, -.7, .1), V(1.3, -.6, -.2)], .018, plastico, 30));
-    vaso.position.set(0, 1.76, .62); cara.add(vaso);
+    const vaso = crearVaso(plastico); cara.add(vaso);
     /* Cojines bajo las piernas */
     const cojin = grupo(...[0, 1].map((i) => { const o = pieza(new T.CapsuleGeometry(.24, 1.7, 8, 20).rotateZ(Math.PI / 2), mat(i ? 0xbfe3e6 : 0xf5f9fa, { roughness: .95 }), 0, -4.0, -.5 + i * .36); o.scale.y = 1.8; o.receiveShadow = true; return o; }));
     pac.add(cojin);
@@ -192,14 +174,7 @@ function cuadro({ st, s, dt, reloj }) {
     const tiembla = hecho('goteo') && !hecho('exceso') && !calma.matches ? 1 : 0;
     E.codo.rotation.z = tiembla * .03 * Math.sin(reloj * 48);
 
-    /* Bronquio: el músculo aprieta y la pared se hincha */
-    const paso = mezcla(1.35, .1, st.cierre) + .05 * s * (1 - st.cierre); // radio por donde pasa el aire
-    const grueso = mezcla(.27, .52, st.cierre);
-    E.mucosa.forEach((o, i) => { const g = grueso + .03 * Math.sin(i * 1.9), k = (paso + g) / 1.22; o.scale.set(k, k * (1 - .06 * st.cierre * Math.sin(i * 2.3)), g / .46); });
-    E.musculo.forEach((o) => { o.scale.setScalar((paso + 2 * grueso + .1) / 1.72); });
-    E.moco.forEach((o) => { const r = paso + .04; o.position.set(Math.cos(o.userData.a) * r, Math.sin(o.userData.a) * r, o.userData.z); o.scale.setScalar(mezcla(.55, 1, st.cierre)); });
-    E.viaje += dt * mezcla(1.7, .35, st.cierre) * (s >= 0 ? -1 : 1);
-    E.soplo.forEach((o, i) => { const f = ((E.viaje + i / 18) % 1 + 1) % 1, r = o.userData.r * paso * .85; o.position.set(Math.cos(o.userData.a) * r, Math.sin(o.userData.a) * r, 1.6 - 5.4 * f); o.visible = i < mezcla(18, 5, st.cierre); });
+    moverBronquio(E, st.cierre, s, dt);
     /* Niebla del nebulizador frente a la mascarilla */
     E.aire.forEach((o, i) => { const f = (reloj * .35 + i / 16) % 1, a = i * 2.4; o.visible = E.vaso.visible && !hecho('goteo'); if (o.visible) { o.position.copy(E.pac.localToWorld(V(Math.cos(a) * .3 * f, 2.05 + Math.sin(a) * .2 * f, .6 + .5 * f))); o.scale.setScalar(1 + 2 * f); o.material.opacity = .4 * (1 - f); } });
 

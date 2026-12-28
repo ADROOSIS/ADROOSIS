@@ -6607,6 +6607,11 @@ function gsBuildIndex() {
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'anafilaxia'); }
     });
     add({
+        g: 'gen', title: 'Simulador 3D: crisis asmática grave', sub: 'Nebulización, corticoide, magnesio, pecho silencioso, intubación y ventilador',
+        keys: 'simulador simulacion 3d asma asmatica crisis broncoespasmo ahogo sibilancias pitos torax silencioso', body: 'salbutamol ipratropio prednisolona sulfato de magnesio hipercapnia ketamina auto peep aire atrapado ventilacion mecanica practica',
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'asma'); }
+    });
+    add({
         g: 'gen', title: 'Simulador 3D: quemadura grave', sub: 'Vía aérea, porcentaje quemado, líquidos, orina, escarotomía y traslado',
         keys: 'simulador simulacion 3d quemadura quemado quemaduras fuego incendio explosion gas humo', body: 'parkland regla de los nueve lactato de ringer monoxido de carbono cianuro estridor intubar escarotomia hipotermia tetanos remision practica',
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'quemadura'); }

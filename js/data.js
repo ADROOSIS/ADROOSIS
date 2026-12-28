@@ -14,7 +14,7 @@ let moduleList = [
             { id: 'dengue', label: 'Dengue & Arbovirus', icon: 'fa-virus', kw: 'dengue zika chikungunya arbovirus fiebre amarilla aedes mosquito arbovirosis' },
             { id: 'triadas', label: 'Tríadas Clínicas', icon: 'fa-layer-group' },
             { id: 'sivigila', label: 'Salud Pública / RIAS', icon: 'fa-hospital-user' },
-            { id: 'simulador', label: 'Simulador 3D', icon: 'fa-vr-cardboard', kw: 'simulador simulacion 3d practica paro rcp infarto electrodos trombolisis anafilaxia alergia ronchas picadura abeja trauma quemadura quemado escarotomia mordedura serpiente ofidico eclampsia convulsion magnesio parto hemorragia reanimacion neonatal intubacion tubo de torax sutura' },
+            { id: 'simulador', label: 'Simulador 3D', icon: 'fa-vr-cardboard', kw: 'simulador simulacion 3d practica paro rcp infarto electrodos trombolisis anafilaxia alergia ronchas picadura abeja asma crisis asmatica ventilador trauma quemadura quemado escarotomia mordedura serpiente ofidico eclampsia convulsion magnesio parto hemorragia reanimacion neonatal intubacion tubo de torax sutura' },
             { id: 'estudio', label: 'Estudio', icon: 'fa-book-open-reader', kw: 'estudio lecciones animadas ronda respiratorio neurologia ventilador pupilas parto leopold monitoreo fetal pediatria neonatal silverman crup cirugia trauma quemaduras suturas heridas lidocaina cetoacidosis hiponatremia anemia ascitis insulina renal farmacologia vasopresores toxindromes paracetamol antibioticos warfarina interacciones semiologia yugular pulso korotkoff edema cianosis ictericia fisiologia tiroides tsh cortisol glucagon calcio pth hormonas apuntes interna repaso resumenes medicina interna galeria hojas' },
         ];
 
