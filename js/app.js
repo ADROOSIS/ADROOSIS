@@ -5139,9 +5139,9 @@ const VAD_VERIF7 = {
     'Dexametasona': {
         verificado: true, nota: '',
         fuente: { t: 'Ficha FDA · dexametasona oral (DailyMed)', url: DM('01cfaa3e-5e30-18fa-e063-6394a90a084e') },
-        alcance: 'Dosis antiinflamatoria del adulto según la ficha FDA; las dosis de crup y asma son de las guías clínicas.',
-        adult: 'Antiinflamatorio: 0.75 - 9 mg/día VO según la enfermedad (0.02 - 0.3 mg/kg/día). Crisis asmática: 40 - 60 mg/día VO/IV x 3 - 5 días. Crup: 0.15 - 0.6 mg/kg dosis única. Náuseas por quimioterapia: 10 - 20 mg IV antes',
-        ped: 'Crup: 0.15 - 0.6 mg/kg dosis única (máx 10 mg). Crisis asmática: 0.6 mg/kg (máx 16 mg) dosis única o c/24h',
+        alcance: 'Dosis antiinflamatoria del adulto según la ficha FDA; asma: GINA 2024 (tope pediátrico de TREKK); la dosis de crup es de las guías clínicas.',
+        adult: 'Antiinflamatorio: 0.75 - 9 mg/día VO según la enfermedad (0.02 - 0.3 mg/kg/día). Crisis asmática: 12 - 16 mg VO c/24h x 1 - 2 días (no más de 2 días; si no mejora, cambia a prednisolona). Crup: 0.15 - 0.6 mg/kg dosis única. Náuseas por quimioterapia: 10 - 20 mg IV antes',
+        ped: 'Crup: 0.15 - 0.6 mg/kg dosis única (máx 10 mg). Crisis asmática: 0.3 - 0.6 mg/kg VO c/24h x 1 - 2 días (máx 12 mg)',
         renal: 'Sin ajuste renal',
         warning: 'Hiperglucemia, retención de líquidos, úlcera e infecciones. Ante sospecha de linfoma puede enmascarar el diagnóstico antes de la biopsia. Suprime el eje suprarrenal con uso prolongado: retirar en forma gradual si dura > 2 semanas. No se usa de rutina en anafilaxia: el tratamiento es la adrenalina IM.'
     },
