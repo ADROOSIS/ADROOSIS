@@ -4915,9 +4915,9 @@ const VAD_VERIF4 = {
     },
     'Prednisolona / Prednisona': {
         fuente: { t: 'AFP 2024 · asma aguda, TREKK y guías MSF', url: 'https://www.aafp.org/afp/2024/0100/acute-asthma-exacerbations' },
-        alcance: 'Dosis en exacerbación asmática. Las dosis de EPOC y de otras enfermedades inflamatorias no están verificadas.',
+        alcance: 'Dosis en exacerbación asmática; topes pediátricos según GINA 2024. Las dosis de EPOC y de otras enfermedades inflamatorias no están verificadas.',
         adult: 'Exacerbación de asma: 40 - 50 mg VO c/24h x 5 días (sin descenso gradual). Prednisona y prednisolona son equivalentes en mg. Otras indicaciones: no verificadas en este lote',
-        ped: 'Asma: 1 mg/kg VO c/24h (máx 60 mg) x 3 - 5 días; alternativa: dexametasona 0.6 mg/kg (máx 12 mg)'
+        ped: 'Asma: 1 mg/kg VO c/24h x 3 - 5 días (máx 40 mg/día; 30 mg de 2 a 5 años; 20 mg en menores de 2); alternativa: dexametasona 0.6 mg/kg (máx 12 mg)'
     },
     'Sales de rehidratación oral (SRO)': {
         fuente: { t: 'Planes de rehidratación de la OMS (guías MSF e IAP)', url: 'https://medicalguidelines.msf.org/en/viewport/mme/english/appendix-14-plan-rehydration-who-32408338.html' },
@@ -7746,7 +7746,7 @@ const ASMA_IPRA = { n: 'Bromuro de ipratropio (añadir en crisis moderada-grave)
     f: (kg, pob) => pob === 'pediatrico' ? '0.25 mg nebulizado (o 4 inhalaciones de 20 mcg)' : '0.5 mg nebulizado (o 8 inhalaciones de 20 mcg)' };
 const ASMA_CORT = { n: 'Corticoide sistémico (no esperes: dalo temprano)', fijo: true, nota: 'Si no puede tragar, usa un equivalente IV (hidrocortisona o metilprednisolona) según protocolo.',
     f: (kg, pob) => pob === 'pediatrico'
-        ? (kg > 0 ? `Prednisolona o prednisona ${fmtN(Math.min(kg, 60))} mg VO (1 mg/kg, máx 60 mg) · alternativa: dexametasona ${fmtN(Math.min(0.6 * kg, 12))} mg VO` : 'Ingresa el peso: prednisolona 1 mg/kg (máx 60 mg)')
+        ? (kg > 0 ? `Prednisolona o prednisona ${fmtN(Math.min(kg, 40))} mg VO al día (1 mg/kg, máx 40 mg; 30 mg de 2 a 5 años; 20 mg en menores de 2) · alternativa: dexametasona ${fmtN(Math.min(0.6 * kg, 12))} mg VO` : 'Ingresa el peso: prednisolona 1 mg/kg al día (máx 40 mg; 30 mg de 2 a 5 años; 20 mg en menores de 2)')
         : 'Prednisona 40-50 mg VO una vez al día x 5 días' };
 const ASMA_MG = { n: 'Sulfato de magnesio IV', fijo: true, nota: 'Una sola dosis en 20 minutos.',
                   f: (kg, pob) => pob === 'pediatrico' ? (kg > 0 ? `${fmtN(Math.min(50 * kg, 2000))} mg (50 mg/kg, máx 2 g)` : 'Ingresa el peso: 50 mg/kg (máx 2 g)') : '2 g IV' };
@@ -8352,7 +8352,7 @@ const ALG_DATA = [
     id: 'asma', titulo: 'Crisis asmática', area: 'Urgencias', pob: ['adulto', 'pediatrico'], peso: true,
     fuente: { t: 'GINA 2024 · Guía de asma', url: 'https://ginasthma.org/2024-gina-report-global-strategy-for-asthma-management-and-prevention/' },
     revisado: '26 nov 2026',
-    alcance: 'Evaluación de gravedad, tratamiento inicial, criterios de hospitalización. Dosis pediátricas: TREKK 2024 y AFP 2024.',
+    alcance: 'Evaluación de gravedad, tratamiento inicial, criterios de hospitalización. Dosis pediátricas: TREKK 2024 y AFP 2024; tope de prednisolona: GINA 2024. Ketamina: SIGN 158 y La Via 2022.',
     kw: 'asma crisis broncoespasmo salbutamol corticoide oxigeno wheezing disnea',
     nodos: {
         inicio: { tipo: 'q', corto: 'Evaluar gravedad',
@@ -8378,7 +8378,7 @@ const ALG_DATA = [
                   'Observar 1 h; si mejora, dar plan de acción y alta',
                   'Educar sobre el uso correcto del inhalador'],
                    pediatrico: ['Salbutamol con inhalador y espaciador, cada 20 min x 3 dosis',
-                        'Corticoide oral si no mejora: prednisolona 1 mg/kg (máx 60 mg)',
+                        'Corticoide oral si no mejora: prednisolona 1 mg/kg (máx 40 mg al día)',
                         'Observar 1 h; si mejora, dar plan de acción y alta',
                         'Educar sobre el uso correcto del inhalador'] },
             dosis: [ASMA_SABA, ASMA_CORT] },
@@ -8392,7 +8392,7 @@ const ALG_DATA = [
                   'Si no mejora en 1-2 h: escalar a grave'],
                    pediatrico: ['Salbutamol cada 20 min x 3 dosis, según el peso',
                         'Agrega ipratropio si la respuesta es incompleta',
-                        'Corticoide temprano: prednisolona 1 mg/kg VO (máx 60 mg)',
+                        'Corticoide temprano: prednisolona 1 mg/kg VO (máx 40 mg al día)',
                         'Oxígeno para SatO₂ 94-98%',
                         'Observar 1-2 h; reevaluar',
                         'Si no mejora en 1-2 h: escalar a grave'] },
@@ -8410,7 +8410,7 @@ const ALG_DATA = [
                   'Gasometría arterial si no mejora'],
                    pediatrico: ['Oxígeno para mantener SatO₂ 94-98%',
                         'Salbutamol c/20 min (o continuo) + ipratropio, según el peso',
-                        'Corticoide sistémico de inmediato: prednisolona 1 mg/kg VO (máx 60 mg) o equivalente IV según protocolo',
+                        'Corticoide sistémico de inmediato: prednisolona 1 mg/kg VO (máx 40 mg al día) o equivalente IV según protocolo',
                         'Considera sulfato de magnesio 50 mg/kg IV en 20 min (máx 2 g)',
                         'Acceso IV, monitorización continua',
                         'Gasometría si no mejora'] },
@@ -8421,13 +8421,13 @@ const ALG_DATA = [
         vital: { tipo: 'act', corto: 'Amenaza vital',
             t: 'Amenaza vital: UCI y ventilación',
             det: { adulto: ['Ventilación mecánica si hay fatiga, confusión o silencio auscultatorio',
-                  'Ketamina para sedación (broncodilatador)',
+                  'Si hay que intubar, la ketamina sirve para dormir al paciente. No la uses como broncodilatador: no se ha demostrado que mejore la crisis',
                   'Continuar salbutamol nebulizado + ipratropio',
                   'Hidrocortisona 200 mg IV',
                   'Sulfato de magnesio 2 g IV',
                   'Considera heliox si está disponible'],
                    pediatrico: ['Ventilación mecánica si hay fatiga, confusión o silencio auscultatorio',
-                        'Ketamina para sedación (broncodilatador)',
+                        'Si hay que intubar, la ketamina sirve para dormir al paciente. No la uses como broncodilatador: no se ha demostrado que mejore la crisis',
                         'Continuar salbutamol nebulizado + ipratropio',
                         'Corticoide IV en dosis por peso, según protocolo',
                         'Sulfato de magnesio 50 mg/kg IV en 20 min (máx 2 g), si no se ha dado',
