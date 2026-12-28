@@ -25,7 +25,14 @@ empieza(dosis('paro', 'desfib', 'Desfibrilación', 10), '1.er choque 20 J (2 J/k
 
 empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 10), '500 mg');
 empieza(dosis('asma', 'grave', 'Sulfato de magnesio', 60), '2000 mg');
-// GINA 2024: tope de prednisolona 40 mg/día en niños
+// GINA 2026: el salbutamol va por edad y gravedad, igual con peso o sin él
+for (const [nodo, chico, grande] of [['leve', '4 inhalaciones', '4 inhalaciones'], ['moderada', '4-6 inhalaciones, o 2.5 mg', '4-6 inhalaciones, o 2.5 mg'], ['grave', '4-6 inhalaciones, o 2.5 mg', '6-10 inhalaciones, o 5 mg'], ['vital', '2.5 mg', '5 mg']]) {
+    const ped = dosis('asma', nodo, 'Salbutamol', NaN);
+    empieza(ped, `5 años o menos: ${chico}`);
+    assert.ok(ped.includes(`desde 6 años: ${grande}`), ped);
+    empieza(dosis('asma', nodo, 'Salbutamol', 70, 'adulto'), grande);
+}
+// GINA 2026: tope de prednisolona 40 mg/día en niños
 empieza(dosis('asma', 'grave', 'Corticoide', 20), 'Prednisolona o prednisona 20 mg');
 empieza(dosis('asma', 'grave', 'Corticoide', 55), 'Prednisolona o prednisona 40 mg');
 assert.strictEqual(dosis('asma', 'grave', 'Sulfato de magnesio', 70, 'adulto'), '2 g IV');
