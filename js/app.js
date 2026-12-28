@@ -9285,7 +9285,8 @@ ALG_DATA.push(
                   'Laquésico (verrugosa, cuaima): igual que el botrópico más signos vagales (bradicardia, hipotensión, diarrea)',
                   'Crotálico (cascabel): poco edema local, ptosis, visión borrosa, mialgias y orina oscura (rabdomiólisis)',
                   'Elapídico (coral): poco dolor local, ptosis, oftalmoplejía, disfagia y debilidad progresiva (puede llegar a parálisis respiratoria)'],
-            opts: [{ t: 'Botrópico', to: 'bothrops' }, { t: 'Laquésico', to: 'lachesis' }, { t: 'Crotálico', to: 'crotalus' }, { t: 'Elapídico (coral)', to: 'micrurus' }, { t: 'No hay signos de envenenamiento', to: 'obs' }] },
+            opts: [{ t: 'Botrópico', to: 'bothrops' }, { t: 'Laquésico', to: 'lachesis' }, { t: 'Crotálico', to: 'crotalus' }, { t: 'Elapídico (coral)', to: 'micrurus' }, { t: 'No hay signos de envenenamiento', to: 'obs' }],
+            links: [{ l: 'Fotos: ¿qué serpiente es?', fotos: 1 }] },
         obs: { tipo: 'fin', tono: 'warn', corto: 'Observación',
             t: 'Sin signos de envenenamiento: observación y reevaluación seriada',
             det: ['No descartes el envenenamiento con un solo examen: puede manifestarse horas después, sobre todo en el accidente elapídico', 'Reevalúa el sitio, los signos neurológicos y la coagulación de forma seriada; mantén la observación varias horas', 'Si aparece edema progresivo, sangrado, ptosis o debilidad, vuelve a este algoritmo'] },
@@ -9743,6 +9744,7 @@ function algRenderNode() {
     const links = (n.links || []).map(l => {
         if (l.calc) return `<button type="button" onclick="openCalc('${l.calc}')" class="hc-chip">${l.l}</button>`;
         if (l.drug) return `<button type="button" data-n="${algEsc(l.drug)}" onclick="algOpenDrug(this.dataset.n)" class="hc-chip">${l.l}</button>`;
+        if (l.fotos) return `<button type="button" onclick="simGaleria(SIM_CASOS.serpiente.fotos, true)" class="hc-chip"><i class="fa-solid fa-images mr-1"></i>${l.l}</button>`;
         if (l.action === 'nihss') return `<button type="button" onclick="openNIHSS()" class="hc-chip">${l.l}</button>`;
         return `<button type="button" onclick="switchTab('${l.tab}')" class="hc-chip">${l.l}</button>`;
     }).join('');

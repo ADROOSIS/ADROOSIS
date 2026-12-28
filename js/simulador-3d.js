@@ -135,7 +135,7 @@ function ventana() {
         else if (b.dataset.modo) empezar(b.dataset.modo);
         else if (b.id === 'sim-sigue') continuar();
         else if (b.id === 'sim-otra') portada();
-        else if (b.id === 'sim-comparar') galeria();
+        else if (b.id === 'sim-comparar') simGaleria(S.fotos);
     };
     $('sim-marcas').onclick = (ev) => { const b = ev.target.closest('[data-op]'); if (b) elegir(b.dataset.op); };
     dlg.addEventListener('keydown', (ev) => {
@@ -207,27 +207,12 @@ export async function abrir(id = 'torax') {
     if (!raf) raf = requestAnimationFrame(cuadro);
 }
 
-/* Fotos reales: las del paso tapan la escena, y la galería las muestra todas para practicar. */
-const imagen = (id, alt) => `<img src="assets/serpientes/${id}.jpg" alt="${alt}" loading="lazy">`;
-const credito = (f) => `<small>Foto: <a href="https://www.inaturalist.org/observations/${f.obs}" target="_blank" rel="noopener">${f.autor}</a>, ${f.lugar}, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY</a>, recortada</small>`;
+/* Fotos reales del paso: tapan la escena. La galería completa está en simulador-datos.js. */
 function fotos(ids) {
     $('sim-foto').hidden = !ids;
-    $('sim-foto').innerHTML = (ids || []).map((id, i) => `<figure>${imagen(id, `La serpiente que trajeron, foto ${i + 1} de ${ids.length}`)}<figcaption>${credito(S.fotos[id])}</figcaption></figure>`).join('');
+    $('sim-foto').innerHTML = (ids || []).map((id, i) => `<figure>${simFoto(id, `La serpiente que trajeron, foto ${i + 1} de ${ids.length}`)}<figcaption>${simCredito(S.fotos[id])}</figcaption></figure>`).join('');
 }
 const BOTON_FOTOS = '<button type="button" class="sim-comparar" id="sim-comparar"><i class="fa-solid fa-images"></i> Practica: ¿venenosa o no?</button>';
-function galeria() {
-    const g = document.createElement('dialog');
-    g.className = 'sim-galeria';
-    g.setAttribute('aria-labelledby', 'sim-galeria-t');
-    g.innerHTML = `<header><div><h3 id="sim-galeria-t">¿Venenosa o no?</h3><p>Mira la foto, decide y toca para comprobar.</p></div><button type="button" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></header>
-        <div>${Object.entries(S.fotos).map(([id, f], i) => `<details class="${f.veneno ? 'si' : 'no'}"><summary>${imagen(id, `Serpiente ${i + 1}`)}<span>Serpiente ${i + 1}: ver respuesta</span></summary><p><b>${f.veneno ? 'Venenosa' : 'No venenosa'}: ${f.n}</b> <i>${f.sp}</i></p><p>${f.d}</p>${credito(f)}</details>`).join('')}</div>
-        <p class="sim-aviso">Una foto no descarta el veneno. Si hay hinchazón, sangrado, párpados caídos o la sangre no coagula, trata según los signos.</p>`;
-    document.body.appendChild(g);
-    g.addEventListener('close', () => g.remove());
-    g.querySelector('header button').onclick = () => g.close();
-    g.showModal();
-}
-
 function portada() {
     cierre++;
     anims = []; ocupado = false; pendiente = null; verDentro = false;
