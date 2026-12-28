@@ -6592,6 +6592,11 @@ function gsBuildIndex() {
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'neonatal'); }
     });
     add({
+        g: 'gen', title: 'Simulador 3D: infarto sin hemodinamia', sub: 'Electrodos, cara inferior, V4R, trombólisis y traslado',
+        keys: 'simulador simulacion 3d infarto iamcest iam electrocardiograma ecg ekg electrodos derivaciones dolor toracico', body: 'ventriculo derecho v4r trombolisis fibrinolisis tenecteplasa aspirina clopidogrel enoxaparina contraindicaciones fibrilacion coronaria remision practica',
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'infarto'); }
+    });
+    add({
         g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Revisión xABCDE, torniquete, faja pélvica y FAST',
         keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'trauma'); }

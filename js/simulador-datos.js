@@ -1325,7 +1325,228 @@ const SIM_SUTURA = {
     alFallar(e) { e.dolor = Math.min(10, e.dolor + (simHecho(e, 'infiltrar') ? 1 : 2)); }
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA };
+const SIM_INFARTO = {
+    id: 'infarto',
+    titulo: 'Infarto sin hemodinamia',
+    caso: 'Hombre de 61 años y 72 kg, con hipertensión controlada. Hace 2 horas empezó un dolor opresivo en el centro del pecho, con sudor y náuseas. Estás en un hospital rural. El centro con cateterismo queda a 3 horas por carretera. Ya tiene monitor y un acceso venoso, y el desfibrilador está al lado.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'La arteria se abrió y va en camino al cateterismo',
+    fracaso: 'El paciente entró en paro',
+    despuesT: 'En el traslado y las horas que siguen',
+    paro: 'El músculo pasó demasiado tiempo sin sangre. Toma el electrocardiograma de una vez, decide la trombólisis pronto y descarga enseguida si fibrila.',
+    fuentes: [
+        ['ESC 2023: síndromes coronarios agudos', 'https://doi.org/10.1093/eurheartj/ehad191'],
+        ['Manual MSD: infarto agudo de miocardio', 'https://www.msdmanuals.com/professional/cardiovascular-disorders/coronary-artery-disease/acute-myocardial-infarction-mi'],
+        ['Manual MSD: reperfusión y contraindicaciones', 'https://www.msdmanuals.com/professional/cardiovascular-disorders/coronary-artery-disease/revascularization-for-acute-coronary-syndromes'],
+        ['Manual MSD: complicaciones del infarto', 'https://www.msdmanuals.com/professional/cardiovascular-disorders/coronary-artery-disease/complications-of-acute-coronary-syndromes'],
+        ['Ficha técnica de la tenecteplasa', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=739a3c53-caf6-40d6-a6af-84ce733a948b'],
+        ['Ficha técnica de la enoxaparina', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de6fb917-a94a-41ea-9d7d-937d4080ffcd'],
+        ['Posición de los electrodos (2008)', 'https://doi.org/10.1111/j.1742-1241.2007.01390..x'],
+        ['V1 y V2 mal puestos (2012)', 'https://doi.org/10.1016/j.jemermed.2012.01.022']
+    ],
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'electro', t: 'Electro', i: 'fa-file-waveform', no: 'Ahora no hace falta otro trazado. Piensa en el paso que sigue.' },
+        { id: 'aspirina', t: 'Aspirina', i: 'fa-tablets', no: 'La aspirina va apenas reconoces el infarto, y solo una vez en dosis de carga.' },
+        { id: 'suero', t: 'Suero', i: 'fa-droplet', no: 'El suero es para la presión baja por el ventrículo derecho. Ahora sigue otra cosa.' },
+        { id: 'tnk', t: 'Trombolítico', i: 'fa-syringe', no: 'El trombolítico se pasa una sola vez, después de descartar contraindicaciones.' },
+        { id: 'anti', t: 'Refuerzo', i: 'fa-prescription-bottle-medical', no: 'El clopidogrel y la enoxaparina acompañan al trombolítico. Ahora sigue otra cosa.' },
+        { id: 'choque', t: 'Descarga', i: 'fa-bolt', no: 'Este ritmo no necesita una descarga.' }
+    ],
+    pasos: [
+        {
+            id: 'primero', t: 'Los primeros 10 minutos', vista: 'general', pide: '¿Qué haces primero?',
+            guia: 'Está pálido y suda. Habla con frases completas.',
+            ops: [
+                ['ecg', 'Electrocardiograma de 12 derivaciones ya', 1, 'Debe estar tomado e interpretado en los primeros 10 minutos. De él depende todo lo demás.'],
+                ['troponina', 'Pedir troponina y esperar el resultado', 0, 'Puede salir normal al comienzo. Si el ST está elevado, el tratamiento no espera a la troponina.'],
+                ['nitro', 'Nitroglicerina para quitarle el dolor', 0, 'Todavía no sabes si le hace daño. Primero mira el electrocardiograma.']
+            ]
+        },
+        {
+            id: 'electrodos', t: 'Poner los electrodos', vista: 'pecho', tool: 'electro', dentro: 1, pide: '¿Dónde va V1?',
+            guia: 'Cuenta los espacios desde el ángulo del esternón, que queda a la altura de la 2.ª costilla. Las costillas se ven a través de la piel.',
+            ops: [
+                ['cuarto', '4.º espacio, borde derecho del esternón', 1, 'V2 va enfrente, al lado izquierdo. V4 va en el 5.º espacio, línea medioclavicular; V3 entre V2 y V4; V5 y V6 a la altura de V4.'],
+                ['segundo', '2.º espacio, borde derecho del esternón', 0, 'Es el error más común. Muy arriba, V1 y V2 pueden mostrar ondas QS o T invertidas que no son reales.'],
+                ['medio', '4.º espacio, línea medioclavicular derecha', 0, 'V1 va pegado al esternón. Moverlo cambia el trazado y te puede engañar.']
+            ]
+        },
+        {
+            id: 'leer', t: 'Leer el trazado', vista: 'papel', pide: '¿Qué muestra?',
+            guia: 'Busca dónde sube el ST y dónde baja. Cada cuadro pequeño es 1 mm. Hay elevación si sube 1 mm o más en dos derivaciones vecinas; en V2 y V3 se exige más.',
+            ops: [
+                ['inferior', 'Infarto de la cara inferior', 1, 'El ST sube en II, III y aVF, y baja en I y aVL como espejo. Además, sube más en III que en II.'],
+                ['anterior', 'Infarto de la cara anterior', 0, 'La cara anterior se ve en V1 a V4. Aquí el ST sube en II, III y aVF.'],
+                ['normal', 'Sin elevación del ST', 0, 'Mira III y aVF: el ST sale varios milímetros por encima de la línea de base.']
+            ]
+        },
+        {
+            id: 'derecho', t: 'Falta una derivación', vista: 'derecha', tool: 'electro', dentro: 1, pide: 'Es un infarto inferior. ¿Dónde pones un electrodo más?',
+            guia: 'En todo infarto inferior hay que saber si también sufre el ventrículo derecho.',
+            ops: [
+                ['v4r', '5.º espacio, línea medioclavicular derecha', 1, 'Es V4R: el mismo lugar de V4, pero al lado derecho. Es la que mejor muestra el ventrículo derecho.'],
+                ['arriba', '2.º espacio derecho, línea medioclavicular', 0, 'Ahí no queda sobre el ventrículo derecho. Usa el mismo nivel de V4.'],
+                ['axila', '5.º espacio derecho, línea axilar media', 0, 'Quedaría como V6R. La más sensible es V4R, en la línea medioclavicular.']
+            ]
+        },
+        {
+            id: 'evitar', t: 'Leer V4R', vista: 'papelv4r', pide: 'V4R está abajo a la izquierda. ¿Qué haces con lo que muestra?',
+            guia: 'La presión está baja, tiene dolor y satura 95 % sin oxígeno. Mira el ST en V4R.',
+            ops: [
+                ['nada', 'No darle nitroglicerina', 1, 'El ST sube en V4R: sufre el ventrículo derecho, que depende de la sangre que le llega. Los nitratos y los diuréticos le quitan esa sangre. Tampoco necesita oxígeno: se pone si satura menos de 90 %.'],
+                ['nitro', 'Nitroglicerina 0,4 mg sublingual', 0, 'La presión se le cae. Con infarto del ventrículo derecho o presión baja, los nitratos están contraindicados.'],
+                ['furo', 'Furosemida intravenosa', 0, 'Le quita volumen a un ventrículo derecho que lo necesita. La presión baja más.'],
+                ['oxigeno', 'Oxígeno a flujo alto', 0, 'Satura 95 %. El oxígeno no le ayuda si satura 90 % o más.']
+            ]
+        },
+        {
+            id: 'arteria', t: 'La arteria tapada', vista: 'corazon', pide: '¿Cuál arteria está tapada?',
+            guia: 'Este es su corazón, visto de frente y desde abajo. Une lo que viste: cara inferior y ventrículo derecho.',
+            ops: [
+                ['derecha', 'Coronaria derecha, cerca de su origen', 1, 'Riega el ventrículo derecho y casi siempre la cara inferior. El trombo cierra el paso y el músculo se oscurece.'],
+                ['descendente', 'Descendente anterior', 0, 'Riega la cara anterior. El trazado mostraría elevación en V1 a V4.'],
+                ['circunfleja', 'Circunfleja', 0, 'Riega la cara lateral y a veces la inferior, pero no el ventrículo derecho.']
+            ]
+        },
+        {
+            id: 'aspirina', t: 'El primer medicamento', vista: 'cabeza', tool: 'aspirina', puntos: 0, pide: '¿Cómo le das la aspirina?',
+            guia: 'No es alérgico y no sangra.',
+            ops: [
+                ['masticada', '300 mg, masticada', 1, 'La carga es de 150 a 300 mg. Masticarla hace que actúe más rápido. Después sigue con 75 a 100 mg al día.'],
+                ['cubierta', '100 mg con cubierta entérica', 0, 'Es poca dosis y la cubierta retrasa el efecto.'],
+                ['despues', 'Esperar a que salga la troponina', 0, 'La aspirina va apenas reconoces el infarto.']
+            ]
+        },
+        {
+            id: 'suero', t: 'Subir la presión', vista: 'vena', tool: 'suero', puntos: 0, pide: '¿Cómo tratas la presión baja?',
+            guia: 'Los pulmones suenan limpios. El ventrículo derecho bombea poco.',
+            ops: [
+                ['salina', 'Solución salina en bolos, revisando los pulmones', 1, 'Con más volumen, el ventrículo derecho llena mejor al izquierdo. Suelen bastar 1 a 2 L en total. Pasarse también hace daño.'],
+                ['dobuta', 'Dobutamina de entrada', 0, 'Puede ayudar si el volumen no alcanza. Primero prueba con solución salina.'],
+                ['restringe', 'No pasarle líquidos porque es un infarto', 0, 'Eso vale si hay congestión pulmonar. Aquí los pulmones están limpios y el problema es el ventrículo derecho.']
+            ]
+        },
+        {
+            id: 'decidir', t: 'Abrir la arteria', vista: 'general', pide: '¿Cómo la abres?',
+            guia: 'Lleva algo más de 2 horas de dolor. El cateterismo está a 3 horas.',
+            ops: [
+                ['lisis', 'Trombólisis aquí y pedir ya el traslado', 1, 'El cateterismo tardaría más de 120 minutos y lleva menos de 12 horas de dolor: la trombólisis va aquí. El bolo debe entrar en los 10 minutos que siguen al diagnóstico.'],
+                ['viaje', 'Remitirlo ahora para cateterismo, sin trombólisis', 0, 'Serían 3 horas más con la arteria tapada. Eso se elige si llega en menos de 120 minutos o si no puede recibir trombólisis.'],
+                ['tropo', 'Esperar la troponina para confirmar', 0, 'El trazado y el dolor ya hacen el diagnóstico. Cada minuto se pierde músculo.']
+            ]
+        },
+        {
+            id: 'contra', t: 'Antes de pasarla', vista: 'cabeza', pide: '¿Cuál de estos datos la prohibiría?',
+            guia: 'Pregunta por sangrados, golpes, cirugías, tumores y ataques cerebrales. Mira también si el dolor va a la espalda o si la presión cambia entre los brazos.',
+            ops: [
+                ['cerebro', 'Una hemorragia cerebral hace 5 años', 1, 'La prohíbe sin importar cuándo fue. También: ACV isquémico en los últimos 3 meses, golpe en la cabeza en 3 meses, cirugía de cerebro o columna en 2 meses, tumor o malformación cerebral, sangrado activo, sospecha de disección aórtica y presión sobre 180/110 que no baja. Este paciente lo niega todo.'],
+                ['hta', 'La hipertensión que ya tiene controlada', 0, 'Controlada no la prohíbe. Preocupa si pasa de 180/110.'],
+                ['edad', 'Tener 61 años', 0, 'La edad no la prohíbe. Después de los 75 se baja la dosis.']
+            ]
+        },
+        {
+            id: 'tnk', t: 'Pasar la tenecteplasa', vista: 'arteria', tool: 'tnk', puntos: 0, pide: 'Pesa 72 kg. ¿Cuánto le pasas?',
+            guia: 'Va por peso: menos de 60 kg, 30 mg; de 60 a 69, 35 mg; de 70 a 79, 40 mg; de 80 a 89, 45 mg; 90 o más, 50 mg.',
+            ops: [
+                ['cuarenta', '40 mg en un solo bolo', 1, 'Son 8 mL en 5 segundos. Lava antes y después la línea con solución salina: no se mezcla con dextrosa. El trombo empieza a deshacerse.'],
+                ['cincuenta', '50 mg en un solo bolo', 0, 'Esa dosis es para 90 kg o más. Pasarse aumenta el riesgo de sangrado cerebral.'],
+                ['veinte', '20 mg, la mitad', 0, 'La media dosis se considera en mayores de 75 años. Él tiene 61.']
+            ]
+        },
+        {
+            id: 'anti', t: 'Que no se vuelva a tapar', vista: 'vena', tool: 'anti', puntos: 0, pide: '¿Con qué la acompañas?',
+            guia: 'Tiene 61 años y los riñones funcionan bien.',
+            ops: [
+                ['completo', 'Clopidogrel 300 mg y enoxaparina 30 mg IV, más 72 mg subcutáneos', 1, 'Es la dosis de menores de 75 años. La enoxaparina sigue con 1 mg/kg cada 12 horas. Si el riñón filtra menos de 30 mL/min, va una vez al día.'],
+                ['mayor', 'Clopidogrel 75 mg y enoxaparina 54 mg subcutáneos, sin bolo', 0, 'Es el esquema para 75 años o más. A él le quedaría corto.'],
+                ['solo', 'Nada más: ya tiene aspirina', 0, 'Sin clopidogrel ni anticoagulante, la arteria se puede volver a tapar.']
+            ]
+        },
+        {
+            id: 'choque', t: 'Deja de responder', vista: 'pecho', tool: 'choque', puntos: 0, pide: 'No tiene pulso. ¿Qué haces?',
+            guia: 'A los 20 minutos deja de hablar y no responde. Mira el monitor.',
+            ops: [
+                ['ya', 'Descarga inmediata, sin sincronizar', 1, 'Es una fibrilación ventricular, frecuente en las primeras 6 horas del infarto. La descarga inmediata le devuelve el pulso. Si no vuelve, comprime y sigue el algoritmo de paro.'],
+                ['sincro', 'Descarga sincronizada', 0, 'En la fibrilación no hay un complejo con qué sincronizar: el equipo no descarga.'],
+                ['amio', 'Amiodarona antes de descargar', 0, 'La amiodarona va si sigue fibrilando después de varias descargas. Primero, descarga.']
+            ]
+        },
+        {
+            id: 'riva', t: 'Un ritmo extraño', vista: 'general', pide: '¿Cómo lo tratas?',
+            guia: 'A los 50 minutos aparece un ritmo ancho y regular, a 80 por minuto. Está despierto, tiene buena presión y dice que le duele menos.',
+            ops: [
+                ['observa', 'Observarlo con el monitor puesto', 1, 'Es un ritmo idioventricular acelerado. Suele aparecer cuando la arteria se abre, y pasa solo. Si está estable, no se trata.'],
+                ['descarga', 'Otra descarga', 0, 'Tiene pulso y está bien. Mira al paciente, no solo el monitor.'],
+                ['antiarritmico', 'Amiodarona para quitárselo', 0, 'No hace falta: no lo afecta. Los antiarrítmicos no se usan en arritmias que el paciente tolera.']
+            ]
+        },
+        {
+            id: 'control', t: '¿Se abrió la arteria?', vista: 'papel', tool: 'electro', puntos: 0, pide: '¿Qué concluyes?',
+            guia: 'Han pasado 60 minutos desde el bolo. Repite el trazado y compáralo con el primero.',
+            ops: [
+                ['abrio', 'Se abrió: el ST bajó más de la mitad y cedió el dolor', 1, 'Eso buscas entre los 60 y 90 minutos: que el ST baje 50 % o más, sin dolor y con buena presión.'],
+                ['rescate', 'Falló: necesita cateterismo de rescate', 0, 'Sería así si el ST bajara menos de la mitad, si siguiera el dolor o si estuviera inestable. Compara III y aVF.'],
+                ['repetir', 'Falta otra dosis de tenecteplasa', 0, 'No se repite. Si falla, lo que sigue es el cateterismo de rescate.']
+            ]
+        },
+        {
+            id: 'traslado', t: 'Lo que sigue', vista: 'general', pide: 'Ya no tiene dolor. ¿A dónde va?',
+            guia: 'La ambulancia que pediste ya llegó, con monitor, desfibrilador y personal entrenado.',
+            ops: [
+                ['sale', 'Sale ya, para cateterismo entre 2 y 24 horas después', 1, 'La trombólisis no reemplaza el cateterismo. Se traslada enseguida, aunque ya esté bien.'],
+                ['queda', 'Se queda aquí, porque la arteria se abrió', 0, 'La placa sigue ahí y se puede volver a tapar. Necesita el cateterismo en las primeras 24 horas.'],
+                ['duele', 'Se remite solo si le vuelve el dolor', 0, 'Quedaría a 3 horas de la solución si se tapa de nuevo. Se traslada desde ahora.']
+            ]
+        }
+    ],
+    despues: [
+        'Viaja con monitor, desfibrilador y los parches listos.',
+        'Lleva los dos trazados y las horas del inicio del dolor, de la aspirina y del bolo.',
+        'Dolor de cabeza fuerte, vómito o confusión: piensa en sangrado cerebral y suspende la enoxaparina.',
+        'Si el dolor o el ST vuelven a subir, avisa: puede necesitar cateterismo de rescate.',
+        'Sigue sin nitratos ni diuréticos mientras el ventrículo derecho sufra.'
+    ],
+
+    /* Paciente: músculo es la parte del territorio que sigue viva, de 0 a 1; trombo, cuánto tapa la arteria. */
+    inicio: () => ({ musculo: 1, trombo: 1, st: 1, dolor: 8, pas: 94, fc: 56 }),
+    vitales(e) {
+        const fv = SIM_INFARTO.fibrila(e), ancho = simHecho(e, 'choque') && !simHecho(e, 'riva') && !e.leyendo && !fv;
+        const pas = Math.round(e.pas);
+        return {
+            ritmo: fv ? 'fv' : ancho ? 'aesp' : e.st > .5 ? 'st' : 'normal', fc: fv ? null : ancho ? 80 : Math.round(e.fc),
+            pas: fv ? null : pas, pad: fv ? null : Math.round(pas * .64), spo2: fv ? null : 95, fr: fv ? 0 : 19,
+            extra: ['Dolor', fv ? '–' : `${Math.round(e.dolor)}/10`, e.dolor >= 4]
+        };
+    },
+    tiempo(e, dt, va) {
+        const listo = (id) => simHecho(e, id), abre = listo('choque');
+        va('pas', abre ? 116 : listo('suero') ? 108 : 94, .4);
+        va('fc', abre ? 74 : listo('suero') ? 66 : 56, .5);
+        va('trombo', listo('riva') ? .12 : listo('choque') ? .3 : listo('tnk') ? .6 : 1, 5);
+        va('st', listo('riva') ? .2 : listo('tnk') ? .8 : 1, 5);
+        va('dolor', listo('control') ? 0 : listo('riva') ? 1 : abre ? 4 : listo('tnk') ? 6 : 8, 1);
+        if (abre || e.fin) return;
+        SIM_INFARTO.pierde(e, dt / (SIM_INFARTO.fibrila(e) ? 90 : 900) * (e.leyendo ? 0 : 1));
+    },
+    /* No empieza mientras lee o mientras pasan los medicamentos, y dura hasta que sale la descarga. quieto lo pone la escena. */
+    fibrila: (e) => simHecho(e, 'choque') ? !simHecho(e, 'riva') && !!e.quieto : simHecho(e, 'anti') && !e.leyendo && !e.quieto,
+    pierde(e, cuanto) {
+        e.musculo = Math.max(e.modo === 'guiado' ? .4 : 0, e.musculo - cuanto);
+        if (e.musculo <= 0) e.fin = 'paro';
+    },
+    alFallar(e) {
+        if (SIM_INFARTO.pasos[e.paso].id === 'evitar') e.pas = Math.max(62, e.pas - 24);
+        SIM_INFARTO.pierde(e, .07);
+    },
+    alUsar(e) {
+        if (simVitales(e).ritmo === 'fv') return 'No responde y no tiene pulso.';
+        if (simHecho(e, 'suero')) return 'Pulmones limpios. La piel está más tibia y el pulso se siente mejor.';
+        return 'Está pálido y sudoroso. Los pulmones suenan limpios y el pulso es igual en los dos brazos.';
+    }
+};
+
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO };
 
 /* ---------- Motor común ---------- */
 
@@ -1394,4 +1615,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

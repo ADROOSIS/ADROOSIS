@@ -69,6 +69,19 @@ export const entraSale = async (g, s, fondo, espera = .5) => {
     await anima(.6, (u) => apuntar(g, s, mezcla(fondo, 1.1, suave(u))));
     g.visible = false;
 };
+/* Todos se alejan, descarga y salto del cuerpo */
+export async function descarga() {
+    st.quieto = 1;
+    await anima(1.2, (u) => { E.luz.material.emissiveIntensity = .3 + 2 * Math.abs(Math.sin(u * 12)); });
+    await anima(.7, (u) => {
+        const g = Math.max(0, 1 - u * 2.2);
+        E.gel.emissiveIntensity = 3 * g;
+        E.pac.position.y = .11 * Math.sin(Math.min(1, u * 2) * Math.PI);
+    });
+    E.luz.material.emissiveIntensity = .3;
+    await anima(.5, () => {});
+    st.quieto = 0;
+}
 export const soltar = () => [...Object.values(E.inst), ...E.aire].forEach((g) => { g.visible = false; });
 export function soplo(s, seg = 2.2) {
     const o = enMundo(s), n = haciaFuera(s);
