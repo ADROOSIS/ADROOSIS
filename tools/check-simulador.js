@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, SIM_QUEMADURA: Q, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, SIM_QUEMADURA: Q, SIM_ANAFILAXIA: X, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -248,6 +248,24 @@ assert(simVitales(qc).extra[1] === '97%' && !simVitales(qc).extra[2]);
 const qg = simNuevo('guiado', Q);
 correr(qg, 1200);
 assert.strictEqual(qg.fin, null);
+
+/* Anafilaxia: adrenalina en el músculo, infusión por peso, exceso de adrenalina y bronquio que se abre */
+const opX = (id) => X.pasos.find((p) => p.id === id).ops.find((o) => o[2])[1], hastaX = (id, modo = 'examen') => recorrer(X, modo, 3, X.pasos.findIndex((p) => p.id === id));
+const kgX = Number(X.caso.match(/(\d+) kg/)[1]);
+assert(Math.min(.5, kgX * .01) === .5 && /0,5 mg en el músculo/.test(opX('adrenalina')) && /0,5 mg en el músculo/.test(opX('segunda')));
+assert(opX('goteo').includes(`a ${kgX * .5} mL por hora`), '0,5 mL por kilo por hora');
+const x0 = simNuevo('examen', X);
+correr(x0, 200);
+assert.strictEqual(x0.fin, 'paro', 'sin adrenalina no sobrevive');
+const xe = hastaX('exceso');
+correr(xe, 12);
+assert(simVitales(xe).pas > 170 && simVitales(xe).fc > 140 && xe.cierre < .2, 'exceso de adrenalina');
+const xf = hastaX('remitir');
+correr(xf, 25);
+assert(simVitales(xf).pas === 122 && simVitales(xf).spo2 === 97 && simVitales(xf).fc < 100);
+const xg = simNuevo('guiado', X);
+correr(xg, 1200);
+assert.strictEqual(xg.fin, null);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
