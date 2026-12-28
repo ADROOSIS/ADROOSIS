@@ -1725,7 +1725,7 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
             </p>
 
             <p class="text-[10px] text-slate-500">
-                CAAT es el nombre actual del CAT. Ambos instrumentos son equivalentes y sus puntuaciones son intercambiables. Un resultado ≥10 indica mayor carga de síntomas según GOLD 2026.
+                CAAT es el nombre actual del CAT. Ambos instrumentos son equivalentes y sus puntuaciones son intercambiables. Un resultado ≥10 indica mayor carga de síntomas según GOLD 2027.
             </p>
         </div>
     `
@@ -1765,7 +1765,7 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
 {
     id: 'epoc-gold',
     cat: 'urgencias',
-    title: 'Clasificación GOLD 2026 — Espirometría y grupos ABE',
+    title: 'Clasificación GOLD 2027 — Espirometría y grupos ABE',
     desc: 'Clasifica la obstrucción espirométrica y el grupo clínico A, B o E en pacientes con EPOC confirmada.',
     body: `
         <div class="space-y-2 text-xs">
@@ -1882,7 +1882,7 @@ desc: 'Cálculo de presión arterial media y orientación de metas iniciales en 
                             <label class="flex items-center gap-2"><input type="checkbox" id="epoc-anth-vent"> <span>Requiere ventilación mecánica invasiva o no invasiva</span></label>
                             <button type="button" onclick="calcEpocAnthonisen()" class="w-full py-2 bg-teal-600 text-white font-bold rounded-xl">Clasificar exacerbación</button>
                             <div id="epoc-anth-res" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 "></div>
-                            <p class="text-[10px] text-slate-500">Anthonisen describe síntomas cardinales. La decisión de antibiótico requiere integrar gravedad, purulencia, ventilación, diagnósticos diferenciales y guía local.</p>
+                            <p class="text-[10px] text-slate-500">Anthonisen describe síntomas cardinales. GOLD 2027 también indica antibiótico si hay purulencia con fiebre, o si un cultivo de esputo fue positivo en una exacerbación previa. La decisión de antibiótico requiere integrar gravedad, purulencia, ventilación, diagnósticos diferenciales y guía local.</p>
                         </div>`
                 },
 // === CALCULADORAS: LOTE 1 (urgencias/crítico) ===
@@ -4424,7 +4424,7 @@ function calcTabaquismo() {
     res.classList.remove('hidden');
 }
         /* ================================================================
-           CALCULADORAS EPOC — GOLD 2026 / BODE / DOSE / ANTHONISEN
+           CALCULADORAS EPOC — GOLD 2027 / BODE / DOSE / ANTHONISEN
            ================================================================ */
         function epocNum(id) {
             const el = document.getElementById(id);
@@ -4454,8 +4454,8 @@ function calcEpocCAT() {
         : 'Menor carga de síntomas (CAAT < 10)';
 
     const interpretacion = mayorCarga
-        ? 'Este resultado corresponde al umbral de mayor carga sintomática utilizado en GOLD 2026.'
-        : 'Este resultado corresponde al rango de menor carga sintomática utilizado en GOLD 2026.';
+        ? 'Este resultado corresponde al umbral de mayor carga sintomática utilizado en GOLD 2027.'
+        : 'Este resultado corresponde al rango de menor carga sintomática utilizado en GOLD 2027.';
 
     r.innerHTML = `
         <strong class="text-teal-600">
@@ -4903,20 +4903,20 @@ const VAD_VERIF4 = {
     },
     'Salbutamol (Albuterol)': {
         fuente: { t: 'GINA 2026 · Informe de estrategia', url: 'https://ginasthma.org/2026-gina-strategy-report/' },
-        alcance: 'Dosis en crisis asmática (adulto y pediátrica); rescate: AFP 2024. La de hiperpotasemia es la de la guía UKKA 2026 (adulto) y la de RCH Melbourne 2024 (niños).',
-        adult: 'Crisis asmática (100 mcg por inhalación, con espaciador). Leve: 4 inhalaciones; se puede repetir una vez a los 30 - 60 min. Moderada: 4 - 6 inhalaciones o 2.5 mg nebulizado. Grave: 6 - 10 inhalaciones o 5 mg nebulizado. Moderada y grave: hasta 3 veces c/20 - 30 min, luego según la respuesta. Rescate: 1 - 2 inhalaciones PRN. Hiperpotasemia: 10 - 20 mg nebulizado junto con insulina y dextrosa (10 mg si hay cardiopatía isquémica)',
+        alcance: 'Dosis en crisis asmática (adulto y pediátrica); rescate: AFP 2024. EPOC: GOLD 2027 (la dosis nebulizada es de la guía de sanidad militar del Reino Unido). La de hiperpotasemia es la de la guía UKKA 2026 (adulto) y la de RCH Melbourne 2024 (niños).',
+        adult: 'Crisis asmática (100 mcg por inhalación, con espaciador). Leve: 4 inhalaciones; se puede repetir una vez a los 30 - 60 min. Moderada: 4 - 6 inhalaciones o 2.5 mg nebulizado. Grave: 6 - 10 inhalaciones o 5 mg nebulizado. Moderada y grave: hasta 3 veces c/20 - 30 min, luego según la respuesta. Exacerbación de EPOC: 1 - 2 inhalaciones o 2.5 mg nebulizado con aire, cada hora por 2 - 3 dosis y luego c/2 - 4 h. Rescate: 1 - 2 inhalaciones PRN. Hiperpotasemia: 10 - 20 mg nebulizado junto con insulina y dextrosa (10 mg si hay cardiopatía isquémica)',
         ped: 'Crisis asmática, 5 años o menos: 4 inhalaciones (leve) o 4 - 6 (moderada o grave) con espaciador, o 2.5 mg nebulizado. Desde 6 años: igual que el adulto. Moderada y grave: hasta 3 veces c/20 - 30 min, luego según la respuesta. Hiperpotasemia: 2.5 mg nebulizado hasta 25 kg; 5 mg si pesa más'
     },
     'Bromuro de ipratropio': {
         fuente: { t: 'GINA 2026 · Informe de estrategia', url: 'https://ginasthma.org/2026-gina-strategy-report/' },
-        alcance: 'Dosis en crisis asmática moderada a grave. En adultos las guías difieren: la británica (SIGN 158) usa 0.5 mg.',
-        adult: 'Crisis moderada a grave: 0.25 mg nebulizado (o 4 inhalaciones de 20 mcg) junto con salbutamol, hasta 3 veces c/20 - 30 min. La guía británica usa 0.5 mg nebulizado. No aporta después de las primeras 1 - 2 horas',
+        alcance: 'Dosis en crisis asmática moderada a grave. En adultos las guías difieren: la británica (SIGN 158) usa 0.5 mg. EPOC: guía de sanidad militar del Reino Unido.',
+        adult: 'Crisis moderada a grave: 0.25 mg nebulizado (o 4 inhalaciones de 20 mcg) junto con salbutamol, hasta 3 veces c/20 - 30 min. La guía británica usa 0.5 mg nebulizado. No aporta después de las primeras 1 - 2 horas. Exacerbación de EPOC: 0.5 mg nebulizado con aire c/6h',
         ped: 'Crisis moderada a grave: 0.25 mg nebulizado (o 4 inhalaciones de 20 mcg) junto con salbutamol, hasta 3 veces c/20 - 30 min'
     },
     'Prednisolona / Prednisona': {
         fuente: { t: 'GINA 2026 · Informe de estrategia', url: 'https://ginasthma.org/2026-gina-strategy-report/' },
-        alcance: 'Dosis en exacerbación asmática. Las dosis de EPOC y de otras enfermedades inflamatorias no están verificadas.',
-        adult: 'Exacerbación de asma: 40 - 50 mg VO c/24h x 5 - 7 días (sin descenso gradual). Prednisona y prednisolona son equivalentes en mg. Otras indicaciones: no verificadas en este lote',
+        alcance: 'Dosis en exacerbación asmática; EPOC: GOLD 2027. Las de otras enfermedades inflamatorias no están verificadas.',
+        adult: 'Exacerbación de asma: 40 - 50 mg VO c/24h x 5 - 7 días (sin descenso gradual). Exacerbación de EPOC: 40 mg VO c/24h x 5 días. Prednisona y prednisolona son equivalentes en mg. Otras indicaciones: no verificadas en este lote',
         ped: 'Asma: 1 mg/kg VO c/24h x 3 - 5 días (máx 40 mg/día; 30 mg de 2 a 5 años; 20 mg en menores de 2); alternativa: dexametasona 0.6 mg/kg (máx 12 mg)'
     },
     'Sales de rehidratación oral (SRO)': {
@@ -7748,6 +7748,11 @@ const ASMA_SABA_VITAL = { n: 'Salbutamol (SABA) nebulizado', fijo: true, nota: '
     f: (kg, pob) => pob === 'pediatrico' ? '5 años o menos: 2.5 mg · desde 6 años: 5 mg' : '5 mg' };
 const ASMA_IPRA = { n: 'Bromuro de ipratropio (crisis moderada, grave o amenaza vital)', fijo: true, nota: 'Junto con cada dosis de salbutamol, hasta 3 veces. No aporta después de las primeras 1-2 horas.',
     f: (kg, pob) => pob === 'pediatrico' ? '4 inhalaciones de 20 mcg, o 0.25 mg nebulizado' : '4 inhalaciones de 20 mcg, o 0.25 mg nebulizado (la guía británica usa 0.5 mg)' };
+// GOLD 2027: evitar dosis altas de salbutamol y nebulizar con aire, no con oxígeno
+const EPOC_SABA = { n: 'Salbutamol (SABA)', fijo: true, nota: 'Cada hora por 2-3 dosis y luego cada 2-4 h, según respuesta. Nebuliza con aire y deja el oxígeno por cánula; si solo hay oxígeno, máximo 6 min.',
+    f: () => '1-2 inhalaciones de 100 mcg con espaciador, o 2.5 mg nebulizado' };
+const EPOC_IPRA = { n: 'Bromuro de ipratropio', fijo: true, nota: 'Junto con el salbutamol; luego cada 6 h.', f: () => '0.5 mg nebulizado' };
+const EPOC_CORT = { n: 'Corticoide sistémico', fijo: true, nota: 'Vía oral y venosa sirven igual. Si no tolera la vía oral: hidrocortisona 100 mg IV cada 6 h.', f: () => 'Prednisona o prednisolona 40 mg VO al día x 5 días' };
 const ASMA_CORT = { n: 'Corticoide sistémico (no esperes: dalo temprano)', fijo: true, nota: 'Si no puede tragar, usa un equivalente IV (hidrocortisona o metilprednisolona) según protocolo.',
     f: (kg, pob) => pob === 'pediatrico'
         ? (kg > 0 ? `Prednisolona o prednisona ${fmtN(Math.min(kg, 40))} mg VO al día (1 mg/kg, máx 40 mg; 30 mg de 2 a 5 años; 20 mg en menores de 2) · alternativa: dexametasona ${fmtN(Math.min(0.6 * kg, 12))} mg VO` : 'Ingresa el peso: prednisolona 1 mg/kg al día (máx 40 mg; 30 mg de 2 a 5 años; 20 mg en menores de 2)')
@@ -8832,71 +8837,97 @@ const ALG_DATA = [
 },
 {
     id: 'epoc', titulo: 'EPOC exacerbado', area: 'Urgencias', pob: ['adulto'], peso: false,
-    fuente: { t: 'GOLD 2024 · Guía de EPOC', url: 'https://goldcopd.org/2024-gold-report/' },
-    revisado: '26 nov 2026',
-    alcance: 'Evaluación de gravedad, tratamiento inicial y criterios de hospitalización.',
-    kw: 'epoc exacerbacion broncoespasmo salbutamol ipratropio corticoide oxigeno',
+    fuente: { t: 'GOLD 2027 · Informe de estrategia', url: 'https://goldcopd.org/2027-gold-report-and-pocket-guide/' },
+    revisado: '28 dic 2026',
+    alcance: 'Gravedad, tratamiento, soporte ventilatorio, hospitalización y alta, según GOLD 2027. Meta y dispositivos de oxígeno: guía británica BTS 2017. Dosis nebulizadas e hidrocortisona: guía clínica de sanidad militar del Reino Unido, porque GOLD no las precisa. Los límites de saturación son a nivel del mar: en ciudades altas la normal es más baja; compara con la habitual del paciente.',
+    kw: 'epoc exacerbacion broncoespasmo salbutamol ipratropio corticoide oxigeno vni antibiotico hipercapnia',
     nodos: {
         inicio: { tipo: 'q', corto: 'Evaluar gravedad',
             t: '¿Cuál es la gravedad de la exacerbación?',
-            det: ['Leve: disnea solo con esfuerzo, puede hablar, FR < 20, SatO₂ > 92%',
-                  'Moderada: disnea en reposo, habla en frases, FR 20-30, SatO₂ 88-92%',
-                  'Grave: disnea en reposo, habla en palabras, FR > 30, SatO₂ < 88%, uso de accesorios, alteración del sensorio',
-                  'Amenaza vital: confusión, cianosis, bradicardia, silencio auscultatorio'],
+            det: ['Cuenta cuántos cumple: disnea ≥ 5 de 10, FR ≥ 24, FC ≥ 95, SatO₂ < 92% (o más de 3 puntos por debajo de la habitual), PCR ≥ 10 mg/L',
+                  'Leve: cumple menos de 3',
+                  'Moderada: cumple 3 o más',
+                  'Grave: como la moderada, pero con PaO₂ ≤ 60 mmHg, o PaCO₂ > 45 mmHg con pH < 7.35. Sin gases, trátala como grave si usa músculos accesorios o hay fatiga',
+                  'Amenaza vital: somnolencia o confusión, paro, arritmia grave o choque',
+                  '¿Sí es EPOC? Busca neumonía, falla cardíaca, infarto, arritmia, embolia pulmonar y neumotórax'],
             opts: [{ t: 'Leve', to: 'leve' },
                    { t: 'Moderada', to: 'moderada' },
                    { t: 'Grave', to: 'grave' },
                    { t: 'Amenaza vital', to: 'vital' }] },
-        leve: { tipo: 'fin', tono: 'ok', corto: 'Exacerbación leve',
-            t: 'Exacerbación leve: tratamiento ambulatorio',
-            det: ['Salbutamol 2-4 puff con cámara espaciadora (o 2.5-5 mg nebulizado)',
-                  'Repetir cada 20 min x 3 dosis',
-                  'Prednisona 40 mg VO x 5 días',
-                  'Observar 1 h; si mejora, dar plan de acción y alta',
-                  'Considerar antibiótico si hay signos de infección bacteriana (Anthonisen)'] },
+        leve: { tipo: 'act', corto: 'Exacerbación leve',
+            t: 'Exacerbación leve: broncodilatador y reevaluar',
+            det: ['Salbutamol, con o sin ipratropio; evita dosis altas',
+                  'Continúa sus inhaladores de larga acción',
+                  'Corticoide solo si la exacerbación es importante: incluso los cursos cortos aumentan el riesgo de neumonía y sepsis',
+                  'Antibiótico solo si cumple criterios: esputo más purulento junto con más disnea, más esputo o fiebre; o cultivo de esputo positivo en una exacerbación previa',
+                  'Manejo en casa si tiene pocas enfermedades asociadas, colabora y cuenta con buen apoyo'],
+            dosis: [EPOC_SABA],
+            opts: [{ t: 'Mejoró', to: 'alta' },
+                   { t: 'No mejoró', to: 'moderada' },
+                   { t: 'Enfermedad asociada seria o sin apoyo en casa', to: 'hosp' }] },
         moderada: { tipo: 'act', corto: 'Exacerbación moderada',
             t: 'Exacerbación moderada: tratamiento y observación',
-            det: ['Salbutamol 4-10 puff con cámara (o 2.5-5 mg nebulizado) c/20 min',
-                  'Ipratropio bromuro 0.5 mg nebulizado',
-                  'Prednisona 40 mg VO',
-                  'Oxígeno para mantener SatO₂ 88-92%',
-                  'Observar 1-2 h; reevaluar',
-                  'Considerar antibiótico si hay infección bacteriana'],
-            opts: [{ t: 'Mejoró', to: 'alta' },
-                   { t: 'No mejoró', to: 'grave' }] },
+            det: ['Salbutamol + ipratropio',
+                  'Oxígeno controlado si hay hipoxemia, con meta de 88-92%: Venturi 24% a 2-3 L/min o 28% a 4 L/min, o cánula nasal a 1-2 L/min',
+                  'Prednisona 40 mg VO al día por 5 días',
+                  'Antibiótico por 5 días si cumple criterios: esputo más purulento junto con más disnea, más esputo o fiebre; o cultivo de esputo positivo en una exacerbación previa',
+                  'Opciones: amoxicilina-clavulanato, macrólido o tetraciclina, según la resistencia local',
+                  'Radiografía de tórax y ECG; gases si hay hipoxemia, somnolencia o mala respuesta',
+                  'No uses teofilina ni aminofilina IV'],
+            dosis: [EPOC_SABA, EPOC_IPRA, EPOC_CORT],
+            opts: [{ t: 'Mejoró y puede ir a casa', to: 'alta' },
+                   { t: 'No mejoró o necesita hospitalización', to: 'hosp' },
+                   { t: 'Empeora', to: 'grave' }] },
         grave: { tipo: 'act', corto: 'Exacerbación grave',
-            t: 'Exacerbación grave: tratamiento intensivo',
-            det: ['Oxígeno para mantener SatO₂ 88-92%',
-                  'Salbutamol 2.5-5 mg nebulizado c/20 min (o continuo)',
-                  'Ipratropio 0.5 mg nebulizado',
-                  'Prednisona 40 mg VO o hidrocortisona 100-200 mg IV',
-                  'Considerar NIMV (ventilación no invasiva) si hay acidosis respiratoria',
-                  'Gasometría arterial',
-                  'Acceso IV, monitorización continua'],
-            opts: [{ t: 'Mejoró', to: 'alta' },
-                   { t: 'Amenaza vital', to: 'vital' },
-                   { t: 'No mejoró', to: 'uci' }] },
+            t: 'Exacerbación grave: oxígeno controlado y ventilación no invasiva',
+            det: ['Oxígeno controlado con meta de 88-92%: Venturi 24% a 2-3 L/min o 28% a 4 L/min, o cánula nasal a 1-2 L/min',
+                  'Gases al inicio y a los 30-60 min, o antes si empeora',
+                  'Salbutamol + ipratropio, corticoide, monitor y vía venosa',
+                  'Ventilación no invasiva si: PaCO₂ ≥ 45 mmHg con pH ≤ 7.35 que persiste tras 30 min de tratamiento; disnea grave con fatiga; o hipoxemia que no cede con oxígeno',
+                  'Alto flujo nasal: si predomina la hipoxemia, o si no tolera la ventilación no invasiva',
+                  'Antibiótico si hay esputo purulento, cultivo previo positivo o necesita ventilación (invasiva o no)',
+                  'Descarta neumotórax antes de dar presión positiva',
+                  'No uses teofilina ni aminofilina IV'],
+            dosis: [EPOC_SABA, EPOC_IPRA, EPOC_CORT],
+            opts: [{ t: 'Mejoró', to: 'hosp' },
+                   { t: 'No mejoró o no tolera la ventilación', to: 'uci' },
+                   { t: 'Amenaza vital', to: 'vital' }] },
         vital: { tipo: 'act', corto: 'Amenaza vital',
-            t: 'Amenaza vital: UCI y ventilación',
-            det: ['Ventilación mecánica si hay fatiga, confusión o acidosis severa',
-                  'Continuar broncodilatadores nebulizados',
-                  'Hidrocortisona 200 mg IV',
-                  'Considerar NIMV si no hay contraindicación'],
-            opts: [{ t: 'Estabilizado', to: 'uci' }] },
+            t: 'Amenaza vital: decide la intubación y pide UCI',
+            det: ['Paro respiratorio o cardíaco: ventila con bolsa y máscara, reanima e intuba',
+                  'Intuba también si: baja la conciencia, agitación que no se controla, vómito persistente o broncoaspiración masiva, no elimina secreciones, choque que no responde o arritmia grave',
+                  'También si la hipoxemia sigue siendo crítica con alto flujo o ventilación no invasiva, o no los tolera',
+                  'Si no hay ninguna de esas, inicia ventilación no invasiva con vigilancia continua',
+                  'Ten en cuenta la voluntad del paciente sobre la intubación, si se conoce',
+                  'Continúa broncodilatadores, corticoide y antibiótico'],
+            dosis: [EPOC_SABA, EPOC_IPRA, EPOC_CORT],
+            opts: [{ t: 'Continuar a UCI', to: 'uci' }] },
         uci: { tipo: 'fin', tono: 'crit', corto: 'UCI',
-            t: 'Ingreso a UCI',
-            det: ['Ventilación mecánica con estrategia protectora',
-                  'Sedación y analgesia',
-                  'Continuar broncodilatadores y corticoides',
-                  'Monitoreo continuo'] },
+            t: 'Ingreso o remisión a UCI',
+            det: ['Va a UCI si: la hipoxemia o la hipercapnia persisten o empeoran con soporte, empeora la conciencia, necesita intubación o hay inestabilidad hemodinámica',
+                  'Si estás en un sitio rural, inicia el soporte disponible y remite con monitor y oxígeno controlado',
+                  'Cultivo de esputo: puede haber Pseudomonas u otros gérmenes resistentes',
+                  'Continúa broncodilatadores, corticoide y antibiótico',
+                  'Profilaxis de tromboembolismo y vigilancia de líquidos'] },
+        hosp: { tipo: 'fin', tono: 'warn', corto: 'Hospitalizar',
+            t: 'Hospitalizar',
+            det: ['Hospitaliza si: hay signos de falla respiratoria, no responde al tratamiento inicial, tiene una enfermedad asociada seria (falla cardíaca, arritmia) o no tiene apoyo suficiente en casa',
+                  'Salbutamol cada 2-4 h según respuesta e ipratropio 0.5 mg cada 6 h; suspende el antimuscarínico de larga acción mientras reciba ipratropio',
+                  'Prednisona 40 mg VO hasta completar 5 días',
+                  'Oxígeno con meta de 88-92%; repite gases si cambia el estado',
+                  'Profilaxis de tromboembolismo con heparina, si no está contraindicada',
+                  'Busca y trata falla cardíaca, arritmia y embolia pulmonar; considera troponina y BNP',
+                  'Inicia o reinicia los inhaladores de larga acción lo antes posible, antes del alta'] },
         alta: { tipo: 'fin', tono: 'ok', corto: 'Alta',
-            t: 'Alta: plan de acción y seguimiento',
-            det: ['Plan de acción por escrito',
-                  'Ajuste del tratamiento de mantenimiento (LAMA, LABA, CI)',
-                  'Control en 1-2 días',
-                  'Educar sobre el uso correcto del inhalador',
-                  'Identificar y evitar desencadenantes',
-                  'Vacunación (influenza, neumococo)'] }
+            t: 'Alta: plan y seguimiento',
+            det: ['Completa 5 días de corticoide y de antibiótico, si los iniciaste',
+                  'Deja tratamiento de mantenimiento, no solo salbutamol: dos broncodilatadores de larga acción (LABA + LAMA); agrega corticoide inhalado si los eosinófilos son ≥ 300/µL',
+                  'Revisa la técnica del inhalador y si necesita oxígeno en casa',
+                  'Plan de acción por escrito y signos para volver',
+                  'Control en 1-4 semanas y otra vez a las 12-16 semanas, con espirometría',
+                  'Remite a rehabilitación pulmonar en las primeras 4 semanas',
+                  'Ayuda para dejar de fumar y vacunas al día',
+                  'Vigila el riesgo cardiovascular: sigue alto hasta un año después'] }
     }
 }
 

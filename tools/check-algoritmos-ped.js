@@ -10,6 +10,11 @@ const dosis = (alg, nodo, nombre, kg, pob = 'pediatrico') =>
     ALG_DATA.find(a => a.id === alg).nodos[nodo].dosis.find(d => d.n.startsWith(nombre)).f(kg, pob);
 const empieza = (texto, esperado) => assert.ok(texto.startsWith(esperado), `"${texto}" no empieza por "${esperado}"`);
 
+// EPOC (GOLD 2027): sin dosis altas de salbutamol
+for (const nodo of ['leve', 'moderada', 'grave', 'vital'])
+    empieza(dosis('epoc', nodo, 'Salbutamol', NaN, 'adulto'), '1-2 inhalaciones de 100 mcg');
+empieza(dosis('epoc', 'grave', 'Corticoide', NaN, 'adulto'), 'Prednisona o prednisolona 40 mg');
+
 for (const nodo of ['desfib', 'asistolia', 'aesps']) {
     empieza(dosis('paro', nodo, 'Adrenalina', 3), '0.03 mg = 0.3 mL');
     empieza(dosis('paro', nodo, 'Adrenalina', 10), '0.1 mg = 1 mL');
