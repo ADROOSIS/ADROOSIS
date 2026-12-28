@@ -2,8 +2,8 @@
  * Escena 3D del simulador de paro cardíaco: compresiones que hunden el pecho, desfibrilador, bolsa y medicamentos.
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, mezcla, suave, sdCuerpo, sdMano, gradiente, malla, enPiel, mat, pieza, grupo, barra, tuboPor, parche, crearMundo, cateter, jeringa, brazoDe } from './simulador-cuerpo.js';
-import { anima, entraSale } from './simulador-3d.js';
+import { T, V, mezcla, suave, sdCuerpo, sdMano, gradiente, malla, enPiel, mat, pieza, grupo, barra, tuboPor, crearMundo, cateter, jeringa, brazoDe, desfibrilador } from './simulador-cuerpo.js';
+import { anima, entraSale, descarga } from './simulador-3d.js';
 
 let E = null;
 
@@ -53,27 +53,7 @@ export function crear() {
     dedos.children[1].position.y = .3;
     pac.add(dedos);
 
-    /* Parches: bajo la clavícula derecha y bajo la axila izquierda */
-    const gel = mat(0xf1f5f9, { roughness: .6, side: T.DoubleSide, emissive: 0x8fd3ff, emissiveIntensity: 0 });
-    const parA = parche((u, v) => [.72 + v * .42, 128 + u * 30, -1], .02, gel), parB = parche((u, v) => [-.05 + v * .48, 88 + u * 36], .02, gel);
-    parB.scale.x = -1; // se calcula a la derecha, donde el brazo no estorba, y se refleja
-    const parches = grupo(parA, parB);
-    parches.children.forEach((p) => { p.castShadow = false; });
-
-    /* Desfibrilador en su carro, a la izquierda del paciente */
-    const equipo = new T.Group(), gris = mat(0x334155, { roughness: .6 }), claro = mat(0xe2e8f0, { roughness: .55 });
-    equipo.position.set(2.75, 1.05, .15); equipo.rotation.z = -.72;
-    const onda = (f) => tuboPor(Array.from({ length: 90 }, (_, i) => V(-.52 + i * 1.04 / 89, -.42, 1.02 + f(i / 89))), .012, new T.MeshBasicMaterial({ color: 0x4ade80 }), 260);
-    const qrs = (u, x) => .2 * Math.exp(-(((u - x) / .022) ** 2)) + .05 * Math.exp(-(((u - x - .09) / .035) ** 2));
-    const lineaFv = onda((u) => .055 * (Math.sin(u * 44) + .7 * Math.sin(u * 63 + 1) + .5 * Math.sin(u * 29))), lineaQrs = onda((u) => qrs(u, .18) + qrs(u, .5) + qrs(u, .82) - .06);
-    const luz = pieza(new T.CylinderGeometry(.075, .075, .05, 20), mat(0xf97316, { emissive: 0xf97316, emissiveIntensity: .3 }), .5, -.42, .62);
-    const caja = (w, d, h, mt, x, y, z) => pieza(new T.BoxGeometry(w, d, h), mt, x, y, z);
-    equipo.add(caja(1.5, .8, 1.1, claro, 0, 0, .9), caja(1.2, .04, .62, mat(0x04121a, { roughness: .3 }), 0, -.4, 1.05), caja(1.6, .95, .12, gris, 0, 0, .28), caja(.18, .18, 2.9, gris, 0, 0, -1.2), caja(1.1, .7, .12, gris, 0, 0, -2.6),
-        caja(.16, .05, .1, mat(0x22c55e), -.45, -.42, .62), caja(.16, .05, .1, mat(0xfacc15), 0, -.42, .62), luz, lineaFv, lineaQrs, tuboPor([V(-.55, 0, 1.45), V(-.45, 0, 1.68), V(.45, 0, 1.68), V(.55, 0, 1.45)], .05, gris));
-    pac.add(equipo);
-    const pA = enPiel(.95, 142, -1), pB = enPiel(.2, 116).multiply(V(-1, 1, 1)), sale = V(2.15, .75, .75), cable = mat(0x94a3b8, { roughness: .6 });
-    parches.add(tuboPor([pA.clone().add(V(0, 0, .03)), V(-.2, 1.12, .82), V(.55, 1.22, .72), V(1.3, 1.25, .62), sale], .018, cable, 60), tuboPor([pB.clone().add(V(.03, 0, 0)), V(1.15, .4, .62), V(1.6, .5, .6), sale], .018, cable, 50));
-    pac.add(parches);
+    const { equipo, parches, gel, lineaFv, lineaQrs, luz } = desfibrilador(pac);
 
     /* Bolsa y capnógrafo sobre la mascarilla */
     m.bolsa.visible = false;
@@ -106,19 +86,6 @@ function reponer() {
 }
 const golpe = () => { E.toque = 0; };
 
-/* Todos se alejan, descarga y salto del cuerpo */
-async function descarga() {
-    E.st.quieto = 1;
-    await anima(1.2, (u) => { E.luz.material.emissiveIntensity = .3 + 2 * Math.abs(Math.sin(u * 12)); });
-    await anima(.7, (u) => {
-        const g = Math.max(0, 1 - u * 2.2);
-        E.gel.emissiveIntensity = 3 * g;
-        E.pac.position.y = .11 * Math.sin(Math.min(1, u * 2) * Math.PI);
-    });
-    E.luz.material.emissiveIntensity = .3;
-    await anima(.5, () => {});
-    E.st.quieto = 0;
-}
 const pasar = (j) => entraSale(E.inst[j], E.vena, .16, 1.2);
 
 const ACCIONES = {

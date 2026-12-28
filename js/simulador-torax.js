@@ -2,7 +2,7 @@
  * Escena 3D del simulador de tubo de tórax. Todo ocurre en el lado derecho del paciente (-x).
  * Los pasos y el paciente simulado están en js/simulador-datos.js; la ventana, en js/simulador-3d.js.
  */
-import { T, V, GR, mezcla, suave, sdTorax, sdCuerpo, sdPulmon, gradiente, malla, enPiel, yCostilla, yEspacio, sitio, mat, METAL, pieza, grupo, barra, tuboPor, parche, crearMundo } from './simulador-cuerpo.js';
+import { T, V, GR, mezcla, suave, sdTorax, sdCuerpo, sdPulmon, gradiente, malla, enPiel, yCostilla, yEspacio, sitio, costillas, mat, METAL, pieza, grupo, barra, tuboPor, parche, crearMundo } from './simulador-cuerpo.js';
 import { anima, apuntar, entraSale, soplo, soltar } from './simulador-3d.js';
 
 let E = null;
@@ -57,17 +57,7 @@ export function crear() {
     /* Tórax por dentro */
     const dentro = new T.Group();
     const hueso = mat(0xe9dfc8, { roughness: .7 });
-    for (const lado of [-1, 1]) {
-        for (let i = 1; i <= 10; i++) {
-            const pts = [], fin = i <= 7 ? 172 - (i > 5 ? (i - 5) * 6 : 0) : 150 - (i - 8) * 14;
-            for (let a = 8; a <= fin; a += 9) { const p = enPiel(yCostilla(i, a), a, lado, sdTorax); p.multiply(V(.87, 1, .84)); pts.push(p); }
-            const c = tuboPor(pts, .042, hueso, 36);
-            dentro.add(c);
-        }
-        dentro.add(tuboPor([V(lado * .1, 1.17, .36), V(lado * .45, 1.27, .28), V(lado * .95, 1.18, -.02)], .045, hueso, 20));
-    }
-    const esternon = pieza(new T.CapsuleGeometry(.08, .75, 6, 12), hueso, 0, .72, .5); esternon.scale.z = .45; esternon.rotation.x = -.12;
-    dentro.add(esternon);
+    dentro.add(costillas(hueso));
     for (let i = 0; i < 13; i++) dentro.add(pieza(new T.CylinderGeometry(.1, .1, .13, 14), hueso, 0, 1.35 - i * .19, -.4));
     const rosa = (c) => mat(c, { roughness: .55 });
     const pulmon = (lado, eje) => {
