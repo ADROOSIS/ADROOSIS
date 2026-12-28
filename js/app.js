@@ -6602,6 +6602,11 @@ function gsBuildIndex() {
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'serpiente'); }
     });
     add({
+        g: 'gen', title: 'Simulador 3D: eclampsia', sub: 'Convulsión, sulfato de magnesio, presión, intoxicación y traslado',
+        keys: 'simulador simulacion 3d eclampsia preeclampsia convulsion embarazo embarazada gestante sulfato de magnesio', body: 'labetalol gluconato de calcio reflejo rotuliano hellp betametasona doppler fetal hipertension remision practica',
+        go: () => { switchTab('simulador'); simuladorAbrir(null, 'eclampsia'); }
+    });
+    add({
         g: 'gen', title: 'Simulador 3D: trauma grave', sub: 'Revisión xABCDE, torniquete, faja pélvica y FAST',
         keys: 'simulador simulacion 3d trauma politrauma politraumatizado accidente moto abcde xabcde atls hemorragia choque', body: 'torniquete tranexamico neumotorax abierto faja pelvica ecografia fast glasgow hipotermia remision practica',
         go: () => { switchTab('simulador'); simuladorAbrir(null, 'trauma'); }

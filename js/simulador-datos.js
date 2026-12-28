@@ -1767,7 +1767,221 @@ const SIM_SERPIENTE = {
     }
 };
 
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE };
+const SIM_ECLAMPSIA = {
+    id: 'eclampsia',
+    titulo: 'Eclampsia',
+    caso: 'Mujer de 19 años y 70 kg, primer embarazo, 32 semanas. No tiene asma ni otras enfermedades. Desde ayer le duele la cabeza y ve luces. En urgencias empieza a convulsionar. La presión está en 176/113. Estás en un hospital rural, sin obstetra, y ya tiene monitor.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'No volvió a convulsionar y va en camino con su bebé',
+    fracaso: 'La paciente entró en paro',
+    despuesT: 'En el camino y en las horas que siguen',
+    paro: 'La convulsión siguió sin oxígeno ni magnesio, o el magnesio se acumuló hasta parar la respiración. Actúa pronto y revisa reflejos, respiración y orina.',
+    fuentes: [
+        ['Resolución 3280 de 2018: emergencias obstétricas', 'https://normograma.supersalud.gov.co/compilacion/docs/resolucion_minsaludps_3280_2018.htm'],
+        ['NICE NG133: hipertensión en el embarazo', 'https://www.nice.org.uk/guidance/ng133'],
+        ['Diagnóstico y tratamiento de la eclampsia, revisión de 2024', 'https://doi.org/10.3390/jcdd11090257'],
+        ['Royal Hospital for Women: sulfato de magnesio en eclampsia', 'https://www.seslhd.health.nsw.gov.au/sites/default/files/documents/Magnesium_Sulphate_Eclampsia.pdf'],
+        ['Manual MSD: preeclampsia y eclampsia', 'https://www.msdmanuals.com/professional/gynecology-and-obstetrics/antenatal-complications/preeclampsia-and-eclampsia']
+    ],
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'oxigeno', t: 'Oxígeno', i: 'fa-mask-ventilator', no: 'El oxígeno va al comienzo, durante la convulsión.' },
+        { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'Las vías se ponen apenas deja de moverse, para pasar el magnesio.' },
+        { id: 'magnesio', t: 'Magnesio', i: 'fa-prescription-bottle-medical', no: 'El magnesio necesita la vía lista: primero la carga y después el goteo.' },
+        { id: 'doppler', t: 'Doppler fetal', i: 'fa-baby', no: 'El corazón del bebé se escucha cuando la madre ya respira bien.' },
+        { id: 'sonda', t: 'Sonda vesical', i: 'fa-bottle-water', no: 'La sonda va antes del goteo de magnesio, para medir la orina.' },
+        { id: 'labetalol', t: 'Labetalol', i: 'fa-syringe', no: 'El labetalol es para la presión de 160/110 o más.' },
+        { id: 'betametasona', t: 'Betametasona', i: 'fa-lungs', no: 'La betametasona madura los pulmones del bebé. Espera a que la madre esté estable.' },
+        { id: 'martillo', t: 'Martillo', i: 'fa-hammer', no: 'El martillo sirve para vigilar el efecto del magnesio.' },
+        { id: 'calcio', t: 'Gluconato de calcio', i: 'fa-vial', no: 'El gluconato de calcio es el antídoto del magnesio. Tenlo a mano.' }
+    ],
+    pasos: [
+        {
+            id: 'lado', t: 'La convulsión', vista: 'general', pide: 'Está convulsionando boca arriba. ¿Qué haces primero?',
+            guia: 'Casi siempre dura uno o dos minutos. Mientras tanto, cuida que no se golpee ni se ahogue.',
+            ops: [
+                ['izquierdo', 'Voltearla hacia la izquierda, subir las barandas y pedir ayuda', 1, 'De lado no se va la saliva ni el vómito a los pulmones, y el útero deja de aplastar la vena cava.'],
+                ['boca', 'Meterle un bajalenguas entre los dientes', 0, 'No metas nada en la boca: puedes romperle un diente, y ella puede ahogarse.'],
+                ['sujetar', 'Sujetarle con fuerza los brazos y las piernas', 0, 'Sujetarla no detiene la convulsión y la puede lesionar. Protégela con las barandas acolchadas.']
+            ]
+        },
+        {
+            id: 'aire', t: 'Oxígeno', vista: 'pecho', tool: 'oxigeno', puntos: 0, pide: 'La saturación está en 82 %. ¿Cómo la oxigenas?',
+            guia: 'Durante la convulsión casi no respira. Lo que le falta a ella le falta al bebé.',
+            ops: [
+                ['mascara', 'Aspirar la saliva y poner mascarilla a 8 o 10 litros, de lado', 1, 'La meta es más de 95 %. Cuando deja de convulsionar, vuelve a respirar sola.'],
+                ['supino', 'Ponerla boca arriba para que la mascarilla quede mejor', 0, 'Boca arriba puede aspirar, y el útero aplasta la vena cava. Sigue de lado.'],
+                ['esperar', 'Esperar a que termine la convulsión', 0, 'La saturación ya está muy baja, y el bebé también la sufre.']
+            ]
+        },
+        {
+            id: 'causa', t: '¿Qué es?', vista: 'general', pide: 'Dejó de moverse y está dormida. Nunca había convulsionado y no se golpeó. La glucometría es normal. ¿Cómo la tratas?',
+            guia: 'Más de 20 semanas, presión alta y una convulsión nueva.',
+            ops: [
+                ['eclampsia', 'Como eclampsia, desde ya', 1, 'Trátala así mientras no se demuestre otra causa. También puede pasar en las semanas después del parto.'],
+                ['epilepsia', 'Como epilepsia: fenitoína y control', 0, 'Una convulsión nueva con presión alta y 32 semanas es eclampsia. El magnesio protege mejor que la fenitoína.'],
+                ['tomografia', 'Esperar una tomografía para decidir', 0, 'No esperes la imagen. Se pide después, si hay debilidad de un lado, no despierta o algo no cuadra.']
+            ]
+        },
+        {
+            id: 'via', t: 'Vías venosas', vista: 'vena', tool: 'cateter', guia: 'Por aquí van a entrar el magnesio y el labetalol.',
+            ops: [['dos', 'Poner dos vías, calibre 16 o 18', 1, 'De una vez salen las muestras: hemograma con plaquetas, LDH, transaminasas y creatinina.']]
+        },
+        {
+            id: 'carga', t: 'Magnesio: la carga', vista: 'bomba', tool: 'magnesio', puntos: 0, pide: 'Tienes ampollas de sulfato de magnesio al 20 %, de 2 g en 10 mL. ¿Qué pasas?',
+            guia: 'El magnesio es lo que evita otra convulsión. Se empieza con una dosis de carga de 4 g.',
+            ops: [
+                ['cuatro', '4 g: 2 ampollas en 150 mL de solución salina, en 10 a 15 minutos', 1, 'Es la preparación de la Resolución 3280. Si no hubiera vena, serían 10 g intramusculares, 5 g en cada glúteo.'],
+                ['rapido', '4 g directo en la vena, sin diluir, en 1 minuto', 0, 'Tan rápido puede parar la respiración y el corazón. Va diluido y en 10 a 15 minutos.'],
+                ['diazepam', 'Primero diazepam, y magnesio solo si repite', 0, 'El diazepam no reemplaza al magnesio, que previene mejor otra convulsión y la muerte de la madre.'],
+                ['examenes', 'Nada hasta tener el resultado de la creatinina', 0, 'La carga es la misma aunque el riñón esté fallando. Lo que cambia es el goteo que sigue.']
+            ]
+        },
+        {
+            id: 'bebe', t: 'El bebé', vista: 'barriga', tool: 'doppler', puntos: 0, pide: 'La convulsión terminó hace 3 minutos. El corazón del bebé va a 90 por minuto. ¿Qué haces?',
+            guia: 'En un estudio de 34 convulsiones, el corazón del bebé bajó en 8 de cada 10. Mira el número en el monitor.',
+            ops: [
+                ['madre', 'Dejarla de lado, con oxígeno, y seguir escuchándolo', 1, 'Casi siempre se recupera solo en 2 a 15 minutos. Si sigue lento o el útero queda duro, piensa en desprendimiento de placenta.'],
+                ['cesarea', 'Cesárea de inmediato', 0, 'Con la madre inestable, el riesgo es mayor. Primero estabilízala: así también mejora el bebé.'],
+                ['nada', 'No volver a revisarlo: es normal', 0, 'Es frecuente, pero debe recuperarse. Si no sube, puede ser un desprendimiento de placenta.']
+            ]
+        },
+        {
+            id: 'sonda', t: 'Sonda vesical', vista: 'orina', tool: 'sonda', guia: 'El magnesio sale por la orina. Si orina poco, se acumula.',
+            ops: [['foley', 'Poner sonda y medir la orina cada hora', 1, 'Salieron 40 mL en la primera hora. Debe orinar 30 mL por hora o más.']]
+        },
+        {
+            id: 'goteo', t: 'Magnesio: el goteo', vista: 'bomba', tool: 'magnesio', puntos: 0, pide: 'Ya pasó la carga y no ha vuelto a convulsionar. ¿Qué sigue?',
+            guia: 'La carga dura poco en el cuerpo. Falta el mantenimiento.',
+            ops: [
+                ['uno', '4 ampollas en 500 mL de solución salina, a 67 mL por hora', 1, 'Equivale a 1 g por hora. Sigue hasta 24 horas después del parto o de la última convulsión, lo que pase de último.'],
+                ['parar', 'Suspender el magnesio: ya no convulsiona', 0, 'Sin el goteo puede repetir la convulsión. Se mantiene al menos 24 horas.'],
+                ['libre', 'La misma mezcla, a goteo libre', 0, 'En poco tiempo recibiría 8 g. Usa bomba o cuenta las gotas.']
+            ]
+        },
+        {
+            id: 'presion', t: 'La presión', vista: 'brazo', tool: 'labetalol', puntos: 0, pide: 'La presión sigue en 176/113. ¿Qué haces?',
+            guia: 'Desde 160/110 puede sangrar el cerebro. El magnesio no es para bajar la presión.',
+            ops: [
+                ['veinte', 'Labetalol 20 mg en la vena, en 2 minutos', 1, 'Se trata en los primeros 30 a 60 minutos. No lo uses si tiene asma, falla cardíaca o el pulso muy lento. Las otras opciones son hidralazina o nifedipino oral.'],
+                ['ochenta', 'Labetalol 80 mg de entrada', 0, 'Se empieza con 20 mg y se sube. Una caída brusca le quita sangre a la placenta.'],
+                ['enalapril', 'Enalapril por boca', 0, 'Los IECA dañan al bebé. Además, está dormida: no le des nada por boca.']
+            ]
+        },
+        {
+            id: 'segunda', t: 'Otra dosis', vista: 'brazo', tool: 'labetalol', puntos: 0, pide: 'Pasaron 20 minutos y está en 164/105. ¿Qué sigue?',
+            guia: 'La meta es 140 a 150 sobre 90 a 100. Todavía no llega.',
+            ops: [
+                ['cuarenta', 'Labetalol 40 mg', 1, 'Después serían 80 mg, hasta 300 mg en total. La 3280 los repite cada 20 minutos. Ahora está en 146/93: ahí se queda.'],
+                ['bajar', 'Labetalol hasta dejarla en 110/70', 0, 'Es demasiado. La placenta necesita presión: la meta es 140 a 150 sobre 90 a 100.'],
+                ['esperar', 'Nada: ya va bajando', 0, 'Todavía está en 160 o más, y ese es el límite que hay que tratar.']
+            ]
+        },
+        {
+            id: 'laboratorio', t: 'Laboratorio', vista: 'general', pide: 'Plaquetas 88.000, LDH 720 y transaminasas en 150. ¿Qué significa?',
+            guia: 'Mira las tres cosas juntas: plaquetas bajas, hígado inflamado y glóbulos rojos que se rompen.',
+            ops: [
+                ['hellp', 'Síndrome HELLP: avisar y remitir ya', 1, 'Puede sangrar y fallarle el hígado. Es otra razón para que nazca pronto, donde haya sangre y cuidado intensivo.'],
+                ['hepatitis', 'Hepatitis: pedir los virus y observar', 0, 'Con presión alta y plaquetas bajas, es HELLP hasta demostrar lo contrario.'],
+                ['normal', 'Es normal en el embarazo', 0, 'Ninguno es normal. Menos de 100.000 plaquetas ya es un criterio de gravedad.']
+            ]
+        },
+        {
+            id: 'pulmones', t: 'Los pulmones del bebé', vista: 'muslo', tool: 'betametasona', puntos: 0, pide: 'Tiene 32 semanas y va a nacer antes de tiempo. ¿Qué haces?',
+            guia: 'Antes de la semana 34, el corticoide ayuda a que el bebé respire al nacer.',
+            ops: [
+                ['doce', 'Betametasona 12 mg intramuscular hoy y otra en 24 horas', 1, 'La primera dosis se pone aquí. Anótala con la hora en la remisión.'],
+                ['demorar', 'Dejarla aquí 48 horas para completar las dosis', 0, 'El traslado no espera. La segunda dosis se la ponen allá.'],
+                ['hellp', 'Darle más dosis, para subir las plaquetas', 0, 'El corticoide es para los pulmones del bebé. No se usa para tratar el HELLP.']
+            ]
+        },
+        {
+            id: 'reflejo', t: 'El reflejo', vista: 'rodilla', tool: 'martillo', pide: 'La ambulancia se demoró. Lleva 8 horas con magnesio y está más dormida. ¿Dónde golpeas para buscar el reflejo?',
+            guia: 'Lo primero que se pierde cuando hay demasiado magnesio es el reflejo de la rodilla.',
+            ops: [
+                ['tendon', 'En el tendón, debajo de la rótula', 1, 'No responde. Este reflejo se pierde antes de que falle la respiración; por eso se revisa seguido.'],
+                ['rotula', 'Sobre la rótula', 0, 'Ahí es hueso. El reflejo sale al estirar el tendón, justo debajo.'],
+                ['cuadriceps', 'En la mitad del muslo', 0, 'Ahí golpeas el músculo. Busca el tendón, debajo de la rótula.']
+            ]
+        },
+        {
+            id: 'toxica', t: 'Algo va mal', vista: 'bomba', pide: 'No tiene reflejo, respira 8 veces por minuto y en la última hora orinó 20 mL. ¿Qué haces?',
+            guia: 'Sin reflejo, respirando poco y orinando poco: es intoxicación por magnesio.',
+            ops: [
+                ['suspender', 'Parar el magnesio y ayudarla a respirar', 1, 'Primero cierra el goteo. Sube el oxígeno, ten lista la bolsa con mascarilla y no esperes el nivel en sangre.'],
+                ['mitad', 'Bajar el goteo a la mitad', 0, 'Con la respiración comprometida no alcanza con bajarlo. Se suspende.'],
+                ['despertar', 'Nada: es normal que duerma después de convulsionar', 0, 'Han pasado 8 horas y perdió el reflejo. Eso es exceso de magnesio.']
+            ]
+        },
+        {
+            id: 'antidoto', t: 'El antídoto', vista: 'vena', tool: 'calcio', puntos: 0, pide: '¿Cómo pasas el gluconato de calcio?',
+            guia: 'El calcio contrarresta el magnesio. Ten siempre una ampolla junto a la cama.',
+            ops: [
+                ['gramo', '1 g en la vena, en 10 minutos: 10 mL al 10 %', 1, 'Mírale el ritmo en el monitor mientras pasa. La rodilla vuelve a responder y ya respira mejor.'],
+                ['bolo', '1 g en la vena, de un golpe', 0, 'Muy rápido puede bloquear el corazón. Va lento, en 10 minutos.'],
+                ['musculo', '1 g intramuscular', 0, 'Va en la vena. En el músculo actúa tarde y daña el tejido.']
+            ]
+        },
+        {
+            id: 'liquidos', t: 'Orina poco', vista: 'orina', pide: 'Sigue orinando 20 mL por hora. ¿Le pasas líquidos?',
+            guia: 'En la eclampsia los vasos dejan escapar líquido, y el pulmón se llena con facilidad.',
+            ops: [
+                ['poco', 'Solo mantenimiento: máximo 70 mL por hora en total', 1, 'Es 1 mL por kilo por hora, sumando todos los goteos. Si le cuesta respirar o le baja la saturación, piensa en edema pulmonar.'],
+                ['bolo', '1 litro de solución salina a chorro', 0, 'Puede causarle un edema pulmonar, una de las principales causas de muerte en la eclampsia.'],
+                ['furosemida', 'Furosemida, para que orine', 0, 'Tiene poco líquido dentro de los vasos. La furosemida se deja para el edema pulmonar.']
+            ]
+        },
+        {
+            id: 'remitir', t: 'El traslado', vista: 'general', pide: 'Respira 16 veces por minuto y la presión está en 146/93. Llegó la ambulancia. ¿Qué sigue?',
+            guia: 'Lo que cura la eclampsia es que nazca el bebé, pero con la madre estable y en el sitio adecuado.',
+            ops: [
+                ['nivel', 'Remitirla, con personal de salud, para que el bebé nazca allá', 1, 'Va a un hospital con obstetra, cuidado intensivo y unidad neonatal. En el camino, presión, respiración, reflejos y corazón del bebé cada 15 minutos.'],
+                ['termino', 'Hospitalizarla aquí hasta la semana 37', 0, 'Después de una eclampsia no se espera. El bebé debe nacer apenas la madre esté estable.'],
+                ['cesarea', 'Hacerle la cesárea aquí, antes de salir', 0, 'Está estable y tiene HELLP: puede sangrar mucho. Necesita obstetra, sangre y cuidado intensivo.']
+            ]
+        }
+    ],
+    despues: [
+        'Lleva en la ambulancia magnesio, gluconato de calcio, labetalol, oxígeno, succión y bolsa con mascarilla.',
+        'Si convulsiona de nuevo, sin signos de intoxicación: otros 2 a 4 g de magnesio en la vena, en 5 a 15 minutos.',
+        'Después de una intoxicación, acuerda con el especialista si reinicia el magnesio y a qué dosis.',
+        'Anota en la remisión la hora de cada dosis: magnesio, labetalol, betametasona y calcio.',
+        'El riesgo sigue después del parto. Vigila la presión y explica los signos de alarma: dolor de cabeza fuerte, ver luces y dolor en la boca del estómago.'
+    ],
+
+    /* Paciente: dano, de 0 a 1, es lo que sufre sin tratamiento; mg, de 0 a 1, el exceso de magnesio. */
+    inicio: () => ({ dano: 0, conv: 1, mg: 0, fcf: 90, pas: 176, fc: 124, spo2: 82, fr: 6 }),
+    toxica: (e) => simHecho(e, 'pulmones') && !simHecho(e, 'antidoto'),
+    vitales: (e) => ({
+        ritmo: 'normal', fc: Math.round(e.fc), pas: Math.round(e.pas), pad: Math.round(e.pas * .64), spo2: Math.round(e.spo2), fr: Math.round(e.fr),
+        extra: e.tool === 'doppler' || (simHecho(e, 'bebe') && !simHecho(e, 'sonda')) ? ['FCF', String(Math.round(e.fcf)), e.fcf < 110] : !e.conv && e.fr < 12 ? ['FR', String(Math.round(e.fr)), true] : null
+    }),
+    tiempo(e, dt, va) {
+        const listo = (id) => simHecho(e, id), S = SIM_ECLAMPSIA, mal = S.toxica(e);
+        va('conv', listo('aire') ? 0 : 1, 2);
+        va('mg', mal ? 1 : 0, 3);
+        va('pas', listo('segunda') ? 146 : listo('presion') ? 164 : 176, .2);
+        va('spo2', !listo('aire') ? 82 : mal ? (listo('toxica') ? 95 : 90) : 97, .2);
+        va('fr', !listo('aire') ? 6 : mal ? 8 : listo('antidoto') ? 16 : 20, .3);
+        va('fc', !listo('aire') ? 124 : mal ? 72 : listo('presion') ? 84 : 104, .15);
+        va('fcf', listo('bebe') ? 138 : 90, .15);
+        if (listo('antidoto') || e.fin) return;
+        const s = !listo('carga') ? 260 : mal ? (listo('toxica') ? 400 : 150) : listo('segunda') ? 0 : 900;
+        if (s && !e.leyendo) S.avanza(e, dt / s);
+    },
+    avanza(e, cuanto) {
+        e.dano = Math.min(e.modo === 'guiado' ? .6 : 1, e.dano + cuanto);
+        if (e.dano >= 1) e.fin = 'paro';
+    },
+    alFallar: (e) => SIM_ECLAMPSIA.avanza(e, .06),
+    alUsar(e) {
+        if (!simHecho(e, 'aire')) return 'Se sacude toda, tiene la mandíbula apretada y los labios morados.';
+        if (SIM_ECLAMPSIA.toxica(e)) return 'Está muy dormida, con la piel caliente y enrojecida. Respira lento y superficial.';
+        if (simHecho(e, 'antidoto')) return 'Abre los ojos cuando la llamas. Respira bien, y el útero está blando.';
+        return 'Está dormida, con las manos y la cara hinchadas. Respira sola y el útero está blando.';
+    }
+};
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA };
 
 /* ---------- Motor común ---------- */
 
@@ -1860,4 +2074,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho, simFoto, simCredito, simGaleria });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };

@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
+const { SIM_CASOS, SIM_TORAX: S, SIM_INTUBACION: I, SIM_PARO: R, SIM_PARTO: B, SIM_NEONATAL: N, SIM_TRAUMA: A, SIM_SUTURA: H, SIM_INFARTO: C, SIM_SERPIENTE: O, SIM_ECLAMPSIA: L, simCompas, simNuevo, simVitales, simTiempo, simTool, simElige, simNota } = require('../js/simulador-datos.js');
 
 const bien = (p) => p.ops.find((o) => o[2])[0];
 const correr = (e, s) => { for (let i = 0; i < s * 10; i++) simTiempo(e, .1); };
@@ -203,6 +203,28 @@ correr(og, 1200);
 assert.strictEqual(og.fin, null);
 for (const p of O.pasos) for (const f of p.foto || []) assert(O.fotos[f]);
 for (const f of Object.values(O.fotos)) assert(f.veneno ? ['Botrópico', 'Laquésico', 'Crotálico', 'Elapídico'].includes(f.tipo) : !f.tipo, `${f.n}: tipo de accidente`);
+
+/* Eclampsia: preparación de la Resolución 3280, intoxicación por magnesio y daño si no se trata */
+const opL = (id) => L.pasos.find((p) => p.id === id).ops.find((o) => o[2])[1], hastaL = (id, modo = 'examen') => recorrer(L, modo, 3, L.pasos.findIndex((p) => p.id === id));
+assert(/^4 g: 2 ampollas en 150 mL .* 10 a 15 minutos$/.test(opL('carga')) && /^4 ampollas en 500 mL .* 67 mL por hora$/.test(opL('goteo')));
+assert.strictEqual(Math.round(67 * 8 / 540), 1, '4 ampollas de 2 g y 10 mL en 500 mL dan 1 g por hora');
+assert(opL('liquidos').includes(`${L.caso.match(/(\d+) kg/)[1]} mL por hora`), '1 mL por kilo por hora');
+const l0 = simVitales(simNuevo('examen', L));
+assert(l0.pas >= 160 && l0.pad >= 110 && l0.spo2 < 90);
+const lp = hastaL('laboratorio');
+correr(lp, 10);
+assert(simVitales(lp).pas >= 140 && simVitales(lp).pas <= 150 && simVitales(lp).pad >= 90 && simVitales(lp).pad <= 100, 'meta de presión');
+const lt = hastaL('toxica');
+correr(lt, 8);
+assert(simVitales(lt).fr < 12 && lt.mg === 1 && simVitales(lt).extra[2], 'el magnesio se acumula');
+correr(lt, 200);
+assert.strictEqual(lt.fin, 'paro', 'sin parar el magnesio no sobrevive');
+const lr = hastaL('remitir');
+correr(lr, 10);
+assert(simVitales(lr).fr === 16 && !lr.mg);
+const lg = simNuevo('guiado', L);
+correr(lg, 1200);
+assert.strictEqual(lg.fin, null);
 
 /* Archivos: guardados para usar sin conexión y con todos los sitios dibujados */
 const lee = (a) => fs.readFileSync(path.join(__dirname, '..', a), 'utf8');
