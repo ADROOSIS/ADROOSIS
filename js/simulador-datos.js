@@ -2427,7 +2427,7 @@ const SIM_ASMA = {
     despuesT: 'En el traslado, y si tu paciente mejora sin tubo',
     paro: 'Se agotó y el corazón se detuvo. En el asma grave, el salbutamol con ipratropio va en los primeros minutos, y el tubo, antes de que deje de respirar.',
     fuentes: [
-        ['GINA 2024: crisis de asma', 'https://ginasthma.org/wp-content/uploads/2024/05/GINA-2024-Strategy-Report-24_05_22_WMS.pdf'],
+        ['GINA 2026: crisis de asma', 'https://ginasthma.org/2026-gina-strategy-report/'],
         ['Guía británica SIGN 158: asma aguda', 'https://www.sign.ac.uk/media/1773/sign158-updated.pdf'],
         ['Gayen 2024: asma grave en cuidado intensivo', 'https://doi.org/10.3390/jcm13030859'],
         ['La Via 2022: ketamina en asma', 'https://doi.org/10.1007/s00228-022-03374-3'],
@@ -2436,7 +2436,7 @@ const SIM_ASMA = {
     herramientas: [
         { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
         { id: 'oxigeno', t: 'Oxígeno', i: 'fa-mask-ventilator', no: 'El oxígeno va de primero, ajustado a la saturación. Aquí falta otra cosa.' },
-        { id: 'nebulizador', t: 'Nebulizar', i: 'fa-wind', no: 'La nebulización va apenas tenga oxígeno, y se repite cada 20 minutos en la primera hora.' },
+        { id: 'nebulizador', t: 'Nebulizar', i: 'fa-wind', no: 'La nebulización va apenas tenga oxígeno, y se repite cada 20 a 30 minutos en la primera hora.' },
         { id: 'corticoide', t: 'Corticoide', i: 'fa-pills', no: 'El corticoide va en la primera hora, pero no abre el bronquio de inmediato.' },
         { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'La vía sirve para el magnesio. No demores el oxígeno ni la nebulización por buscarla.' },
         { id: 'magnesio', t: 'Sulfato de magnesio', i: 'fa-gauge-high', no: 'El magnesio no es lo primero: va si no responde a la nebulización y ya tiene vía.' },
@@ -2449,8 +2449,8 @@ const SIM_ASMA = {
             id: 'gravedad', t: '¿Qué tan grave es?', vista: 'general', pide: 'Habla palabra por palabra, hunde el cuello al respirar, tiene pulso de 128 y satura 88 %. ¿Cómo la clasificas?',
             guia: 'Mira cómo habla, el cuello, el pulso, la respiración y la saturación.',
             ops: [
-                ['grave', 'Crisis grave', 1, 'Habla en palabras, respira a más de 30, tiene el pulso en más de 120 y satura menos de 90 %. Si además hay sueño, confusión o el pecho no suena, está en peligro de muerte.'],
-                ['moderada', 'Crisis moderada', 0, 'En la moderada habla en frases y tiene el pulso entre 100 y 120. Él solo dice palabras.'],
+                ['grave', 'Crisis grave', 1, 'No logra hablar en frases, no puede acostarse, respira a más de 30 y satura menos de 92 %. Si además hay sueño, confusión o el pecho no suena, está en peligro de muerte.'],
+                ['moderada', 'Crisis moderada', 0, 'En la moderada habla en frases cortas y satura 92 % o más. Él solo dice palabras y satura 88 %.'],
                 ['ansiedad', 'Ansiedad', 0, 'Está angustiado porque no puede respirar. Satura 88 %: no es ansiedad.']
             ]
         },
@@ -2458,7 +2458,7 @@ const SIM_ASMA = {
             id: 'oxigeno', t: 'Oxígeno', vista: 'cara', tool: 'oxigeno', puntos: 0, pide: 'Satura 88 %. ¿Cómo le das oxígeno?',
             guia: 'Ni le puede faltar ni conviene pasarse.',
             ops: [
-                ['ajustado', 'Con cánula o mascarilla, ajustado para que sature 93 a 95 %', 1, 'Así les va mejor que con oxígeno al 100 %. En niños la meta es 94 a 98 %. Si no tienes saturómetro, dáselo igual.'],
+                ['ajustado', 'Con cánula o mascarilla, ajustado para que sature 92 a 95 %', 1, 'Así les va mejor que con oxígeno al 100 %. En niños de 5 años o menos la meta es 92 % o más. En una ciudad alta la saturación normal es más baja. Si no tienes saturómetro, dáselo igual.'],
                 ['todo', 'Al 100 % todo el tiempo, sature lo que sature', 0, 'En crisis graves, el oxígeno al 100 % dio peores resultados que el ajustado a la saturación.'],
                 ['nada', 'Nada: con el salbutamol sube solo', 0, 'Satura 88 %. El salbutamol ayuda, pero necesita oxígeno desde ya.']
             ]
@@ -2467,7 +2467,7 @@ const SIM_ASMA = {
             id: 'nebulizar', t: 'Abrir los bronquios', vista: 'cara', tool: 'nebulizador', puntos: 0, pide: '¿Qué nebulizas?',
             guia: 'En una crisis grave se combinan dos medicamentos, con el nebulizador conectado al oxígeno.',
             ops: [
-                ['ambos', 'Salbutamol 5 mg e ipratropio 0,5 mg', 1, 'Juntos abren más el bronquio y evitan hospitalizaciones. El salbutamol se repite cada 20 minutos en la primera hora. Sin nebulizador: 4 a 10 inhalaciones de salbutamol con inhalocámara cada 20 minutos.'],
+                ['ambos', 'Salbutamol 5 mg e ipratropio 0,25 mg', 1, 'Juntos abren más el bronquio y evitan hospitalizaciones. Se repiten hasta 3 veces, cada 20 a 30 minutos. La guía británica usa 0,5 mg de ipratropio. Sin nebulizador: 6 a 10 inhalaciones de salbutamol y 4 de ipratropio, con inhalocámara.'],
                 ['solo', 'Solo ipratropio', 0, 'El ipratropio es un apoyo y tarda más. El principal es el salbutamol.'],
                 ['adrenalina', 'Mejor adrenalina en el músculo', 0, 'La adrenalina es para la crisis con anafilaxia: ronchas, hinchazón o presión baja. Aquí no va de rutina.']
             ]
@@ -2579,7 +2579,7 @@ const SIM_ASMA = {
     despues: [
         'En el camino: sedación continua, ventilación lenta y equipo a la mano para un neumotórax.',
         'Mide el potasio: el salbutamol y el corticoide lo bajan.',
-        'Si mejora sin tubo, puede salir cuando respire bien y sople más del 60 % de su mejor flujo, si tiene quien lo controle.',
+        'Si mejora sin tubo, puede salir si pasa 1 a 2 horas bien sin salbutamol, satura 92 % o más sin oxígeno, sopla más del 70 % de su mejor flujo y tiene apoyo en casa.',
         'Al salir: prednisolona 40 a 50 mg al día por 5 a 7 días y un inhalador con corticoide, ojalá con formoterol. Nunca solo salbutamol.',
         'Revisa cómo usa el inhalador, entrégale un plan escrito y cítalo entre 2 y 7 días.'
     ],
