@@ -39,6 +39,13 @@ for (const nodo of ['grave', 'vital']) {
     assert.strictEqual(dosis('asma', nodo, 'Adrenalina IM', 70, 'adulto'), '0.3-0.5 mg');
 }
 
+// Anafilaxia: tope por edad, bolo e infusión de 1 mg en 100 mL
+assert.strictEqual(dosis('anafilaxia', 'repetir', 'Adrenalina IM', 70, 'adulto'), '0.5 mg = 0.5 mL (dosis máxima)');
+empieza(dosis('anafilaxia', 'repetir', 'Adrenalina IM', 40), '0.3 mg = 0.3 mL');
+assert.strictEqual(dosis('anafilaxia', 'repetir', 'Bolo', 20), '200 mL');
+assert.strictEqual(dosis('anafilaxia', 'repetir', 'Bolo', NaN, 'adulto'), '500 - 1000 mL a chorro');
+assert.strictEqual(dosis('anafilaxia', 'remitir', 'Infusión', 70, 'adulto'), '35 mL/h (moderada) · 70 mL/h (grave)');
+
 // Un id repetido deja un algoritmo que no se puede abrir
 const ids = [...src.matchAll(/^    id: '(\w+)', titulo:/gm)].map(m => m[1]);
 assert.ok(ids.length > 20);

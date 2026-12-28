@@ -151,8 +151,8 @@ const vademecumData = [
             {
                 name: 'Adrenalina (Epinefrina)',
                 group: 'Cardiovascular',
-                adult: 'Paro cardíaco: 1 mg IV c/3-5 min. Anafilaxia: 0.3 - 0.5 mg IM',
-                ped: 'Paro: 0.01 mg/kg (0.1 mL/kg de sol 1:10.000) IV. Anafilaxia: 0.01 mg/kg IM (máx 0.5mg)',
+                adult: 'Paro cardíaco: 1 mg IV c/3-5 min. Anafilaxia: 0.5 mg IM en el muslo; repetir a los 5 min si no mejora',
+                ped: 'Paro: 0.01 mg/kg (0.1 mL/kg de sol 1:10.000) IV. Anafilaxia: 0.01 mg/kg IM (máx 0.3 mg en prepúberes; 0.5 mg en adolescentes); repetir a los 5 min si no mejora',
                 renal: 'Sin ajuste renal requerido',
                 warning: 'Evitar inyección intravascular accidental en administración intramuscular',
                 indicaciones: ['Paro cardiorrespiratorio', 'Anafilaxia severa', 'Crisis asmática grave refractaria'],
