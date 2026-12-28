@@ -2206,7 +2206,219 @@ const SIM_QUEMADURA = {
         return 'El tubo está en su sitio y el pecho se mueve bien. El frente del tronco tiene ampollas, y el brazo derecho está duro por todos lados.';
     }
 };
-const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA, quemadura: SIM_QUEMADURA };
+const SIM_ANAFILAXIA = {
+    id: 'anafilaxia',
+    titulo: 'Anafilaxia',
+    caso: 'Hombre de 34 años y 70 kg, sano y sin medicamentos. Recogía café cuando lo picó una abeja en el brazo derecho. A los pocos minutos se llenó de ronchas, sintió la garganta apretada y le empezó a pitar el pecho. Lo trajeron en moto al hospital rural. Ya tiene monitor.',
+    aviso: SIM_TORAX.aviso,
+    exito: 'Respira bien, tiene buena presión y va en camino a cuidado intensivo',
+    despuesT: 'En el traslado y antes de darle salida',
+    paro: 'La presión se cayó y los bronquios se cerraron. La adrenalina en el músculo va de primera, sin esperar la vía ni otros medicamentos.',
+    fuentes: [
+        ['Consejo de Reanimación del Reino Unido 2021: tratamiento de la anafilaxia', 'https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf'],
+        ['NICE 2026: muestras de triptasa', 'https://www.nice.org.uk/guidance/ng258/chapter/Timing-of-blood-samples'],
+        ['NICE 2026: tiempo de observación', 'https://www.nice.org.uk/guidance/ng258/chapter/Period-of-observation'],
+        ['NICE 2026: salida del hospital', 'https://www.nice.org.uk/guidance/ng258/chapter/Discharge-from-AE-or-inpatient-care']
+    ],
+    herramientas: [
+        { id: 'examinar', t: 'Examinar', i: 'fa-stethoscope', libre: 1 },
+        { id: 'adrenalina', t: 'Adrenalina', i: 'fa-syringe', no: 'La adrenalina en el músculo va apenas la reconoces, y se repite a los 5 minutos si no mejora.' },
+        { id: 'aguijon', t: 'Quitar el aguijón', i: 'fa-bug', no: 'El aguijón se quita pronto, pero sin demorar la adrenalina.' },
+        { id: 'oxigeno', t: 'Oxígeno', i: 'fa-mask-ventilator', no: 'El oxígeno va apenas puedas, después de la adrenalina y de acostarlo.' },
+        { id: 'cateter', t: 'Vía venosa', i: 'fa-droplet', no: 'La adrenalina en el músculo no necesita vía. No la demores por buscar una vena.' },
+        { id: 'suero', t: 'Suero rápido', i: 'fa-bottle-water', no: 'El suero necesita una vía. Va si la presión está baja, después de la adrenalina.' },
+        { id: 'nebulizador', t: 'Nebulizar', i: 'fa-wind', no: 'El salbutamol ayuda con el pito, pero no reemplaza la adrenalina.' },
+        { id: 'bomba', t: 'Bomba de infusión', i: 'fa-gauge-high', no: 'La adrenalina por bomba es solo si no mejora con dos dosis en el músculo.' },
+        { id: 'muestra', t: 'Tomar muestra', i: 'fa-vial', no: 'La muestra no puede demorar el tratamiento. Primero estabilízalo.' }
+    ],
+    pasos: [
+        {
+            id: 'reconocer', t: 'Reconocer', vista: 'general', pide: 'Tiene ronchas, voz apretada, pito en el pecho y 82/49 de presión. ¿Qué es?',
+            guia: 'Empezó de repente y afecta la respiración y la circulación.',
+            ops: [
+                ['anafilaxia', 'Anafilaxia', 1, 'Aparece de repente y compromete la garganta, la respiración o la circulación. Casi siempre hay ronchas, pero pueden faltar. No esperes exámenes.'],
+                ['alergia', 'Una alergia solo de la piel', 0, 'Si fuera solo piel, respiraría bien y tendría buena presión.'],
+                ['asma', 'Una crisis de asma', 0, 'El asma no da ronchas ni baja la presión así. Si lo tratas solo como asma, le falta la adrenalina.']
+            ]
+        },
+        {
+            id: 'adrenalina', t: 'El primer medicamento', vista: 'general', tool: 'adrenalina', puntos: 0, pide: 'La ampolla de adrenalina tiene 1 mg en 1 mL. ¿Qué le pones?',
+            guia: 'Es lo que salva la vida, y se pone en el músculo.',
+            ops: [
+                ['media', '0,5 mg en el músculo: media ampolla, sin diluir', 1, 'Es la dosis desde los 12 años. Si es un niño pequeño para su edad o que no ha entrado en la pubertad, 0,3 mg.'],
+                ['vena', '1 mg directo en la vena', 0, 'Esa es la dosis del paro. Con el corazón latiendo puede causar una arritmia, un infarto o un derrame.'],
+                ['corticoide', 'Hidrocortisona y clorfeniramina, y esperar', 0, 'No quitan el cierre de los bronquios ni suben la presión. Lo primero es la adrenalina.']
+            ]
+        },
+        {
+            id: 'sitio', t: '¿Dónde?', vista: 'cuerpo', tool: 'adrenalina', pide: '¿En qué parte la pones?',
+            guia: 'Busca un músculo grande y fácil de alcanzar.',
+            ops: [
+                ['muslo', 'En el muslo: cara de adelante y afuera, en el tercio medio', 1, 'Es el mejor sitio para la adrenalina en el músculo.'],
+                ['hombro', 'En el hombro', 0, 'El sitio recomendado es el muslo, en la cara de adelante y afuera.'],
+                ['barriga', 'En la barriga, debajo de la piel', 0, 'Debajo de la piel funciona menos. Debe quedar en el músculo.']
+            ]
+        },
+        {
+            id: 'hondo', t: '¿Qué tan hondo?', vista: 'aguja', pide: '¿Hasta dónde llega la aguja?',
+            guia: 'Mira las capas: piel, grasa y músculo.',
+            ops: [
+                ['musculo', 'Hasta el músculo, con una aguja de 25 mm', 1, 'Sirve para todas las edades. En algunos adultos hace falta una de 38 mm. Anota la hora: en 5 minutos lo vuelves a revisar.'],
+                ['grasa', 'Hasta la grasa, con aguja corta de insulina', 0, 'En la grasa funciona menos. Usa una aguja que alcance el músculo.'],
+                ['piel', 'Apenas debajo de la piel, haciendo una ampollita', 0, 'Así se ponen las pruebas de alergia. Aquí debe llegar al músculo.']
+            ]
+        },
+        {
+            id: 'acostar', t: 'La posición', vista: 'lado', pide: 'Está mareado y quiere pararse para respirar mejor. ¿Cómo lo pones?',
+            guia: 'Tiene la presión baja: la sangre debe volver al corazón.',
+            ops: [
+                ['piernas', 'Acostado, con las piernas elevadas', 1, 'Ayuda a que la sangre vuelva al corazón. Si lo que más le molesta es respirar, déjalo medio sentado. Una embarazada va sobre el lado izquierdo.'],
+                ['caminar', 'Que camine hasta la sala de procedimientos', 0, 'No puede caminar. Pararse de golpe puede matarlo en minutos.'],
+                ['sentado', 'Sentado en el borde, con los pies colgando', 0, 'Con 82/49, sentarse de golpe puede dejar el corazón sin sangre.']
+            ]
+        },
+        {
+            id: 'aguijon', t: 'El aguijón', vista: 'picadura', tool: 'aguijon', puntos: 0, pide: 'Todavía tiene el aguijón en el brazo. ¿Qué haces?',
+            guia: 'Quitar lo que causó la reacción ayuda, si no demora lo demás.',
+            ops: [
+                ['ya', 'Quitarlo de una vez, con lo que tengas a mano', 1, 'Importa más quitarlo pronto que la forma de hacerlo. Si la causa fuera un medicamento en la vena, se cierra ya.'],
+                ['pinza', 'Buscar una pinza estéril, aunque se demore', 0, 'La demora es peor que quitarlo con una técnica imperfecta.'],
+                ['dejar', 'Dejarlo hasta que esté estable', 0, 'Quitarlo toma un segundo, y la adrenalina ya está puesta.']
+            ]
+        },
+        {
+            id: 'aire', t: 'Oxígeno', vista: 'cara', tool: 'oxigeno', puntos: 0, pide: 'Satura 90 %. ¿Cómo le das oxígeno?',
+            guia: 'Al comienzo se da la mayor concentración posible.',
+            ops: [
+                ['reservorio', 'Mascarilla con bolsa de reserva, a flujo alto', 1, 'Después se ajusta para que sature entre 94 y 98 %. Si la garganta se sigue cerrando, llama a quien más sepa intubar.'],
+                ['canula', 'Cánula nasal a 2 litros', 0, 'Es muy poco para empezar. Usa la mascarilla con bolsa de reserva.'],
+                ['nada', 'Nada: la adrenalina lo sube', 0, 'La adrenalina ayuda, pero mientras tanto necesita oxígeno.']
+            ]
+        },
+        {
+            id: 'via', t: 'Vía venosa', vista: 'vena', tool: 'cateter', guia: 'La presión sigue baja y va a necesitar líquidos.',
+            ops: [['poner', 'Poner una vía gruesa en el brazo izquierdo', 1, 'Si no la consigues rápido, usa la vía por el hueso. Mientras la buscas, no olvides la hora de la segunda dosis.']]
+        },
+        {
+            id: 'suero', t: 'Los líquidos', vista: 'vena', tool: 'suero', puntos: 0, pide: 'Está en 90/54. ¿Qué le pasas?',
+            guia: 'En minutos, buena parte del líquido de la sangre se sale de los vasos.',
+            ops: [
+                ['bolo', '500 mL de solución salina o Ringer, a chorro', 1, 'En adultos son 500 a 1.000 mL, y se repite según responda. En niños, 10 mL por kilo.'],
+                ['dextrosa', 'Dextrosa al 5 % a goteo lento', 0, 'La dextrosa no sirve para subir la presión. Va suero sin azúcar, y rápido.'],
+                ['coloide', 'Un coloide', 0, 'No se recomiendan: ellos mismos pueden causar anafilaxia.']
+            ]
+        },
+        {
+            id: 'segunda', t: 'A los 5 minutos', vista: 'general', tool: 'adrenalina', puntos: 0, pide: 'Pasaron 5 minutos. Sigue con pito y con la presión baja. ¿Qué haces?',
+            guia: 'La adrenalina en el músculo hace su mayor efecto entre los 5 y los 10 minutos.',
+            ops: [
+                ['repetir', 'Repetir 0,5 mg en el músculo', 1, 'Se repite a los 5 minutos si no mejora la respiración o la presión. Puedes usar el otro muslo.'],
+                ['esperar', 'Esperar media hora a que haga efecto', 0, 'A los 5 minutos ya debería mejorar. Quedarse corto con la adrenalina cuesta vidas.'],
+                ['chorro', 'Ponerla ahora en la vena, a chorro', 0, 'A chorro en la vena es para el paro o para especialistas con experiencia. En el músculo es más segura.']
+            ]
+        },
+        {
+            id: 'pito', t: 'El pito', vista: 'bronquio', tool: 'nebulizador', puntos: 0, pide: 'Todavía le pita el pecho. ¿Qué nebulizas?',
+            guia: 'Así se ve un bronquio por dentro: el músculo está apretado y la pared, hinchada.',
+            ops: [
+                ['salbutamol', 'Salbutamol 5 mg', 1, 'Relaja el músculo del bronquio. Es un apoyo: no sube la presión ni reemplaza la adrenalina.'],
+                ['suero', 'Solo solución salina', 0, 'No abre los bronquios.'],
+                ['magnesio', 'Mejor sulfato de magnesio en la vena', 0, 'No es la primera opción aquí: abre los vasos y puede bajar más la presión.']
+            ]
+        },
+        {
+            id: 'antialergicos', t: 'Los antialérgicos', vista: 'pecho', pide: 'Te ofrecen clorfeniramina e hidrocortisona en la vena. ¿Qué haces?',
+            guia: 'Pregúntate si ayudan a respirar o a subir la presión.',
+            ops: [
+                ['luego', 'Dejarlas por ahora y seguir con adrenalina y líquidos', 1, 'El antialérgico solo quita las ronchas y la rasquiña: cuando esté estable, uno por boca que no dé sueño. El corticoide no se usa de rutina.'],
+                ['ambas', 'Ponerlas ya, para evitar que la reacción vuelva', 0, 'No hay prueba de que lo eviten. El antialérgico en la vena puede bajar la presión.'],
+                ['cambio', 'Ponerlas y suspender la adrenalina', 0, 'La adrenalina es el tratamiento. Las otras dos no la reemplazan.']
+            ]
+        },
+        {
+            id: 'goteo', t: 'Si no mejora', vista: 'bomba', tool: 'bomba', puntos: 0, pide: 'Con dos dosis y 1.000 mL de suero sigue con pito y 94/56. Por teléfono, el intensivista indica adrenalina por bomba. ¿Cómo la preparas?',
+            guia: 'La bomba va con monitor todo el tiempo y con ayuda de un experto. Se empieza con 0,5 mL por kilo por hora.',
+            ops: [
+                ['bomba', '1 mg en 100 mL de solución salina, a 35 mL por hora', 1, 'Son 70 kg × 0,5. Si está grave, muy hipotenso o sin oxígeno, se empieza con el doble. Presión cada 5 minutos, en el otro brazo.'],
+                ['pura', '1 mg sin diluir, en la vena, en un minuto', 0, 'Es una dosis de paro. Con el corazón latiendo puede matarlo.'],
+                ['libre', '1 mg en 100 mL, a chorro y sin bomba', 0, 'Le pasaría todo en minutos. Si no tienes bomba ni monitor, sigue con 0,5 mg en el músculo cada 5 minutos.']
+            ]
+        },
+        {
+            id: 'exceso', t: 'Algo cambió', vista: 'bomba', pide: 'Ya no le pita el pecho, pero tiembla, está pálido, con pulso de 148 y 184/104 de presión. ¿Qué haces?',
+            guia: 'La reacción mejoró. Piensa en qué más le puede dar esos signos.',
+            ops: [
+                ['bajar', 'Bajar el goteo de adrenalina', 1, 'Pulso rápido, temblor y palidez con presión alta: es exceso de adrenalina. Si es grave, se detiene. Busca la dosis más baja que lo mantenga bien.'],
+                ['subir', 'Subir el goteo: sigue grave', 0, 'La presión alta y el pecho sin pito dicen lo contrario. Más adrenalina puede causar una arritmia o un infarto.'],
+                ['otra', 'Ponerle otra dosis en el músculo', 0, 'Ya tiene de más. La palidez viene de la adrenalina, no de la alergia.']
+            ]
+        },
+        {
+            id: 'triptasa', t: 'La muestra de sangre', vista: 'vena', tool: 'muestra', puntos: 0, pide: 'Ya está estable. ¿Cuándo tomas la triptasa, para confirmar después qué fue?',
+            guia: 'La triptasa sube con la reacción y luego baja.',
+            ops: [
+                ['dos', 'Una ya y otra entre 1 y 2 horas desde que empezó', 1, 'La segunda, máximo a las 4 horas. Anota la hora de cada una. Un resultado normal no descarta la anafilaxia.'],
+                ['manana', 'Una sola, mañana en ayunas', 0, 'Para mañana ya habrá bajado. La segunda se toma máximo a las 4 horas.'],
+                ['antes', 'Se debía tomar antes de tratarlo', 0, 'Nada debe demorar la adrenalina. La muestra se toma después de empezar el tratamiento.']
+            ]
+        },
+        {
+            id: 'parar', t: 'Se siente bien', vista: 'general', pide: 'Dice que ya está bien y quiere ir caminando al baño. ¿Qué haces?',
+            guia: 'Todavía tiene la adrenalina pasando por la vena.',
+            ops: [
+                ['pato', 'Que siga acostado, y llevarle el pato a la cama', 1, 'Aunque se sienta bien, no se para ni cambia de posición de golpe. Antes de darle salida, lo ayudas a pararse y miras si se marea.'],
+                ['solo', 'Dejarlo ir, si alguien lo acompaña', 0, 'Pararse de golpe puede tumbarle la presión y detener el corazón, aunque vaya acompañado.'],
+                ['quitar', 'Quitarle la bomba un momento para que vaya', 0, 'La reacción puede volver. La adrenalina se baja poco a poco, no de golpe.']
+            ]
+        },
+        {
+            id: 'remitir', t: '¿A dónde va?', vista: 'general', pide: 'Respira bien y tiene buena presión. ¿Qué sigue?',
+            guia: 'Necesitó dos dosis y adrenalina por bomba.',
+            ops: [
+                ['uci', 'Remitirlo a cuidado intensivo, con la bomba y el monitor', 1, 'Después de una reacción grave se observa mínimo 12 horas desde que no tiene síntomas, porque puede volver sin otra picadura.'],
+                ['casa', 'Darle salida en 2 horas', 0, 'Eso es para quien mejoró pronto con una sola dosis, sabe usar su autoinyector y tiene quien lo acompañe.'],
+                ['seis', 'Observarlo 6 horas aquí y darle salida', 0, 'Seis horas es para quien necesitó dos dosis. Este caso fue más grave.']
+            ]
+        }
+    ],
+    despues: [
+        'Lleva adrenalina lista para el camino. Si se acaba la infusión o no se puede usar, 0,5 mg en el músculo cada 5 minutos mientras siga grave.',
+        'Si toma un betabloqueador y no responde a la adrenalina ni a los líquidos, piensa en glucagón.',
+        'Adrenalina en el músculo en niños: 0,3 mg de 6 a 12 años; 0,15 mg de 6 meses a 6 años; 0,1 a 0,15 mg en menores de 6 meses.',
+        'Antes de la salida: explícale los signos de alarma, cómo evitar las picaduras y que la reacción puede volver.',
+        'Fórmulale dos autoinyectores de adrenalina, si los hay, enséñale a usarlos y remítelo a alergología.'
+    ],
+
+    /* Paciente: dano, de 0 a 1, es lo que sufre sin tratamiento; cierre, de 0 a 1, qué tan apretado está el bronquio; ronchas, de 0 a 1, la piel. */
+    inicio: () => ({ dano: 0, fc: 128, pas: 82, spo2: 90, fr: 32, cierre: .85, ronchas: 1 }),
+    vitales: (e) => ({ ritmo: 'normal', fc: Math.round(e.fc), pas: Math.round(e.pas), pad: Math.round(e.pas * (e.pas > 150 ? .565 : .6)), spo2: Math.round(e.spo2), fr: Math.round(e.fr), extra: null }),
+    tiempo(e, dt, va) {
+        const h = (id) => simHecho(e, id), exceso = h('goteo') && !h('exceso'), bien = h('goteo');
+        va('pas', exceso ? 184 : bien ? 122 : h('suero') ? 94 : h('acostar') ? 90 : h('hondo') ? 86 : 82 - 14 * e.dano, exceso ? .07 : .3);
+        va('fc', exceso ? 148 : bien ? 96 : h('segunda') ? 116 : h('hondo') ? 122 : 128 + 10 * e.dano, exceso ? .14 : .4);
+        va('spo2', bien ? 97 : h('pito') ? 95 : h('aire') ? 94 : 90 - 12 * e.dano, 1.2);
+        va('fr', bien ? 18 : h('pito') ? 24 : h('hondo') ? 28 : 32, 1);
+        va('cierre', bien ? .05 : h('pito') ? .2 : h('segunda') ? .7 : h('hondo') ? .75 : .85, 9);
+        va('ronchas', h('triptasa') ? .15 : bien ? .4 : h('segunda') ? .75 : 1, 14);
+        if (bien || e.fin) return;
+        const s = !h('hondo') ? 170 : !h('segunda') ? 330 : 500;
+        if (!e.leyendo) SIM_ANAFILAXIA.avanza(e, dt / s);
+    },
+    avanza(e, cuanto) {
+        e.dano = Math.min(e.modo === 'guiado' ? .4 : 1, e.dano + cuanto);
+        if (e.dano >= 1) e.fin = 'paro';
+    },
+    alAcertar: (e, id) => { if (id === 'hondo') e.dano = Math.min(e.dano, .35); },
+    alFallar: (e) => SIM_ANAFILAXIA.avanza(e, .06),
+    alUsar(e) {
+        const h = (id) => simHecho(e, id);
+        if (!h('hondo')) return 'Pito en los dos pulmones, labios hinchados y voz apretada. Ronchas en todo el cuerpo. El pulso es rápido y débil.';
+        if (!h('goteo')) return 'Le sigue pitando el pecho al botar el aire. El pulso es rápido y la piel está caliente.';
+        if (!h('exceso')) return 'Los pulmones suenan limpios. Está pálido, con temblor en las manos y el pulso muy rápido y fuerte.';
+        return 'Respira tranquilo y habla sin dificultad. Las ronchas se están borrando.';
+    }
+};
+const SIM_CASOS = { torax: SIM_TORAX, intubacion: SIM_INTUBACION, paro: SIM_PARO, parto: SIM_PARTO, neonatal: SIM_NEONATAL, trauma: SIM_TRAUMA, sutura: SIM_SUTURA, infarto: SIM_INFARTO, serpiente: SIM_SERPIENTE, eclampsia: SIM_ECLAMPSIA, quemadura: SIM_QUEMADURA, anafilaxia: SIM_ANAFILAXIA };
 
 /* ---------- Motor común ---------- */
 
@@ -2299,4 +2511,4 @@ if (typeof window !== 'undefined') {
     };
     Object.assign(window, { SIM_CASOS, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho, simFoto, simCredito, simGaleria });
 }
-if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, SIM_QUEMADURA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
+if (typeof module !== 'undefined') module.exports = { SIM_CASOS, SIM_TORAX, SIM_INTUBACION, SIM_PARO, SIM_PARTO, SIM_NEONATAL, SIM_TRAUMA, SIM_SUTURA, SIM_INFARTO, SIM_SERPIENTE, SIM_ECLAMPSIA, SIM_QUEMADURA, SIM_ANAFILAXIA, simNuevo, simVitales, simTiempo, simTool, simElige, simCompas, simNota, simHecho };
