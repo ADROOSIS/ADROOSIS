@@ -10,6 +10,15 @@ const dosis = (alg, nodo, nombre, kg, pob = 'pediatrico') =>
     ALG_DATA.find(a => a.id === alg).nodos[nodo].dosis.find(d => d.n.startsWith(nombre)).f(kg, pob);
 const empieza = (texto, esperado) => assert.ok(texto.startsWith(esperado), `"${texto}" no empieza por "${esperado}"`);
 
+// Trauma (ATLS 11, guía europea 2023)
+assert.strictEqual(dosis('atls', 'choque', 'Ácido tranexámico', 20), '300 mg IV en 10 min');
+empieza(dosis('atls', 'choque', 'Ácido tranexámico', 90), '1000 mg IV');
+empieza(dosis('atls', 'choque', 'Ácido tranexámico', NaN), 'Ingresa el peso');
+assert.strictEqual(dosis('atls', 'choque', 'Ácido tranexámico', NaN, 'adulto'), '1 g IV en 10 min');
+assert.ok(dosis('atls', 'choque', 'Cristaloide', 20).includes('400 mL'));
+for (const a of ALG_DATA.filter(a => a.id === 'atls'))
+    for (const [id, n] of Object.entries(a.nodos)) assert.ok(!(n.opts || []).some(o => o.to === id), id + ': vuelve a sí mismo');
+
 // Embolia pulmonar (AHA/ACC 2026)
 assert.strictEqual(dosis('tep', 'trombolisis', 'Alteplasa', 50, 'adulto'), '100 mg IV en 2 horas');
 assert.strictEqual(dosis('tep', 'hosp', 'Enoxaparina', 70, 'adulto'), '70 mg SC c/12h');
