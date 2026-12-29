@@ -1294,18 +1294,18 @@ const vademecumTanda3 = [
     },
     {
         name: 'Ácido tranexámico', group: 'Urgencias / Reanimación',
-        adult: 'Hemorragia posparto: 1 g IV en 10 min, dentro de las primeras 3 horas tras el parto; segunda dosis de 1 g si el sangrado continúa tras 30 min o reinicia en las siguientes 24 h. Otras indicaciones no incluidas en este lote',
-        ped: 'No verificado',
+        adult: 'Hemorragia posparto: 1 g IV en 10 min, dentro de las primeras 3 horas tras el parto; segunda dosis de 1 g si el sangrado continúa tras 30 min o reinicia en las siguientes 24 h. Trauma con sangrado: 1 g IV en 10 min dentro de las primeras 3 horas y luego 1 g en 8 h (guía europea 2023)',
+        ped: 'Trauma con sangrado, dentro de las primeras 3 horas: 15 mg/kg IV en 10 min (máx 1 g) y luego 2 mg/kg/h. Dosis de consenso (RCPCH), con poca evidencia',
         renal: 'Verificar en fuente (se elimina por vía renal)',
         warning: 'Riesgo trombótico: evita en tromboembolismo activo. La infusión rápida puede causar hipotensión. No sustituye a los uterotónicos ni al control quirúrgico del sangrado.',
-        indicaciones: ['Hemorragia posparto'],
+        indicaciones: ['Hemorragia posparto', 'Trauma con sangrado'],
         presentacion: 'Ampolla 500 mg / 5 mL: verificar en el listado local',
         embarazo: 'Indicado en la hemorragia posparto',
         interacciones: ['Anticoagulantes y anticonceptivos hormonales (riesgo trombótico aditivo)'],
         descripcion: 'Antifibrinolítico; añadido al tratamiento estándar reduce la muerte por sangrado en la hemorragia posparto.',
         altoRiesgo: false, verificado: true, revisado: '1 nov 2026',
         fuente: { t: 'OMS 2017 · ácido tranexámico en la hemorragia posparto', url: 'https://www.rhsupplies.org/activities-resources/publications/updated-who-recommendation-on-tranexamic-acid-for-the-treatment-of-postpartum-haemorrhage-highlights-and-key-messages-from-the-world-health-organizations-2017-global-recommendation-8842/' },
-        alcance: 'Dosis y tiempo en hemorragia posparto.'
+        alcance: 'Dosis y tiempo en hemorragia posparto (OMS) y en trauma (guía europea 2023, DOI 10.1186/s13054-023-04327-7; niños: RCPCH y NHS Glasgow).'
     },
     {
         name: 'Glucagón', group: 'Endocrino / Metabolismo',
