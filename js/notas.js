@@ -310,7 +310,23 @@
     return n;
   }
 
-  window.NOTAS = { limpia, armaPdf, toca, caja, escalar, mover, tope, dentro, lineas, nueva, PAPELES, SELLOS };
+  /* Copia de todo: notas, favoritos y avances. El examen neurológico no va: puede tener datos de un paciente. */
+  const CLAVES = /^adroosis_(favs|orden_modulos|estudio_repaso|simulador_[\w-]+)$/;
+  // Une lo que llega con lo que ya hay aquí sin perder nada de ninguno de los dos
+  function une(clave, aqui, llega) {
+    const textos = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length < 200) : []);
+    if (clave === 'adroosis_favs') return [...new Set([...textos(aqui), ...textos(llega)])];
+    if (clave === 'adroosis_orden_modulos') return textos(aqui).length ? aqui : textos(llega);
+    if (clave !== 'adroosis_estudio_repaso') return Math.max(Number(aqui) || 0, num(llega, 0, 100) || 0);
+    const r = { ...aqui };
+    for (const [k, v] of Object.entries(llega || {})) {
+      if (!/^[\w-]+:\d+$/.test(k) || !v || !Number.isInteger(v.caja) || v.caja < 0 || v.caja > 5 || !Number.isFinite(v.vence)) continue;
+      if (!r[k] || v.caja > r[k].caja) r[k] = { caja: v.caja, vence: v.vence };
+    }
+    return r;
+  }
+
+  window.NOTAS = { une, CLAVES, limpia, armaPdf, toca, caja, escalar, mover, tope, dentro, lineas, nueva, PAPELES, SELLOS };
 
   /* ---------- Guardado en el dispositivo ---------- */
   let base;
@@ -393,15 +409,16 @@
 
   /* ---------- Lista de notas ---------- */
   const fecha = (t) => new Date(t).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
-  raiz.innerHTML = `
+  raiz.innerHTML = `${location.hostname.endsWith('.github.io') ? '<p class="nt-aviso"><b>ADROOSIS se muda a adroosis.com.</b> Para llevar tus notas y favoritos: toca «Copia de todo», guarda el archivo y luego, en adroosis.com, entra a Notas y ábrelo con «Abrir archivo».</p>' : ''}
     <div class="nt-inicio">
       <button type="button" data-a="nueva">${ico('fa-pen-to-square')}<b>Nueva nota</b><small>Hoja en blanco, ronda, turno o estudio</small></button>
       <button type="button" data-a="pasadas">${ico('fa-clock-rotate-left')}<b>Notas pasadas</b><small data-r="cuantas">Las que guardaste aquí</small></button>
       <button type="button" data-a="abrir">${ico('fa-folder-open')}<b>Abrir archivo</b><small>PDF, foto, texto o copia de ADROOSIS</small></button>
+      <button type="button" data-a="todo">${ico('fa-box-archive')}<b>Copia de todo</b><small>Lleva notas, favoritos y avances a otro equipo</small></button>
     </div>
     <p class="nt-aviso" role="status" data-r="aviso"></p>
     <div data-r="pasadas" tabindex="-1"><div class="nt-cab"><h3>Mis notas</h3><input type="search" data-r="busca" placeholder="Buscar por título" aria-label="Buscar nota por título"></div><div class="nt-lista" data-r="lista"></div></div>
-    <p class="nt-aviso">${ico('fa-lock')} Las notas se guardan solo en este dispositivo. Si borras los datos del navegador se pierden: guarda una «copia editable» de las importantes. No escribas nombres ni documentos de pacientes.</p>`;
+    <p class="nt-aviso">${ico('fa-lock')} Las notas se guardan solo en este dispositivo. Si borras los datos del navegador se pierden: guarda cada tanto una «Copia de todo». No escribas nombres ni documentos de pacientes.</p>`;
   const L = refs(raiz);
   const avisa = (t) => { L.aviso.textContent = t; };
 
@@ -437,6 +454,7 @@
       dlgNueva.showModal();
     } else if (b.dataset.a === 'pasadas') { L.pasadas.scrollIntoView({ behavior: 'smooth' }); L.pasadas.focus({ preventScroll: true }); }
     else if (b.dataset.a === 'abrir') pideArchivo('.pdf,.txt,.adroosis,.json,image/*,application/pdf,text/plain,application/json', abreArchivo);
+    else if (b.dataset.a === 'todo') abreCopia();
   });
   L.busca.addEventListener('input', () => { filtro = L.busca.value.trim().toLowerCase(); lista(); });
   dlgNueva.querySelector('form').addEventListener('submit', (e) => {
@@ -500,7 +518,9 @@
         n.paginas = [];
         for (let i = 0; i < ls.length && n.paginas.length < 300; i += caben) { const h = hoja('blanco'); h.items = [{ ...t, t: ls.slice(i, i + caben).join('\n') }]; n.paginas.push(h); }
       } else {
-        n = limpia(JSON.parse(await f.text()));
+        const d = JSON.parse(await f.text());
+        if (d && d.app === 'adroosis-todo' && Array.isArray(d.notas)) { await traeTodo(d); return; }
+        n = limpia(d);
         if (!n) throw new Error('formato');
       }
       avisa(quedan > 0 ? `El PDF es largo: abrí las primeras ${MAX_PDF} hojas y quedaron ${quedan} por fuera.` : '');
@@ -510,6 +530,61 @@
         : /imported module|importing a module|error loading dynamically/i.test(e.message) ? 'Para abrir el primer PDF tras instalar o actualizar la app necesitas internet. Conéctate e inténtalo de nuevo.'
           : 'No pude abrir ese archivo. Sirven PDF, fotos (JPG, PNG), texto (.txt) y copias de ADROOSIS (.adroosis).');
     }
+  }
+
+  /* ---------- Copia de todo ---------- */
+  const lee = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const piezas = (n) => n.paginas.reduce((t, p) => t + 1 + (p.fondo ? 1 : 0) + (p.items || []).length, 0);
+  const cuantas = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  async function traeTodo(d) {
+    let nuevas = 0, repetidas = 0, incompletas = 0, sinEspacio = false;
+    for (const x of d.notas) {
+      const n = limpia({ ...x, app: 'adroosis-notas' });
+      if (!n) { incompletas++; continue; }
+      const cruda = { paginas: x.paginas.map((p) => p || {}) };
+      n.editada = num(x.editada, 0, Date.now()) || n.editada;
+      n.creada = num(x.creada, 0, Date.now()) || n.editada;
+      if (/^[a-z0-9-]{6,200}$/.test(x.id)) n.id = x.id;
+      const busca = (id) => enBase('readonly', (s) => s.get(id));
+      let ya = await busca(n.id);
+      // La misma nota con otros cambios: se dejan las dos
+      if (ya && ya.editada !== n.editada) { n.id += '-' + n.editada.toString(36); ya = await busca(n.id); }
+      if (ya) { repetidas++; continue; }
+      try { await guarda(n); } catch (e) { sinEspacio = true; break; }
+      nuevas++;
+      if (piezas(n) !== piezas(cruda)) incompletas++;
+    }
+    for (const [k, v] of Object.entries(d.local || {})) {
+      if (CLAVES.test(k)) try { localStorage.setItem(k, JSON.stringify(une(k, lee(k), v))); } catch (e) { sinEspacio = true; }
+    }
+    alert(`${cuantas(nuevas, 'nota nueva', 'notas nuevas')} de ${d.notas.length}${repetidas ? `; ${cuantas(repetidas, 'ya estaba aquí', 'ya estaban aquí')}` : ''}. También se unieron tus favoritos y avances.`
+      + (incompletas ? `\n\nOjo: ${cuantas(incompletas, 'nota no llegó completa', 'notas no llegaron completas')}. Conserva las originales.` : '')
+      + (sinEspacio ? '\n\nFaltó espacio en este dispositivo y no entró todo. Libera espacio y abre el archivo otra vez.' : ''));
+    location.reload(); // favoritos y avances se leen al cargar la página
+  }
+  async function abreCopia() {
+    const zona = dlgEnviar.querySelector('.nt-salidas');
+    zona.onclick = null;
+    zona.innerHTML = '<p role="status">Preparando la copia…</p>';
+    dlgEnviar.showModal();
+    try {
+      const local = {}, partes = [];
+      for (const k of Object.keys(localStorage)) if (CLAVES.test(k) && lee(k) !== null) local[k] = lee(k);
+      // Una nota a la vez: con muchas fotos no caben todas juntas en la memoria de un celular
+      for (const id of await enBase('readonly', (n) => n.getAllKeys())) partes.push((partes.length ? ',' : '') + JSON.stringify(await enBase('readonly', (n) => n.get(id))));
+      const f = new File([`{"app":"adroosis-todo","local":${JSON.stringify(local)},"notas":[`, ...partes, ']}'], `ADROOSIS-copia-${new Date().toLocaleDateString('sv-SE')}.json`, { type: 'application/json' });
+      const puede = !!(navigator.canShare && navigator.canShare({ files: [f] }));
+      zona.innerHTML = `<p>${cuantas(partes.length, 'nota', 'notas')} y ${cuantas((local.adroosis_favs || []).length, 'favorito', 'favoritos')} · ${(f.size / 1048576).toFixed(1)} MB. Aquí no se borra nada.</p>
+        ${puede ? `<button type="button" data-s="envia">${ico('fa-paper-plane')}<span><b>Guardar o enviar</b><small>En iPhone o iPad elige «Guardar en Archivos»</small></span></button>` : ''}
+        <button type="button" data-s="baja">${ico('fa-download')}<span><b>Descargar la copia</b><small>Queda en Descargas</small></span></button>
+        <p>En el otro equipo: Notas → «Abrir archivo» y elige esta copia.</p>`;
+      zona.onclick = async (e) => {
+        const b = e.target.closest('[data-s]');
+        if (!b) return;
+        if (b.dataset.s === 'baja') baja(f, f.name);
+        else try { await navigator.share({ files: [f] }); } catch (x) { if (x.name !== 'AbortError') baja(f, f.name); }
+      };
+    } catch (e) { zona.innerHTML = '<p role="alert">No pude preparar la copia. Tus notas siguen aquí; cierra la app, ábrela e inténtalo de nuevo.</p>'; }
   }
 
   /* ---------- Editor ---------- */
