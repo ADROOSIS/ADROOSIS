@@ -7,9 +7,9 @@ const refs = 'titulo estado mesa papel fijo vivo pagina opciones cuantas aviso p
 const conRefs = () => ({ ...nodo(), querySelectorAll: (q) => (q === '[data-r]' ? refs : []) });
 const ventana = { addEventListener() {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/notas.js'), 'utf8'), {
-  window: ventana, document: { createElement: conRefs, getElementById: conRefs, body: nodo(), addEventListener() {} }, TextEncoder, console,
+  window: ventana, document: { createElement: conRefs, getElementById: conRefs, body: nodo(), addEventListener() {} }, TextEncoder, console, location: { hostname: 'localhost' },
 });
-const { limpia, armaPdf, toca, caja, escalar, mover, tope, dentro, lineas, nueva, PAPELES } = ventana.NOTAS;
+const { une, CLAVES, limpia, armaPdf, toca, caja, escalar, mover, tope, dentro, lineas, nueva, PAPELES } = ventana.NOTAS;
 const igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 // Archivo editable: lo válido vuelve igual y lo peligroso se queda fuera
@@ -23,6 +23,16 @@ igual(n.paginas[0].items, buenos);
 assert(n.id !== 'ajeno' && n.titulo.length === 120 && /^#[0-9a-f]{6}$/.test(n.color));
 assert(n.paginas[0].alto === 3000 && !('fondo' in n.paginas[0]) && n.paginas[1].papel === 'blanco');
 for (const x of [null, {}, { app: 'adroosis-notas', paginas: [] }, { app: 'otra', paginas: [{}] }]) assert.strictEqual(limpia(x), null);
+
+// Copia de todo: une sin perder, descarta lo inválido y deja fuera los exámenes de pacientes
+igual(une('adroosis_favs', ['a', 'b'], ['b', 'c', 7, null]), ['a', 'b', 'c']);
+igual(une('adroosis_favs', null, 'x'), []);
+igual(une('adroosis_orden_modulos', ['z'], ['a']), ['z']);
+igual(une('adroosis_orden_modulos', null, ['a']), ['a']);
+igual([une('adroosis_simulador_paro', 80, 60), une('adroosis_simulador_paro', null, 9e9), une('adroosis_simulador_paro', 5, '<b>')], [80, 100, 5]);
+igual(une('adroosis_estudio_repaso', { 'a:0': { caja: 3, vence: 9 } }, { 'a:0': { caja: 1, vence: 1 }, 'b:1': { caja: 2, vence: 5, x: 1 }, 'c:0': { caja: 99, vence: 1 }, malo: { caja: 1, vence: 1 } }),
+  { 'a:0': { caja: 3, vence: 9 }, 'b:1': { caja: 2, vence: 5 } });
+assert(CLAVES.test('adroosis_favs') && !CLAVES.test('adroosis_neuro_exam_v1') && !CLAVES.test('adroosis_neuro_quick_v1'));
 
 // Geometría
 assert(toca(trazo, 2, 3, 1) && !toca(trazo, 60, 60, 5));
