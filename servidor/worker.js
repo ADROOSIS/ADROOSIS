@@ -1,7 +1,7 @@
 /* ADROOSIS · servidor del chat (Cloudflare Workers AI). No guarda conversaciones.
    La página envía la pregunta y las fichas que encontró; aquí solo se redacta con ellas. */
 
-const ORIGENES = ['https://adroosis.github.io', 'http://localhost:4173'];
+const ORIGENES = ['https://adroosis.com', 'https://adroosis.github.io', 'http://localhost:4173'];
 const MODELO = '@cf/google/gemma-4-26b-a4b-it';
 
 const ENTENDER = `Eres el buscador de ADROOSIS, una app clínica para internos y médicos rurales de Colombia.

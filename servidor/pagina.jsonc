@@ -1,0 +1,11 @@
+{
+  // Publicar desde la raíz: npx wrangler deploy -c servidor/pagina.jsonc
+  "name": "adroosis",
+  "main": "pagina.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "adroosis.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+  // "none" conserva las direcciones .html: las usan Google y la copia sin internet
+  "assets": { "directory": "..", "binding": "ASSETS", "html_handling": "none" }
+}

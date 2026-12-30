@@ -20,7 +20,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const SITE = 'https://adroosis.github.io/ADROOSIS';
+const SITE = 'https://adroosis.com';
 const TODAY = new Date().toLocaleDateString('sv-SE');
 const FECHA = '%%FECHA%%'; // write() pone la fecha: hoy si la página cambió, la anterior si no
 const AUTOR = 'Equipo Adroosis';

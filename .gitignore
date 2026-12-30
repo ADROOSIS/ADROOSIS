@@ -7,3 +7,6 @@ Thumbs.db
 
 # Originales de estudio (solo se publican versiones optimizadas)
 /Estudio/Interna/*.jpg
+
+# Archivos temporales de Cloudflare
+.wrangler/

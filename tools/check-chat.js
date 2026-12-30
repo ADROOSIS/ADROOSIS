@@ -78,6 +78,7 @@ assert.strictEqual(CHAT.sinDocumentos('CC 1.053.812.345 con 250.000 plaquetas'),
   assert.strictEqual(r.status, 200);
   assert(visto.messages[1].content.includes('[1] A\nb'));
   assert.strictEqual((await pide(null, undefined, 'OPTIONS')).status, 204);
+  assert.strictEqual((await pide(q, 'https://adroosis.com')).headers.get('Access-Control-Allow-Origin'), 'https://adroosis.com');
   assert.strictEqual((await pide(q, 'https://otra.com')).status, 403);
   for (const malo of ['{', 'null', {}, { ...q, pregunta: 'x'.repeat(501) }, { ...q, previas: ['a', 'b', 'c'] }, { ...q, accion: 'otra', fichas },
     { accion: 'responder', pregunta: 'x', fichas: [] }, { accion: 'responder', pregunta: 'x', fichas: [null] }, 'x'.repeat(70001)]) {

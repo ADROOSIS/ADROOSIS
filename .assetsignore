@@ -1,0 +1,20 @@
+# Solo se publica lo de esta lista
+/*
+!/index.html
+!/robots.txt
+!/sitemap.xml
+!/manifest.json
+!/service-worker.js
+!/tailwind.min.css
+!/google*.html
+!/*.png
+!/*.jpg
+!/*.webp
+!/favicon.ico
+!/css
+!/js
+!/vendor
+!/assets
+!/guias
+!/Estudio
+/Estudio/Interna/*.jpg
