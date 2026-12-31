@@ -39,4 +39,7 @@ assert.strictEqual(new Set(ev.map((e) => e.code)).size, ev.length);
 ev.forEach((e) => assert(/^\d{3}$/.test(e.code) && e.name && e.desde && ['Inmediata', 'Semanal'].includes(e.urgency), e.name));
 const inmediatos = '113 200 220 230 235 250 270 275 290 295 298 310 342 346 348 349 355 356 440 452 535 549 550 580 591 607 610 630 670 710 720 730 739 770 800 875 880 900 957'.split(' ');
 assert.deepStrictEqual([...ev.filter((e) => e.urgency === 'Inmediata').map((e) => e.code)].sort(), inmediatos);
+// Dengue: la carga inicial va antes del goteo de mantenimiento (OPS, CDC 2024 y MinSalud 2026)
+const dengue = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').split('id="dengue-view-dengue"')[1].split('id="dengue-view-zika"')[0];
+[/10 mL\/kg en 1 h\. Si mejora, baja a 5-7/, /comorbilidad:<\/strong> 5 mL\/kg en 1 h/, /Choque:<\/strong> 20 mL\/kg en 15-30 min/, /restrictiva, 5-10 mL\/kg/].forEach((r) => assert.match(dengue, r));
 console.log(`Salud pública: ${SP_CONSULTAS.length} consultas, ${SP_ATENCIONES.length} atenciones y ${ev.length} eventos, sin errores.`);
